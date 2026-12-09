@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Avaliação de Perfil Vocacional — Técnico de Nível Médio [build 2026-10-13-b]</title>
+<title>Avaliação de Perfil Vocacional — Técnico de Nível Médio [build 2026-12-09-a]</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
@@ -479,6 +479,52 @@
   .row-actions{ display:flex; gap:6px; }
 
   /* ---------- Ofício de Encaminhamento ---------- */
+  /* ---------- Módulo Protocolo: grade de documentos e documento impresso ---------- */
+  .conv-situacao{ display:inline-block; padding:2px 9px; border-radius:20px; font-size:11.5px; font-weight:700; white-space:nowrap; }
+  .conv-situacao.vigente{ background:var(--escola-soft); color:var(--escola); }
+  .conv-situacao.vence{ background:var(--hibrido-soft); color:var(--hibrido); }
+  .conv-situacao.vencida{ background:var(--danger-soft); color:var(--danger); }
+  .conv-situacao.sem{ background:var(--surface-2); color:var(--text-muted); }
+  .conv-situacao.excluida{ background:var(--danger-soft); color:var(--danger); }
+  .conv-datas{ font-size:12px; color:var(--text-muted); margin-top:2px; }
+  #convGestaoTable td:first-child, #convGestaoTable .row-actions button{ white-space:nowrap; }
+  #convGestaoTable input[type=date]{ min-width:150px; }
+  .conv-linha-excluida td{ opacity:.55; }
+  .caixa-perigo{ border:1px solid var(--danger); border-radius:var(--radius-sm); padding:14px 16px; margin-top:14px; background:var(--danger-soft); }
+  .caixa-perigo h3{ font-size:14px; margin:0 0 6px; color:var(--danger); }
+  .caixa-perigo ul{ margin:8px 0 10px 18px; padding:0; font-size:13px; }
+  .caixa-perigo li{ margin-bottom:3px; }
+  .aviso-homonima{ background:var(--hibrido-soft); border:1px solid var(--hibrido); border-radius:var(--radius-sm); padding:10px 13px; margin-top:10px; font-size:12.5px; color:var(--text); }
+  .aviso-homonima b{ color:var(--hibrido); }
+  .prot-docs-grid{ display:grid; grid-template-columns:repeat(auto-fit, minmax(240px,1fr)); gap:6px 18px; }
+  .prot-doc-item{ display:flex; align-items:center; gap:8px; font-size:13px; padding:3px 0; cursor:pointer; }
+  .prot-doc-item input{ flex:none; width:15px; height:15px; accent-color:var(--blue); }
+  .prot-resumo{ font-size:12.5px; color:var(--text-muted); font-family:var(--font-mono); margin-top:2px; }
+  .prot-doc{ font-family:'Tahoma', Geneva, Verdana, sans-serif; font-size:9.5pt; color:#111; line-height:1.25; }
+  .prot-doc .prot-cab{ display:flex; align-items:flex-start; gap:14px; }
+  .prot-doc .prot-cab img{ width:40px; height:auto; }
+  .prot-doc .prot-cab-texto{ flex:1; text-align:center; font-size:8pt; line-height:1.32; }
+  .prot-doc .prot-cab-texto .l1{ font-weight:700; font-size:8.5pt; }
+  .prot-doc .prot-regua{ border-bottom:1.2pt solid #1F3864; margin:6px 0 7px; }
+  .prot-doc .prot-titulo{ font-size:11.5pt; font-weight:700; text-align:center; margin:0 0 1px; }
+  .prot-doc .prot-subtitulo{ text-align:center; font-style:italic; font-size:8.5pt; color:#444; margin:0 0 4px; }
+  .prot-doc .prot-campos{ text-align:center; font-size:8.5pt; margin:0 0 7px; }
+  .prot-doc .prot-sec{ font-size:9.5pt; font-weight:700; margin:5px 0 3px; }
+  .prot-doc table{ width:100%; border-collapse:collapse; font-size:8.5pt; }
+  .prot-doc table td{ border:0.5pt solid #7F7F7F; padding:2px 5px; vertical-align:middle; }
+  .prot-doc table td.rot{ background:#F2F2F2; font-weight:700; white-space:nowrap; width:1%; }
+  .prot-doc table.prot-docs td{ white-space:nowrap; }
+  .prot-doc .prot-decl p{ margin:0 0 3px; text-align:justify; font-size:8.5pt; }
+  .prot-doc .prot-decl p.item{ margin-left:11pt; }
+  .prot-doc .prot-ass{ display:flex; gap:30px; margin-top:18px; }
+  .prot-doc .prot-ass > div{ flex:1; border-top:0.8pt solid #111; padding-top:3px; text-align:center; font-size:7.5pt; color:#333; }
+  .prot-doc .prot-ass b{ display:block; font-size:8.5pt; color:#111; }
+  .prot-doc .prot-nota{ font-size:7.5pt; font-style:italic; color:#444; margin:7px 0 0; }
+  .prot-doc .prot-corte{ font-size:9pt; color:#555; margin:5px 0 5px; white-space:nowrap; overflow:hidden; }
+  .prot-doc .prot-canhoto-titulo{ font-size:9.5pt; font-weight:700; text-align:center; margin:0 0 1px; }
+  .prot-doc .prot-canhoto-org{ font-size:7.5pt; text-align:center; color:#444; margin:0 0 5px; }
+  .prot-doc .prot-canhoto-texto{ font-size:8pt; text-align:justify; margin:0 0 4px; }
+  .prot-doc .prot-ass-canhoto{ border-top:0.8pt solid #111; margin:14px 12% 0; padding-top:3px; text-align:center; font-size:8pt; font-weight:700; }
   .oficio-page{ font-family:'Tahoma', Geneva, Verdana, sans-serif; font-size:13pt; color:#111; line-height:1.5; }
   .oficio-header{ display:flex; align-items:flex-start; gap:16px; margin-top:78px; }
   .oficio-brasao{ height:92px; width:auto; flex:none; margin-top:0; }
@@ -511,6 +557,9 @@
     #printStage .rep-resultado.gestao{ border-left-color:#2E5395 !important; }
     #printStage .rep-resultado.hibrido{ border-left-color:#966017 !important; }
     #printStage .oficio-page{ font-family:'Tahoma', Geneva, Verdana, sans-serif !important; color:#111 !important; }
+    #printStage .prot-doc{ font-family:'Tahoma', Geneva, Verdana, sans-serif !important; color:#111 !important; }
+    #printStage .prot-doc table td.rot{ background:#F2F2F2 !important; }
+    #printStage .prot-doc .prot-titulo{ color:#1F3864 !important; }
   }
 </style>
 </head>
@@ -608,6 +657,7 @@
     <button class="tab-btn" data-tab="nova" type="button">Nova avaliação</button>
     <button class="tab-btn" data-tab="candidatos" type="button">Candidatos <span id="candCount"></span></button>
     <button class="tab-btn" data-tab="encaminhamento" type="button">Encaminhamento</button>
+    <button class="tab-btn" data-tab="protocolo" type="button">Protocolo</button>
     <button class="tab-btn" data-tab="relatorios" type="button">Relatórios</button>
     <button class="tab-btn" data-tab="recepcao" type="button">Recepção</button>
     <button class="tab-btn" data-tab="usuarios" type="button" id="tabBtnUsuarios" style="display:none">Usuários</button>
@@ -918,6 +968,112 @@
   </div>
 
   <!-- ===================== ABA: RELATÓRIOS ===================== -->
+  <!-- ===================== ABA: PROTOCOLO ===================== -->
+  <div class="tab-panel no-print" id="panel-protocolo">
+
+    <div class="subtabs">
+      <button class="subtab-btn active" data-subtab="emitir" type="button">Emitir Protocolo</button>
+      <button class="subtab-btn" data-subtab="emitidos" type="button">Protocolos Emitidos</button>
+    </div>
+
+    <!-- ---- Emitir ---- -->
+    <div class="subtab-panel active" id="protsub-emitir">
+
+      <div class="edit-banner no-print" id="protEditBanner" style="display:none">
+        <span id="protEditBannerTexto"></span>
+        <button class="link-btn" type="button" id="btnCancelarEdicaoProt">Cancelar edição</button>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span class="card-step">1</span>
+          <h2>Candidato</h2>
+          <span class="hint" id="protBaseCount">— candidatos na base</span>
+        </div>
+        <div id="protBuscaBox">
+          <label for="protBuscaInput">Buscar por nome, CPF ou nº de inscrição</label>
+          <div class="search-wrap">
+            <input type="text" id="protBuscaInput" autocomplete="off" placeholder="Digite para buscar…">
+            <div class="search-results" id="protBuscaResultados"></div>
+          </div>
+        </div>
+        <div id="protCandidatoSelecionado" style="display:none"></div>
+        <div id="protCamposCandidato" style="display:none; margin-top:14px;">
+          <div class="row3">
+            <div class="field"><label for="protCargo">Cargo / Função</label><input type="text" id="protCargo"></div>
+            <div class="field"><label for="protMatricula">Matrícula (se houver)</label><input type="text" id="protMatricula" placeholder="Opcional"></div>
+            <div class="field"><label for="protUnidade">Unidade de destino</label><input type="text" id="protUnidade" placeholder="Preenchida pelo encaminhamento, se houver"></div>
+          </div>
+          <div class="row2">
+            <div class="field"><label for="protTelefone">Telefone / WhatsApp</label><input type="text" id="protTelefone" placeholder="(71) 9 0000-0000"></div>
+            <div class="field"><label for="protEmail">E-mail</label><input type="email" id="protEmail" placeholder="candidato@exemplo.com"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" id="cardProtDocumentos" style="display:none">
+        <div class="card-head">
+          <span class="card-step">2</span>
+          <h2>Documentação conferida e digitalizada</h2>
+          <span class="hint"><button class="link-btn" type="button" id="btnProtMarcarTodos">Marcar todos</button> · <button class="link-btn" type="button" id="btnProtLimparDocs">Limpar</button></span>
+        </div>
+        <div class="prot-docs-grid" id="protDocsLista"></div>
+        <div class="field" style="margin-top:14px;"><label for="protOutros">Outros documentos (especificar)</label><input type="text" id="protOutros" placeholder="Opcional"></div>
+        <div class="row3">
+          <div class="field"><label for="protFolhas">Total de folhas digitalizadas *</label><input type="number" id="protFolhas" min="1" step="1" inputmode="numeric" placeholder="Ex.: 12"></div>
+          <div class="field"><label for="protForma">Forma de digitalização</label>
+            <select id="protForma"><option value="scanner">Scanner</option><option value="dispositivo móvel">Dispositivo móvel</option></select>
+          </div>
+          <div class="field"><label for="protSistema">Sistema de destino</label><input type="text" id="protSistema" placeholder="Ex.: SEI-BA, pasta funcional"></div>
+        </div>
+      </div>
+
+      <div class="card" id="cardProtEmitir" style="display:none">
+        <div class="card-head">
+          <span class="card-step">3</span>
+          <h2>Atendimento e emissão</h2>
+        </div>
+        <div class="row3">
+          <div class="field"><label for="protNumero">Protocolo nº *</label><input type="text" id="protNumero" placeholder="0001/2026"></div>
+          <div class="field"><label for="protData">Data do atendimento *</label><input type="date" id="protData"></div>
+          <div class="field"><label for="protHorario">Horário *</label><input type="time" id="protHorario"></div>
+        </div>
+        <div class="field"><label for="protLocal">Local do atendimento</label><input type="text" id="protLocal"></div>
+        <div class="field-erro" id="protErro" style="display:none;"></div>
+        <div class="btn-row">
+          <button class="btn btn-primary" type="button" id="btnRegistrarProtocolo">Registrar e imprimir protocolo</button>
+          <button class="btn" type="button" id="btnPreVisualizarProtocolo">Imprimir sem registrar</button>
+          <button class="btn" type="button" id="btnLimparProtocolo">Limpar</button>
+        </div>
+        <p class="pcd-base-legal">Os dados do candidato vêm da base de convocados — confira-os antes de imprimir. O protocolo sai em via única, com canhoto destacável de comprovante para o candidato.</p>
+      </div>
+
+    </div>
+
+    <!-- ---- Emitidos ---- -->
+    <div class="subtab-panel" id="protsub-emitidos">
+      <div class="card">
+        <div class="hist-actions">
+          <h2 style="font-size:15px;">Protocolos emitidos <span id="protCountLabel"></span></h2>
+        </div>
+        <div class="field" style="max-width:480px;">
+          <input type="text" id="protBusca" placeholder="Buscar por protocolo, candidato, CPF, convocação ou atendente…">
+        </div>
+        <div class="table-scroll">
+          <table class="hist" id="protTable">
+            <thead><tr><th><input type="checkbox" id="protSelecionarTudo"></th><th data-sort="numero">Protocolo nº</th><th data-sort="data">Data</th><th data-sort="candidato">Candidato</th><th data-sort="convocacao">Convocação</th><th data-sort="cpf">CPF</th><th data-sort="folhas">Folhas</th><th data-sort="atendente">Registrado por</th><th></th></tr></thead>
+            <tbody id="protBody"></tbody>
+          </table>
+        </div>
+        <div class="hist-empty" id="protEmpty" style="display:none">Nenhum protocolo emitido.</div>
+        <div class="report-toolbar no-print" style="justify-content:flex-start;">
+          <button class="btn btn-primary" type="button" id="btnImprimirLoteProt" disabled>Imprimir selecionados (<span id="protSelCount">0</span>)</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
   <div class="tab-panel no-print" id="panel-relatorios">
 
     <div id="relMenu">
@@ -938,6 +1094,11 @@
         <button class="report-menu-card" type="button" data-relatorio="confirmados">
           <div class="rmc-num" id="rmCount-confirmados">—</div>
           <div class="rmc-label">Encaminhados Confirmados</div>
+        </button>
+        <button class="report-menu-card" type="button" data-relatorio="protocolos">
+          <div class="rmc-num" id="rmCount-protocolos">—</div>
+          <div class="rmc-label">Protocolos de Digitalização</div>
+          <div class="rmc-sub">Documentos conferidos, digitalizados e devolvidos</div>
         </button>
         <button class="report-menu-card" type="button" data-relatorio="naoencaminhados">
           <div class="rmc-num" id="rmCount-naoencaminhados">—</div>
@@ -1265,6 +1426,7 @@
     <div class="subtabs">
       <button class="subtab-btn active" data-subtab="baseunidades" type="button">Base de Unidades</button>
       <button class="subtab-btn" data-subtab="reda" type="button">Base de REDA</button>
+      <button class="subtab-btn" data-subtab="convocacoes" type="button">Convocações</button>
       <button class="subtab-btn" data-subtab="diario" type="button">Diário Oficial</button>
       <button class="subtab-btn" data-subtab="habilitarnte" type="button">Habilitar NTE</button>
       <button class="subtab-btn" data-subtab="backup" type="button">Backup e recuperação</button>
@@ -1373,6 +1535,46 @@
 
     </div>
 
+    <div class="subtab-panel" id="cfgsub-convocacoes">
+      <div class="card">
+        <div class="card-head">
+          <h2>Convocações cadastradas</h2>
+          <span class="hint" id="convGestaoResumo"></span>
+        </div>
+        <p class="pcd-base-legal">Registre aqui a data de publicação no Diário Oficial e a validade de cada convocação. As datas aparecem no painel de Convocações e nos relatórios. A alteração é salva automaticamente.</p>
+        <div class="table-scroll">
+          <table class="hist" id="convGestaoTable">
+            <thead><tr><th>Convocação</th><th>Candidatos</th><th>Publicação no D.O.</th><th>Validade (até)</th><th>Edição / referência do D.O.</th><th>Situação</th><th></th></tr></thead>
+            <tbody id="convGestaoBody"></tbody>
+          </table>
+        </div>
+        <p class="hint" id="convGestaoStatus"></p>
+      </div>
+
+      <div class="card" id="cardExcluirConvocacao" style="display:none;">
+        <div class="card-head">
+          <h2>Excluir convocação</h2>
+        </div>
+        <div class="caixa-perigo" id="caixaExcluirConv">
+          <h3 id="excluirConvTitulo">Excluir a convocação</h3>
+          <div id="excluirConvResumo"></div>
+          <label class="prot-doc-item" style="margin-top:8px;">
+            <input type="checkbox" id="excluirConvRegistros" checked>
+            <span>Excluir também as avaliações, os encaminhamentos e os protocolos desses candidatos (recomendado)</span>
+          </label>
+          <div class="field" style="max-width:260px; margin-top:10px;">
+            <label for="excluirConvConfirma">Para confirmar, digite o número da convocação</label>
+            <input type="text" id="excluirConvConfirma" inputmode="numeric" autocomplete="off" placeholder="Ex.: 2">
+          </div>
+          <div class="field-erro" id="excluirConvErro" style="display:none;"></div>
+          <div class="btn-row">
+            <button class="btn btn-danger" type="button" id="btnConfirmarExcluirConv">Excluir convocação</button>
+            <button class="btn btn-sm" type="button" id="btnCancelarExcluirConv">Cancelar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <div class="subtab-panel" id="cfgsub-diario">
       <div class="card">
         <div class="card-head">
@@ -1384,6 +1586,20 @@
           <label for="inputDiarioConvocacao">Convocação desta carga (nº) *</label>
           <input type="number" id="inputDiarioConvocacao" min="1" step="1" style="max-width:140px;">
           <p class="pcd-base-legal" id="diarioConvocacaoDica" style="margin-top:4px;"></p>
+        </div>
+        <div class="row3">
+          <div class="field">
+            <label for="inputDiarioDataDO">Publicação no D.O. (data)</label>
+            <input type="date" id="inputDiarioDataDO">
+          </div>
+          <div class="field">
+            <label for="inputDiarioValidade">Validade da convocação (até)</label>
+            <input type="date" id="inputDiarioValidade">
+          </div>
+          <div class="field">
+            <label for="inputDiarioEdicao">Edição / referência do D.O.</label>
+            <input type="text" id="inputDiarioEdicao" placeholder="Opcional. Ex.: D.O. de 20/08/2026, p. 12">
+          </div>
         </div>
         <div class="field">
           <label for="inputDiarioArquivo">Arquivo da publicação (Word ou planilha)</label>
@@ -2703,6 +2919,9 @@
     relFiltroUnidadeCod: null,
     relFiltroUnidadeNome: "",
     relFiltroConvocacao: null,
+    protocolos: [],
+    protCandidato: null,
+    protEditandoId: null,
     relFiltroPerfil: null,
     dashSubtab: "geral",
     nomesUnidadesEditados: {},
@@ -2715,6 +2934,8 @@
     encCandidato: null,
     encUnidade: null,
     ntesHabilitados: {},       // {"NÚCLEO 26 - SALVADOR": true/false, ...} — ausente = habilitado
+    convocacoesInfo: {},       // {"1": {dataDiario, validade, edicao, excluida}} — dados de cada convocação
+    convExcluindo: null,       // nº da convocação na caixa de confirmação de exclusão
     usuarioAtual: null,        // {uid,email,nome,role,ntes} depois do login
     usuarios: [],               // lista de usuários cadastrados (só carregada para administrador)
     acessos: []                  // histórico de acessos (só carregado para administrador)
@@ -2919,13 +3140,64 @@
   function tagConvocacao(n){ return '<span class="conv-tag" title="'+n+'ª convocação">'+rotuloConvocacao(n)+'</span>'; }
   /* Texto para a busca das listas: digitar "2ª", "2a" ou "2 convocacao" acha a 2ª convocação. */
   function textoBuscaConvocacao(n){ return n + "ª " + n + "a " + n + " convocacao"; }
-  function convocacoesExistentes(){
+  /* ---- Dados de cada convocação: publicação no D.O., validade e exclusão ---- */
+  function infoConvocacao(n){
+    return (state.convocacoesInfo && state.convocacoesInfo[String(n)]) || {};
+  }
+  function convocacaoExcluida(n){ return infoConvocacao(n).excluida === true; }
+  /* Situação da convocação pela validade informada. */
+  function situacaoConvocacao(n){
+    var info = infoConvocacao(n);
+    if(info.excluida) return { chave:"excluida", texto:"Excluída", dias:null };
+    if(!info.validade) return { chave:"sem", texto:"Validade não informada", dias:null };
+    var hoje = new Date(hojeISO()+"T12:00:00");
+    var fim = new Date(info.validade+"T12:00:00");
+    var dias = Math.round((fim - hoje) / 86400000);
+    if(dias < 0) return { chave:"vencida", texto:"Vencida há "+Math.abs(dias)+" dia(s)", dias:dias };
+    if(dias <= 30) return { chave:"vence", texto:"Vence em "+dias+" dia(s)", dias:dias };
+    return { chave:"vigente", texto:"Vigente — faltam "+dias+" dia(s)", dias:dias };
+  }
+  /* Linha com as datas da convocação, para painéis e relatórios. */
+  function textoDatasConvocacao(n){
+    var info = infoConvocacao(n), partes = [];
+    if(info.dataDiario) partes.push("D.O. de "+fmtDataBR(info.dataDiario));
+    if(info.validade) partes.push("validade até "+fmtDataBR(info.validade));
+    if(info.edicao) partes.push(info.edicao);
+    return partes.join(" · ");
+  }
+  function salvarInfoConvocacao(n, dados, aoTerminar){
+    var chave = String(n);
+    state.convocacoesInfo[chave] = Object.assign({}, state.convocacoesInfo[chave], dados);
+    if(firebaseAtivo && db){
+      var payload = {};
+      payload[chave] = state.convocacoesInfo[chave];
+      db.collection("config").doc("convocacoes").set(payload, {merge:true})
+        .then(function(){ if(aoTerminar) aoTerminar(true); })
+        .catch(function(err){
+          console.error("Firestore (convocacoes):", err);
+          if(aoTerminar) aoTerminar(false, err);
+        });
+    }else{
+      storageSet("gpv_convocacoes_info", state.convocacoesInfo);
+      if(aoTerminar) aoTerminar(true);
+    }
+  }
+  /* Todas as convocações já usadas, inclusive as excluídas — o número nunca é reaproveitado. */
+  function convocacoesTodas(){
     var vistos = {};
     CANDIDATOS_BASE.concat(state.candidatosExtra).forEach(function(c){ vistos[convocacaoDe(c)] = true; });
+    Object.keys(state.convocacoesInfo || {}).forEach(function(k){
+      var n = parseInt(k,10);
+      if(n > 0) vistos[n] = true;
+    });
     return Object.keys(vistos).map(Number).sort(function(a,b){ return a-b; });
   }
+  /* Convocações em uso (as excluídas somem de listas, filtros e relatórios). */
+  function convocacoesExistentes(){
+    return convocacoesTodas().filter(function(n){ return !convocacaoExcluida(n); });
+  }
   function ultimaConvocacao(){
-    var lista = convocacoesExistentes();
+    var lista = convocacoesTodas();
     return lista.length ? lista[lista.length-1] : 1;
   }
   function prepararCampoConvocacaoAdd(){
@@ -2937,9 +3209,17 @@
   }
   function todosCandidatos(){
     var base = CANDIDATOS_BASE.concat(state.candidatosExtra);
+    /* Convocação excluída: os candidatos saem de buscas, listas, relatórios e painéis. */
+    if(Object.keys(state.convocacoesInfo || {}).some(function(k){ return state.convocacoesInfo[k].excluida; })){
+      base = base.filter(function(c){ return !convocacaoExcluida(convocacaoDe(c)); });
+    }
     var meus = meusNtesNumeros();
     if(meus===null) return base;
     return base.filter(function(c){ return meus.indexOf(nteNumero(c.nte)) !== -1; });
+  }
+  /* Candidatos de uma convocação, lendo as bases direto (serve inclusive para as excluídas). */
+  function candidatosDaConvocacao(n){
+    return CANDIDATOS_BASE.concat(state.candidatosExtra).filter(function(c){ return convocacaoDe(c) === n; });
   }
   function todasUnidades(){
     var porCod = {}, semCod = [];
@@ -3750,8 +4030,10 @@
     var candidatosExtraBk = storageGet("gpv_candidatos_extra", []);
     var unidadesBk = storageGet("gpv_unidades", []);
     var encaminhamentosBk = storageGet("gpv_encaminhamentos", []);
+    var protocolosBk = storageGet("gpv_protocolos", []);
     var ntesHabilitadosBk = storageGet("gpv_ntes_habilitados", {});
-    var total = avaliacoes.length + candidatosExtraBk.length + unidadesBk.length + encaminhamentosBk.length + Object.keys(ntesHabilitadosBk).length;
+    var convocacoesBk = storageGet("gpv_convocacoes_info", {});
+    var total = avaliacoes.length + candidatosExtraBk.length + unidadesBk.length + encaminhamentosBk.length + protocolosBk.length + Object.keys(ntesHabilitadosBk).length;
     if(total===0){
       statusEl.textContent = "Não há dados gravados localmente neste navegador para exportar.";
       return;
@@ -3764,7 +4046,9 @@
       candidatosExtra: candidatosExtraBk,
       unidades: unidadesBk,
       encaminhamentos: encaminhamentosBk,
-      ntesHabilitados: ntesHabilitadosBk
+      protocolos: protocolosBk,
+      ntesHabilitados: ntesHabilitadosBk,
+      convocacoes: convocacoesBk
     };
     var blob = new Blob([JSON.stringify(payload, null, 2)], {type:"application/json"});
     var url = URL.createObjectURL(blob);
@@ -3781,7 +4065,9 @@
       [candidatosExtraBk.length, "candidato(s) adicionado(s)"],
       [unidadesBk.length, "unidade(s) adicionada(s)"],
       [encaminhamentosBk.length, "encaminhamento(s)"],
-      [Object.keys(ntesHabilitadosBk).length, "NTE(s) configurado(s)"]
+      [protocolosBk.length, "protocolo(s)"],
+      [Object.keys(ntesHabilitadosBk).length, "NTE(s) configurado(s)"],
+      [Object.keys(convocacoesBk).length, "convocação(ões) com datas"]
     ])+".";
   });
 
@@ -4158,6 +4444,528 @@
     if(state.editandoId===id) sairModoEdicao();
   }
 
+
+  /* ================================================================
+     MÓDULO PROTOCOLO — Protocolo de Digitalização e Devolução de
+     Documentação Física. Emite, a partir dos dados da base de
+     convocados, o termo em que o candidato declara que a documentação
+     foi conferida, digitalizada presencialmente e devolvida no mesmo
+     atendimento, com canhoto destacável de comprovante.
+     ================================================================ */
+  var PROT_DOCUMENTOS = [
+    { id:"identificacao", label:"Identificação com foto (RG / CNH)" },
+    { id:"cpf",           label:"Inscrição no CPF" },
+    { id:"titulo",        label:"Título de eleitor e quitação eleitoral" },
+    { id:"reservista",    label:"Certificado de reservista" },
+    { id:"escolaridade",  label:"Comprovante de escolaridade / diploma" },
+    { id:"ctps",          label:"Carteira de Trabalho — CTPS" },
+    { id:"pis",           label:"PIS / PASEP / NIT" },
+    { id:"residencia",    label:"Comprovante de residência" },
+    { id:"certidao",      label:"Certidão de nascimento / casamento" },
+    { id:"banco",         label:"Comprovante de conta bancária" },
+    { id:"laudo",         label:"Laudo médico / documentação de PcD" },
+    { id:"acumulo",       label:"Declaração de acúmulo de cargos" }
+  ];
+  var PROT_CARGO_PADRAO = "Técnico de Nível Médio";
+  var PROT_LOCAL_PADRAO = "Coordenação de Provimento e Movimentação — CPM, sala 116";
+
+  function protocolosVisiveis(){
+    var meus = meusNtesNumeros();
+    if(meus===null) return state.protocolos||[];
+    return (state.protocolos||[]).filter(function(p){
+      return meus.indexOf(nteNumero((p.candidato||{}).nte)) !== -1;
+    });
+  }
+  /* Protocolos já emitidos para um candidato (mesma regra de pareamento das avaliações). */
+  function protocolosDoCandidato(c){
+    var cpfC = digits(c.cpf), inscC = (c.insc||"").trim();
+    return (state.protocolos||[]).filter(function(p){
+      var pc = p.candidato||{};
+      if(cpfC && digits(pc.cpf)===cpfC) return true;
+      if(!cpfC && inscC && (pc.insc||"").trim()===inscC) return true;
+      return false;
+    });
+  }
+  /* Sugestão de numeração sequencial por ano (o atendente pode alterar). */
+  function proximoNumeroProtocolo(ano){
+    ano = ano || hojeISO().slice(0,4);
+    var maior = 0;
+    (state.protocolos||[]).forEach(function(p){
+      var m = /^0*(\d+)\s*\/\s*(\d{4})$/.exec(String(p.numero||"").trim());
+      if(m && m[2]===String(ano)) maior = Math.max(maior, parseInt(m[1],10));
+    });
+    return String(maior+1).padStart(4,"0")+"/"+ano;
+  }
+  function horaAgora(){
+    var d = new Date();
+    return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
+  }
+  function protocoloPorId(id){
+    return (state.protocolos||[]).filter(function(p){ return p.id===id; })[0] || null;
+  }
+
+  /* ---------------- Busca e seleção do candidato ---------------- */
+  var protBuscaInput = document.getElementById("protBuscaInput");
+  var protBuscaResultados = document.getElementById("protBuscaResultados");
+  protBuscaInput.addEventListener("input", function(){
+    var q = normaliza(protBuscaInput.value);
+    if(q.length < 2){ protBuscaResultados.classList.remove("show"); protBuscaResultados.innerHTML=""; return; }
+    var qDigits = digits(protBuscaInput.value);
+    var achados = todosCandidatos().filter(function(c){
+      var matchNome = normaliza(c.nome).indexOf(q) !== -1;
+      var matchCpf = qDigits.length>=3 && digits(cpfConhecido(c)).indexOf(qDigits) !== -1;
+      var matchInsc = qDigits.length>=3 && (c.insc||"").indexOf(qDigits) !== -1;
+      return matchNome || matchCpf || matchInsc;
+    });
+    var lista = achados.slice(0,8);
+    if(lista.length===0){
+      protBuscaResultados.innerHTML = '<div class="search-empty">Nenhum candidato encontrado na base.</div>';
+    }else{
+      protBuscaResultados.innerHTML = lista.map(function(c, i){
+        var jaTem = protocolosDoCandidato(c).length;
+        return '<div class="search-item" data-idx="'+i+'">'+
+               '  <div class="nome">'+escapeHtml(c.nome)+(jaTem ? ' <span class="badge hibrido">'+jaTem+' protocolo(s)</span>' : '')+'</div>'+
+               '  <div class="meta">'+metaCandidato(c)+'</div>'+
+               '</div>';
+      }).join("") + (achados.length>lista.length ? '<div class="search-empty">Mostrando '+lista.length+' de '+achados.length+' — digite mais letras ou o nº de inscrição para refinar.</div>' : '');
+      protBuscaResultados.querySelectorAll(".search-item").forEach(function(el, i){
+        el.addEventListener("click", function(){ selecionarCandidatoProt(lista[i]); });
+      });
+    }
+    protBuscaResultados.classList.add("show");
+  });
+  document.addEventListener("click", function(e){
+    if(!protBuscaResultados.contains(e.target) && e.target!==protBuscaInput){
+      protBuscaResultados.classList.remove("show");
+    }
+  });
+
+  function selecionarCandidatoProt(cOriginal){
+    // cópia: o CPF informado aqui vale para este protocolo e não altera a base
+    var c = Object.assign({}, cOriginal);
+    if(!temCpf(c)){ var cpfJa = cpfConhecido(c); if(cpfJa) c.cpf = cpfJa; }
+    c.convocacao = convocacaoDe(cOriginal);
+    state.protCandidato = c;
+    protBuscaInput.value = "";
+    protBuscaResultados.classList.remove("show");
+    protBuscaResultados.innerHTML = "";
+    document.getElementById("protBuscaBox").style.display = "none";
+
+    var anteriores = protocolosDoCandidato(c);
+    var box = document.getElementById("protCandidatoSelecionado");
+    box.style.display = "block";
+    box.innerHTML =
+      '<div class="candidato-chip">'+
+      '  <div class="info">'+
+      '    <div class="nome">'+escapeHtml(c.nome)+'</div>'+
+      '    <div class="meta">'+metaCandidato(c)+'</div>'+
+      (anteriores.length ? '    <div class="prot-resumo">Já possui '+anteriores.length+' protocolo(s): '+anteriores.map(function(p){ return escapeHtml(p.numero||"—")+" ("+fmtDataBR(p.data)+")"; }).join(" · ")+'</div>' : '')+
+      '  </div>'+
+      '  <button class="chip-x" type="button" id="btnTrocarCandidatoProt" title="Trocar candidato" aria-label="Trocar candidato">✕</button>'+
+      '</div>'+
+      (temCpf(c) ? '' : blocoCpfPendente("prot", true));
+    document.getElementById("btnTrocarCandidatoProt").addEventListener("click", limparCandidatoProt);
+    if(!temCpf(c)) ligarCampoCpf(document.getElementById("protCpf"), document.getElementById("protCpfMsg"), state.protCandidato);
+
+    // dados que vêm da base / do encaminhamento já registrado
+    var enc = encaminhadoInfo(c);
+    document.getElementById("protCamposCandidato").style.display = "block";
+    document.getElementById("protCargo").value = PROT_CARGO_PADRAO;
+    if(!document.getElementById("protUnidade").value){
+      document.getElementById("protUnidade").value = enc.temRegistro ? (nomeUnidadeAtual(enc.unidade)||"") : "";
+    }
+    document.getElementById("cardProtDocumentos").style.display = "block";
+    document.getElementById("cardProtEmitir").style.display = "block";
+    if(!document.getElementById("protData").value) document.getElementById("protData").value = hojeISO();
+    if(!document.getElementById("protHorario").value) document.getElementById("protHorario").value = horaAgora();
+    if(!document.getElementById("protLocal").value) document.getElementById("protLocal").value = PROT_LOCAL_PADRAO;
+    if(!document.getElementById("protNumero").value) document.getElementById("protNumero").value = proximoNumeroProtocolo(document.getElementById("protData").value.slice(0,4));
+    window.scrollTo({top:0, behavior:"smooth"});
+  }
+  function limparCandidatoProt(){
+    state.protCandidato = null;
+    document.getElementById("protCandidatoSelecionado").style.display = "none";
+    document.getElementById("protCandidatoSelecionado").innerHTML = "";
+    document.getElementById("protCamposCandidato").style.display = "none";
+    document.getElementById("protBuscaBox").style.display = "block";
+    document.getElementById("cardProtDocumentos").style.display = "none";
+    document.getElementById("cardProtEmitir").style.display = "none";
+    document.getElementById("protErro").style.display = "none";
+  }
+
+  /* ---------------- Checklist de documentos ---------------- */
+  function renderProtDocs(marcados){
+    var cont = document.getElementById("protDocsLista");
+    cont.innerHTML = PROT_DOCUMENTOS.map(function(d){
+      var on = marcados && marcados.indexOf(d.id)!==-1;
+      return '<label class="prot-doc-item"><input type="checkbox" data-prot-doc="'+d.id+'"'+(on?' checked':'')+'><span>'+escapeHtml(d.label)+'</span></label>';
+    }).join("");
+  }
+  function protDocsMarcados(){
+    return Array.from(document.querySelectorAll("[data-prot-doc]:checked")).map(function(cb){ return cb.getAttribute("data-prot-doc"); });
+  }
+  function rotuloDocumento(id){
+    var d = PROT_DOCUMENTOS.filter(function(x){ return x.id===id; })[0];
+    return d ? d.label : id;
+  }
+  renderProtDocs([]);
+  document.getElementById("btnProtMarcarTodos").addEventListener("click", function(){
+    document.querySelectorAll("[data-prot-doc]").forEach(function(cb){ cb.checked = true; });
+  });
+  document.getElementById("btnProtLimparDocs").addEventListener("click", function(){
+    document.querySelectorAll("[data-prot-doc]").forEach(function(cb){ cb.checked = false; });
+  });
+  document.getElementById("protData").addEventListener("change", function(){
+    var campoNum = document.getElementById("protNumero");
+    if(!state.protEditandoId && this.value) campoNum.value = proximoNumeroProtocolo(this.value.slice(0,4));
+  });
+
+  /* ---------------- Montagem e validação do registro ---------------- */
+  function montarRegistroProtocolo(){
+    var erroEl = document.getElementById("protErro");
+    function erro(msg, focoId){
+      erroEl.textContent = msg;
+      erroEl.style.display = "block";
+      var el = focoId && document.getElementById(focoId);
+      if(el){ el.scrollIntoView({block:"center"}); el.focus(); }
+      return null;
+    }
+    if(!state.protCandidato) return erro("Selecione o candidato na base.");
+    if(!temCpf(state.protCandidato)) return erro("Informe o CPF do candidato — ele identifica o protocolo e o canhoto.", "protCpf");
+    var numero = document.getElementById("protNumero").value.trim();
+    if(!numero) return erro("Informe o número do protocolo.", "protNumero");
+    var data = document.getElementById("protData").value;
+    if(!data) return erro("Informe a data do atendimento.", "protData");
+    var horario = document.getElementById("protHorario").value;
+    if(!horario) return erro("Informe o horário do atendimento.", "protHorario");
+    var folhas = parseInt(document.getElementById("protFolhas").value, 10);
+    if(!(folhas > 0)) return erro("Informe o total de folhas digitalizadas.", "protFolhas");
+    var documentos = protDocsMarcados();
+    var outros = document.getElementById("protOutros").value.trim();
+    if(documentos.length===0 && !outros) return erro("Marque ao menos um documento conferido e digitalizado (ou descreva em “Outros”).", "protOutros");
+    erroEl.style.display = "none";
+    var c = state.protCandidato;
+    return {
+      numero: numero,
+      data: data,
+      horario: horario,
+      local: document.getElementById("protLocal").value.trim() || PROT_LOCAL_PADRAO,
+      candidato: {
+        nome: c.nome||"", cpf: c.cpf||"", insc: c.insc||"", mun: c.mun||"",
+        nte: c.nte||"", convocacao: convocacaoDe(c), formacao: c.formacao||""
+      },
+      cargo: document.getElementById("protCargo").value.trim() || PROT_CARGO_PADRAO,
+      matricula: document.getElementById("protMatricula").value.trim(),
+      telefone: document.getElementById("protTelefone").value.trim(),
+      email: document.getElementById("protEmail").value.trim(),
+      unidadeDestino: document.getElementById("protUnidade").value.trim(),
+      documentos: documentos,
+      outros: outros,
+      folhas: folhas,
+      forma: document.getElementById("protForma").value,
+      sistema: document.getElementById("protSistema").value.trim(),
+      criadoPor: quemSouEu()
+    };
+  }
+
+  function registrarProtocolo(){
+    var registro = montarRegistroProtocolo();
+    if(!registro) return;
+    var editandoId = state.protEditandoId;
+    var btn = document.getElementById("btnRegistrarProtocolo");
+    function concluir(salvo){
+      btn.textContent = editandoId ? "Salvo ✓" : "Registrado ✓";
+      setTimeout(function(){ btn.textContent = "Registrar e imprimir protocolo"; }, 1600);
+      imprimirProtocolo(salvo);
+      resetFormProtocolo();
+      renderProtocolos();
+      atualizarRelatoriosSeAtiva();
+      renderDashboardSeAtiva();
+    }
+    if(firebaseAtivo && db){
+      if(!editandoId) registro.criadoEm = firebase.firestore.FieldValue.serverTimestamp();
+      var ref = editandoId ? db.collection("protocolos").doc(editandoId) : db.collection("protocolos").doc();
+      var operacao = editandoId ? ref.update(registro) : ref.set(registro);
+      operacao.then(function(){
+        var copia = Object.assign({}, registro, {id: ref.id});
+        delete copia.criadoEm;
+        concluir(copia);
+      }).catch(function(err){
+        console.error("Firestore (registrar protocolo):", err);
+        document.getElementById("protErro").textContent = "Não foi possível gravar o protocolo no Firebase.";
+        document.getElementById("protErro").style.display = "block";
+      });
+    }else{
+      if(editandoId){
+        state.protocolos = state.protocolos.map(function(p){ return p.id===editandoId ? Object.assign({}, registro, {id:editandoId}) : p; });
+      }else{
+        registro.id = uid();
+        state.protocolos.unshift(registro);
+      }
+      storageSet("gpv_protocolos", state.protocolos);
+      concluir(editandoId ? protocoloPorId(editandoId) : registro);
+    }
+  }
+  function resetFormProtocolo(){
+    state.protEditandoId = null;
+    document.getElementById("protEditBanner").style.display = "none";
+    document.getElementById("btnRegistrarProtocolo").textContent = "Registrar e imprimir protocolo";
+    limparCandidatoProt();
+    ["protCargo","protMatricula","protUnidade","protTelefone","protEmail","protOutros","protFolhas","protSistema","protNumero","protHorario"].forEach(function(id){
+      document.getElementById(id).value = "";
+    });
+    document.getElementById("protForma").value = "scanner";
+    document.getElementById("protData").value = hojeISO();
+    document.getElementById("protLocal").value = PROT_LOCAL_PADRAO;
+    renderProtDocs([]);
+  }
+  function carregarProtocoloParaEdicao(p){
+    ativarAba("protocolo");
+    ativarSubTabProtocolo("emitir");
+    state.protEditandoId = p.id;
+    selecionarCandidatoProt(Object.assign({}, p.candidato));
+    document.getElementById("protCargo").value = p.cargo||"";
+    document.getElementById("protMatricula").value = p.matricula||"";
+    document.getElementById("protUnidade").value = p.unidadeDestino||"";
+    document.getElementById("protTelefone").value = p.telefone||"";
+    document.getElementById("protEmail").value = p.email||"";
+    document.getElementById("protOutros").value = p.outros||"";
+    document.getElementById("protFolhas").value = p.folhas||"";
+    document.getElementById("protForma").value = p.forma||"scanner";
+    document.getElementById("protSistema").value = p.sistema||"";
+    document.getElementById("protNumero").value = p.numero||"";
+    document.getElementById("protData").value = p.data||hojeISO();
+    document.getElementById("protHorario").value = p.horario||"";
+    document.getElementById("protLocal").value = p.local||PROT_LOCAL_PADRAO;
+    renderProtDocs(p.documentos||[]);
+    document.getElementById("protEditBanner").style.display = "flex";
+    document.getElementById("protEditBannerTexto").textContent = "Editando o protocolo "+(p.numero||"")+" de "+((p.candidato||{}).nome||"")+".";
+    document.getElementById("btnRegistrarProtocolo").textContent = "Salvar alterações e imprimir";
+    window.scrollTo({top:0, behavior:"smooth"});
+  }
+  function excluirProtocolo(p){
+    if(!p || !p.id) return;
+    if(firebaseAtivo && db){
+      db.collection("protocolos").doc(p.id).delete().catch(function(err){
+        console.error("Firestore (excluir protocolo):", err);
+        alert("Não foi possível excluir este protocolo.");
+      });
+    }else{
+      state.protocolos = state.protocolos.filter(function(x){ return x.id!==p.id; });
+      storageSet("gpv_protocolos", state.protocolos);
+      renderProtocolos();
+      atualizarRelatoriosSeAtiva();
+      renderDashboardSeAtiva();
+    }
+    if(state.protEditandoId===p.id) resetFormProtocolo();
+  }
+  document.getElementById("btnRegistrarProtocolo").addEventListener("click", registrarProtocolo);
+  document.getElementById("btnPreVisualizarProtocolo").addEventListener("click", function(){
+    var registro = montarRegistroProtocolo();
+    if(registro) imprimirProtocolo(registro);
+  });
+  document.getElementById("btnLimparProtocolo").addEventListener("click", resetFormProtocolo);
+  document.getElementById("btnCancelarEdicaoProt").addEventListener("click", resetFormProtocolo);
+
+  /* ---------------- Documento impresso (A4, página única) ---------------- */
+  function renderProtocoloHTML(p){
+    var c = p.candidato||{};
+    var marcados = p.documentos||[];
+    var linhasDocs = "";
+    for(var i=0; i<PROT_DOCUMENTOS.length; i+=3){
+      linhasDocs += "<tr>"+[0,1,2].map(function(j){
+        var d = PROT_DOCUMENTOS[i+j];
+        if(!d) return "<td></td>";
+        var on = marcados.indexOf(d.id)!==-1;
+        return '<td>'+(on ? "☑" : "☐")+"  "+escapeHtml(d.label)+'</td>';
+      }).join("")+"</tr>";
+    }
+    var forma = p.forma==="dispositivo móvel" ? "☐ scanner   ☑ dispositivo móvel" : "☑ scanner   ☐ dispositivo móvel";
+    return ''+
+    '<div class="prot-doc">'+
+    '  <div class="prot-cab">'+
+    '    <img src="'+BRASAO_BA_DATAURI+'" alt="Brasão do Estado da Bahia">'+
+    '    <div class="prot-cab-texto">'+
+    '      <div class="l1">GOVERNO DO ESTADO DA BAHIA</div>'+
+    '      <div>SECRETARIA DA EDUCAÇÃO — SEC</div>'+
+    '      <div>SUPERINTENDÊNCIA DE PESSOAL — SUDEPE</div>'+
+    '      <div>DIRETORIA DE RECURSOS HUMANOS — DIREH</div>'+
+    '      <div>COORDENAÇÃO DE PROVIMENTO E MOVIMENTAÇÃO — CPM</div>'+
+    '    </div>'+
+    '  </div>'+
+    '  <div class="prot-regua"></div>'+
+    '  <div class="prot-titulo">PROTOCOLO DE DIGITALIZAÇÃO E DEVOLUÇÃO DE DOCUMENTAÇÃO FÍSICA</div>'+
+    '  <div class="prot-subtitulo">Atendimento presencial — conferência, digitalização e devolução de originais no mesmo ato</div>'+
+    '  <div class="prot-campos"><b>Protocolo nº</b> '+escapeHtml(p.numero||"—")+'    <b>Data:</b> '+fmtDataBR(p.data)+'    <b>Horário:</b> '+escapeHtml(p.horario||"—")+'    <b>Local:</b> '+escapeHtml(p.local||"—")+'</div>'+
+
+    '  <div class="prot-sec">1. IDENTIFICAÇÃO DO(A) CANDIDATO(A) / SERVIDOR(A)</div>'+
+    '  <table>'+
+    '    <tr><td class="rot">Nome completo</td><td colspan="3">'+escapeHtml(c.nome||"—")+'</td></tr>'+
+    '    <tr><td class="rot">CPF</td><td>'+(temCpf(c) ? maskCPF(c.cpf) : "—")+'</td>'+
+    '        <td class="rot">Matrícula / Inscrição</td><td>'+escapeHtml(p.matricula || c.insc || "—")+'</td></tr>'+
+    '    <tr><td class="rot">Cargo / Função</td><td>'+escapeHtml(p.cargo||"—")+'</td>'+
+    '        <td class="rot">Convocação / PSS</td><td>'+rotuloConvocacao(convocacaoDe(c))+' convocação</td></tr>'+
+    '    <tr><td class="rot">Telefone</td><td>'+escapeHtml(p.telefone||"—")+'</td>'+
+    '        <td class="rot">E-mail</td><td>'+escapeHtml(p.email||"—")+'</td></tr>'+
+    '    <tr><td class="rot">Município / NTE</td><td>'+escapeHtml(c.mun||"—")+(nteNumero(c.nte) ? " · NTE "+escapeHtml(nteNumero(c.nte)) : "")+'</td>'+
+    '        <td class="rot">Unidade de destino</td><td>'+escapeHtml(p.unidadeDestino||"—")+'</td></tr>'+
+    '  </table>'+
+
+    '  <div class="prot-sec">2. DOCUMENTAÇÃO APRESENTADA, CONFERIDA E DIGITALIZADA</div>'+
+    '  <table class="prot-docs">'+linhasDocs+
+    '    <tr><td colspan="3" style="white-space:normal;">☐  Outros (especificar): '+escapeHtml(p.outros||"—")+'</td></tr>'+
+    '    <tr><td colspan="3" class="rot" style="white-space:normal; width:auto;">Total de folhas digitalizadas: '+(p.folhas||"—")+
+    '        &nbsp;&nbsp;&nbsp;&nbsp;Digitalização: '+forma+
+    '        &nbsp;&nbsp;&nbsp;&nbsp;Sistema de destino: '+escapeHtml(p.sistema||"—")+'</td></tr>'+
+    '  </table>'+
+
+    '  <div class="prot-sec">3. TERMO DE DECLARAÇÃO</div>'+
+    '  <div class="prot-decl">'+
+    '    <p>Pelo presente instrumento, eu, acima qualificado(a), <b>DECLARO</b>, para os devidos fins e sob as penas da lei, que:</p>'+
+    '    <p class="item">I — apresentei, nesta data e em atendimento presencial, a documentação física relacionada no item 2 deste protocolo, integralmente conferida pelo(a) servidor(a) responsável pelo atendimento;</p>'+
+    '    <p class="item">II — a referida documentação foi digitalizada na minha presença, exclusivamente para inserção e arquivamento nos sistemas oficiais da Secretaria da Educação do Estado da Bahia, na forma do art. 3º, inciso II, da Lei Federal nº 13.726, de 8 de outubro de 2018, que dispensa a autenticação de cópia conferida com o original pelo agente administrativo;</p>'+
+    '    <p class="item">III — recebi de volta, no mesmo atendimento e de forma íntegra, a totalidade dos documentos originais apresentados, nada mais tendo a reclamar a este título;</p>'+
+    '    <p class="item">IV — responsabilizo-me pela guarda e pela conservação dos documentos originais, bem como pela veracidade do que apresentei, ciente de que a declaração falsa sujeita o(a) declarante às sanções do art. 299 do Código Penal e das demais normas aplicáveis, e de que a Administração poderá exigir a reapresentação dos originais a qualquer tempo, sendo os dados pessoais digitalizados tratados unicamente para a finalidade deste procedimento, nos termos da Lei Federal nº 13.709, de 14 de agosto de 2018 (LGPD).</p>'+
+    '  </div>'+
+
+    '  <div class="prot-sec">4. ASSINATURAS</div>'+
+    '  <div class="prot-ass">'+
+    '    <div><b>Assinatura do(a) candidato(a) / servidor(a)</b>'+escapeHtml(c.nome||"")+(temCpf(c) ? " — CPF "+maskCPF(c.cpf) : "")+'</div>'+
+    '    <div><b>Assinatura do(a) atendente responsável</b>'+escapeHtml((p.criadoPor&&p.criadoPor.nome) || "Nome: ______________________")+' — carimbo e matrícula</div>'+
+    '  </div>'+
+    '  <p class="prot-nota">Emitido em via única: o canhoto destacável abaixo é o comprovante do(a) candidato(a); a via principal é arquivada na CPM.   ·   Formulário CPM/PROT-DIG — rev. 10/2026</p>'+
+
+    '  <div class="prot-corte">✂ '+Array(72).join("- ")+'</div>'+
+    '  <div class="prot-canhoto-titulo">COMPROVANTE DO(A) CANDIDATO(A) — DIGITALIZAÇÃO E DEVOLUÇÃO DE DOCUMENTOS</div>'+
+    '  <div class="prot-canhoto-org">Secretaria da Educação do Estado da Bahia — SUDEPE / DIREH / Coordenação de Provimento e Movimentação (CPM)</div>'+
+    '  <p class="prot-canhoto-texto">Declaro, como atendente responsável, que a documentação física do(a) candidato(a) abaixo identificado(a) foi conferida, digitalizada presencialmente para inserção no sistema oficial e devolvida integralmente a ele(a) no mesmo atendimento.</p>'+
+    '  <table>'+
+    '    <tr><td class="rot">Nome do(a) candidato(a)</td><td colspan="3">'+escapeHtml(c.nome||"—")+'</td></tr>'+
+    '    <tr><td class="rot">CPF / Nº de inscrição</td><td>'+(temCpf(c) ? maskCPF(c.cpf) : escapeHtml(c.insc||"—"))+'</td>'+
+    '        <td class="rot">Protocolo nº</td><td>'+escapeHtml(p.numero||"—")+'</td></tr>'+
+    '    <tr><td class="rot">Data do atendimento</td><td>'+fmtDataBR(p.data)+'</td>'+
+    '        <td class="rot">Horário</td><td>'+escapeHtml(p.horario||"—")+'</td></tr>'+
+    '  </table>'+
+    '  <div class="prot-ass-canhoto">Assinatura e carimbo do(a) atendente responsável</div>'+
+    '</div>';
+  }
+  function imprimirProtocolo(p){
+    if(!p) return;
+    var stage = document.getElementById("printStage");
+    stage.innerHTML = '<div class="print-page">'+renderProtocoloHTML(p)+'</div>';
+    setTimeout(function(){ window.print(); }, 60);
+  }
+  function imprimirProtocolosLote(lista){
+    var stage = document.getElementById("printStage");
+    stage.innerHTML = lista.map(function(p){ return '<div class="print-page">'+renderProtocoloHTML(p)+'</div>'; }).join("");
+    setTimeout(function(){ window.print(); }, 60);
+  }
+
+  /* ---------------- Tabela de protocolos emitidos ---------------- */
+  function renderProtocolos(){
+    var tbody = document.getElementById("protBody");
+    if(!tbody) return;
+    document.getElementById("protBaseCount").textContent = todosCandidatos().length+" candidatos na base";
+    var termo = normaliza(document.getElementById("protBusca").value);
+    var todos = protocolosVisiveis();
+    var lista = todos.filter(function(p){
+      if(!termo) return true;
+      var c = p.candidato||{};
+      return normaliza(p.numero).indexOf(termo)!==-1 ||
+             normaliza(c.nome).indexOf(termo)!==-1 ||
+             digits(c.cpf).indexOf(digits(termo))!==-1 && digits(termo).length>=3 ||
+             normaliza(c.insc).indexOf(termo)!==-1 ||
+             normaliza(textoBuscaConvocacao(convocacaoDoRegistro(p))).indexOf(termo)!==-1 ||
+             normaliza((p.criadoPor&&p.criadoPor.nome)||"").indexOf(termo)!==-1;
+    });
+    document.getElementById("protCountLabel").textContent = "("+lista.length+")";
+    var estado = estadoOrdenacaoDe("__protocolos");
+    var valor = function(p, campo){
+      var c = p.candidato||{};
+      if(campo==="numero") return p.numero;
+      if(campo==="data") return p.data;
+      if(campo==="candidato") return c.nome;
+      if(campo==="convocacao") return convocacaoDoRegistro(p);
+      if(campo==="cpf") return digits(c.cpf);
+      if(campo==="folhas") return p.folhas;
+      if(campo==="atendente") return (p.criadoPor&&p.criadoPor.nome)||"";
+    };
+    lista = aplicarOrdenacao(lista, estado, valor);
+    tornarOrdenavel(document.querySelector("#protTable thead"), estado, valor, renderProtocolos);
+    var table = document.getElementById("protTable");
+    var empty = document.getElementById("protEmpty");
+    if(lista.length===0){
+      table.style.display = "none"; tbody.innerHTML = ""; empty.style.display = "block";
+      atualizarSelecaoLoteProt();
+      return;
+    }
+    table.style.display = "table"; empty.style.display = "none";
+    tbody.innerHTML = lista.map(function(p, i){
+      var c = p.candidato||{};
+      return '<tr>'+
+        '<td><input type="checkbox" class="prot-check" data-idx="'+i+'"></td>'+
+        '<td>'+escapeHtml(p.numero||"—")+'</td>'+
+        '<td>'+fmtDataBR(p.data)+(p.horario? ' <span class="prot-resumo" style="display:inline;">'+escapeHtml(p.horario)+'</span>' : '')+'</td>'+
+        '<td>'+escapeHtml(c.nome||"—")+'</td>'+
+        '<td>'+tagConvocacao(convocacaoDoRegistro(p))+'</td>'+
+        '<td>'+(temCpf(c) ? maskCPF(c.cpf) : "—")+'</td>'+
+        '<td>'+(p.folhas||"—")+'</td>'+
+        '<td style="font-size:11.5px;">'+escapeHtml((p.criadoPor&&p.criadoPor.nome)||"—")+'</td>'+
+        '<td><span class="row-actions">'+
+        '  <button class="btn-icon" type="button" data-imprimir-prot="'+i+'" title="Imprimir protocolo" aria-label="Imprimir protocolo">🖨</button>'+
+        '  <button class="btn-icon" type="button" data-editar-prot="'+i+'" title="Editar" aria-label="Editar">✎</button>'+
+        (souAdmin() ? '  <button class="btn-icon" type="button" data-excluir-prot="'+i+'" title="Excluir" aria-label="Excluir">✕</button>' : '')+
+        '</span></td>'+
+        '</tr>';
+    }).join("");
+    tbody._listaAtual = lista;
+    var cbTudo = document.getElementById("protSelecionarTudo");
+    cbTudo.checked = false;
+    tbody.querySelectorAll(".prot-check").forEach(function(cb){ cb.addEventListener("change", atualizarSelecaoLoteProt); });
+    tbody.querySelectorAll("[data-imprimir-prot]").forEach(function(btn){
+      btn.addEventListener("click", function(){ imprimirProtocolo(lista[parseInt(btn.getAttribute("data-imprimir-prot"),10)]); });
+    });
+    tbody.querySelectorAll("[data-editar-prot]").forEach(function(btn){
+      btn.addEventListener("click", function(){ carregarProtocoloParaEdicao(lista[parseInt(btn.getAttribute("data-editar-prot"),10)]); });
+    });
+    tbody.querySelectorAll("[data-excluir-prot]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var p = lista[parseInt(btn.getAttribute("data-excluir-prot"),10)];
+        if(!confirm("Excluir o protocolo "+(p.numero||"")+" de "+((p.candidato||{}).nome||"")+"? Esta ação não pode ser desfeita.")) return;
+        excluirProtocolo(p);
+      });
+    });
+    atualizarSelecaoLoteProt();
+  }
+  function atualizarSelecaoLoteProt(){
+    var marcados = document.querySelectorAll("#protBody .prot-check:checked");
+    document.getElementById("protSelCount").textContent = marcados.length;
+    document.getElementById("btnImprimirLoteProt").disabled = marcados.length===0;
+  }
+  document.getElementById("protBusca").addEventListener("input", renderProtocolos);
+  document.getElementById("protSelecionarTudo").addEventListener("change", function(){
+    var cbTudo = this;
+    document.querySelectorAll("#protBody .prot-check").forEach(function(cb){ cb.checked = cbTudo.checked; });
+    atualizarSelecaoLoteProt();
+  });
+  document.getElementById("btnImprimirLoteProt").addEventListener("click", function(){
+    var tbody = document.getElementById("protBody");
+    var idxs = Array.from(tbody.querySelectorAll(".prot-check:checked")).map(function(cb){ return parseInt(cb.getAttribute("data-idx"),10); });
+    var lista = (tbody._listaAtual||[]).filter(function(p, i){ return idxs.indexOf(i)!==-1; });
+    if(lista.length) imprimirProtocolosLote(lista);
+  });
+  function ativarSubTabProtocolo(nome){
+    document.querySelectorAll("#panel-protocolo .subtab-btn").forEach(function(b){
+      b.classList.toggle("active", b.getAttribute("data-subtab")===nome);
+    });
+    document.getElementById("protsub-emitir").classList.toggle("active", nome==="emitir");
+    document.getElementById("protsub-emitidos").classList.toggle("active", nome==="emitidos");
+    if(nome==="emitidos") renderProtocolos();
+  }
+  document.querySelectorAll("#panel-protocolo .subtab-btn").forEach(function(b){
+    b.addEventListener("click", function(){ ativarSubTabProtocolo(b.getAttribute("data-subtab")); });
+  });
+
   /* ================= Aba Relatórios (menu de relatórios prontos) ================= */
   function imprimirOficiosLote(lista){
     var stage = document.getElementById("printStage");
@@ -4388,6 +5196,39 @@
       buscaTexto: function(h){ var c=h.candidato||{},u=h.unidade||{}; return (c.nome||"")+" "+textoBuscaConvocacao(convocacaoDoRegistro(h))+" "+(nomeUnidadeAtual(u)||"")+" "+(u.mun||"")+" "+(u.nte||"")+" "+(u.cod||""); },
       imprimirLote: imprimirOficiosLote
     },
+    protocolos: {
+      titulo: "Relatório de Protocolos de Digitalização",
+      getDados: function(){ return protocolosVisiveis(); },
+      colunas: [{l:"Protocolo nº",c:"numero"},{l:"Data",c:"data"},{l:"Candidato",c:"nome"},{l:"Convocação",c:"convocacao"},{l:"CPF",c:"cpf"},{l:"Folhas",c:"folhas"},{l:"Documentos",c:"qtdDocs"},{l:"Registrado por",c:"atendente"}],
+      getValor: function(p, campo){
+        var c = p.candidato||{};
+        if(campo==="numero") return p.numero;
+        if(campo==="data") return p.data;
+        if(campo==="nome") return c.nome;
+        if(campo==="convocacao") return convocacaoDoRegistro(p);
+        if(campo==="cpf") return digits(c.cpf);
+        if(campo==="folhas") return p.folhas;
+        if(campo==="qtdDocs") return (p.documentos||[]).length;
+        if(campo==="atendente") return (p.criadoPor&&p.criadoPor.nome)||"";
+      },
+      temSelecao: true,
+      montarLinha: function(p){
+        var c = p.candidato||{};
+        return '<td>'+escapeHtml(p.numero||"—")+'</td>'+
+          '<td>'+fmtDataBR(p.data)+'</td>'+
+          '<td>'+escapeHtml(c.nome||"—")+'</td>'+
+          '<td>'+tagConvocacao(convocacaoDoRegistro(p))+'</td>'+
+          '<td>'+(temCpf(c) ? maskCPF(c.cpf) : "—")+'</td>'+
+          '<td>'+(p.folhas||"—")+'</td>'+
+          '<td>'+((p.documentos||[]).length + (p.outros ? 1 : 0))+'</td>'+
+          '<td>'+escapeHtml((p.criadoPor&&p.criadoPor.nome)||"—")+'</td>';
+      },
+      buscaTexto: function(p){
+        var c = p.candidato||{};
+        return (p.numero||"")+" "+(c.nome||"")+" "+(c.mun||"")+" "+(c.insc||"")+" "+textoBuscaConvocacao(convocacaoDoRegistro(p))+" "+((p.criadoPor&&p.criadoPor.nome)||"");
+      },
+      imprimirLote: imprimirProtocolosLote
+    },
     naoencaminhados: {
       titulo: "Relatório — Não Encaminhados",
       getDados: function(){ return todosCandidatos().filter(function(c){ return registrosEncaminhamentoDoCandidato(c).length===0; }); },
@@ -4498,6 +5339,7 @@
   var ESCOPO_CONVOCACAO_REL = {
     perfil:"registro", avaliados:"registro", encaminhados:"registro", confirmados:"registro",
     naocompareceu:"registro", naoassumiu:"registro", semreda:"registro",
+    protocolos:"registro",
     naoavaliados:"candidato", naocompareceuavaliacao:"candidato", naoencaminhados:"candidato"
   };
   function relAceitaFiltroConvocacao(tipo){ return !!ESCOPO_CONVOCACAO_REL[tipo]; }
@@ -4754,6 +5596,7 @@
     });
     document.getElementById("cfgsub-baseunidades").classList.toggle("active", nome==="baseunidades");
     document.getElementById("cfgsub-reda").classList.toggle("active", nome==="reda");
+    document.getElementById("cfgsub-convocacoes").classList.toggle("active", nome==="convocacoes");
     document.getElementById("cfgsub-diario").classList.toggle("active", nome==="diario");
     document.getElementById("cfgsub-habilitarnte").classList.toggle("active", nome==="habilitarnte");
     document.getElementById("cfgsub-backup").classList.toggle("active", nome==="backup");
@@ -4761,10 +5604,221 @@
     if(nome==="reda") renderSubstituicoes();
     if(nome==="habilitarnte") renderHabilitarNte();
     if(nome==="diario") prepararCampoConvocacaoDiario(false);
+    if(nome==="convocacoes"){ fecharExclusaoConvocacao(); renderGestaoConvocacoes(); }
   }
   document.querySelectorAll("#panel-configuracoes .subtab-btn").forEach(function(b){
     b.addEventListener("click", function(){ ativarSubTabConfiguracoes(b.getAttribute("data-subtab")); });
   });
+
+
+  /* ================================================================
+     GESTÃO DE CONVOCAÇÕES — publicação no Diário Oficial, validade e
+     exclusão de uma convocação inteira.
+     ================================================================ */
+  function podeExcluirConvocacao(){ return !firebaseAtivo || souAdmin(); }
+
+  function renderGestaoConvocacoes(){
+    var tbody = document.getElementById("convGestaoBody");
+    if(!tbody) return;
+    var lista = convocacoesTodas();
+    var emUso = lista.filter(function(n){ return !convocacaoExcluida(n); });
+    document.getElementById("convGestaoResumo").textContent =
+      emUso.length + " convocação(ões) em uso" + (lista.length > emUso.length ? " · " + (lista.length - emUso.length) + " excluída(s)" : "");
+    if(lista.length===0){
+      tbody.innerHTML = '<tr><td colspan="7" class="conv-zero">Nenhuma convocação cadastrada.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = lista.map(function(nConv){
+      var info = infoConvocacao(nConv);
+      var sit = situacaoConvocacao(nConv);
+      var total = candidatosDaConvocacao(nConv).length;
+      var excluida = convocacaoExcluida(nConv);
+      var campos = excluida
+        ? '<td colspan="3" class="conv-zero">Convocação excluída'+(info.excluidaEm ? " em "+fmtDataBR(info.excluidaEm) : "")+
+          (info.excluidaPor ? " por "+escapeHtml(info.excluidaPor) : "")+'.</td>'
+        : '<td><input type="date" data-conv-campo="dataDiario" data-conv-num="'+nConv+'" value="'+escapeHtml(info.dataDiario||"")+'"></td>'+
+          '<td><input type="date" data-conv-campo="validade" data-conv-num="'+nConv+'" value="'+escapeHtml(info.validade||"")+'"></td>'+
+          '<td><input type="text" data-conv-campo="edicao" data-conv-num="'+nConv+'" value="'+escapeHtml(info.edicao||"")+'" placeholder="Opcional"></td>';
+      var acoes = !podeExcluirConvocacao() ? '' : (excluida
+        ? '<button class="link-btn" type="button" data-restaurar-conv="'+nConv+'">Restaurar</button>'
+        : '<button class="link-btn" type="button" data-excluir-conv="'+nConv+'" style="color:var(--danger);">Excluir convocação</button>');
+      return '<tr'+(excluida ? ' class="conv-linha-excluida"' : '')+'>'+
+        '<td><strong>'+tagConvocacao(nConv)+' convocação</strong></td>'+
+        '<td>'+total+'</td>'+
+        campos+
+        '<td><span class="conv-situacao '+sit.chave+'">'+escapeHtml(sit.texto)+'</span></td>'+
+        '<td><span class="row-actions">'+acoes+'</span></td>'+
+        '</tr>';
+    }).join("");
+
+    tbody.querySelectorAll("[data-conv-campo]").forEach(function(inp){
+      inp.addEventListener("change", function(){
+        var nConv = parseInt(inp.getAttribute("data-conv-num"),10);
+        var campo = inp.getAttribute("data-conv-campo");
+        var dados = {};
+        dados[campo] = inp.value.trim();
+        var status = document.getElementById("convGestaoStatus");
+        status.textContent = "Salvando…";
+        salvarInfoConvocacao(nConv, dados, function(ok, err){
+          status.textContent = ok
+            ? "Alteração salva ✓ ("+rotuloConvocacao(nConv)+" convocação)"
+            : "Não foi possível salvar: "+((err&&err.message)||"erro no Firebase")+".";
+          if(ok){
+            renderGestaoConvocacoes();
+            renderDashboardSeAtiva();
+            atualizarRelatoriosSeAtiva();
+          }
+        });
+      });
+    });
+    tbody.querySelectorAll("[data-excluir-conv]").forEach(function(btn){
+      btn.addEventListener("click", function(){ abrirExclusaoConvocacao(parseInt(btn.getAttribute("data-excluir-conv"),10)); });
+    });
+    tbody.querySelectorAll("[data-restaurar-conv]").forEach(function(btn){
+      btn.addEventListener("click", function(){ restaurarConvocacao(parseInt(btn.getAttribute("data-restaurar-conv"),10)); });
+    });
+  }
+
+  /* O que será removido ao excluir uma convocação. */
+  function levantamentoExclusaoConvocacao(nConv){
+    var cands = candidatosDaConvocacao(nConv);
+    var embutidos = cands.filter(function(c){ return !c.id; }).length;   // vêm da base embutida no arquivo
+    var importados = cands.filter(function(c){ return !!c.id; });        // vieram do Diário / cadastro
+    var avaliacoes = (state.historico||[]).filter(function(h){ return convocacaoDoRegistro(h)===nConv; });
+    var encaminhamentos = (state.encaminhamentos||[]).filter(function(h){ return convocacaoDoRegistro(h)===nConv; });
+    var protocolos = (state.protocolos||[]).filter(function(p){ return convocacaoDoRegistro(p)===nConv; });
+    return { total:cands.length, embutidos:embutidos, importados:importados,
+             avaliacoes:avaliacoes, encaminhamentos:encaminhamentos, protocolos:protocolos };
+  }
+  function abrirExclusaoConvocacao(nConv){
+    state.convExcluindo = nConv;
+    var d = levantamentoExclusaoConvocacao(nConv);
+    document.getElementById("cardExcluirConvocacao").style.display = "block";
+    document.getElementById("excluirConvTitulo").textContent = "Excluir a "+rotuloConvocacao(nConv)+" convocação";
+    document.getElementById("excluirConvResumo").innerHTML =
+      '<p style="margin:0 0 6px;">Serão removidos do sistema:</p><ul>'+
+      '<li><strong>'+d.total+' candidato(s)</strong>'+
+        (d.importados.length ? ' — '+d.importados.length+' importado(s) pelo Diário Oficial ou cadastrado(s) à mão, <strong>apagados definitivamente</strong>' : '')+
+        (d.embutidos ? (d.importados.length ? '; ' : ' — ')+d.embutidos+' da base original do sistema, que ficam <strong>ocultos</strong> e podem ser restaurados nesta tela' : '')+'.</li>'+
+      '<li>'+d.avaliacoes.length+' avaliação(ões), '+d.encaminhamentos.length+' encaminhamento(s) e '+d.protocolos.length+' protocolo(s)'+
+        ' — removidos apenas se a opção abaixo estiver marcada.</li>'+
+      '</ul>'+
+      '<p style="margin:0; font-size:12.5px;">Os encaminhamentos excluídos devolvem as vagas REDA correspondentes. Recomendado exportar um backup antes (Configurações → Backup e recuperação).</p>';
+    document.getElementById("excluirConvConfirma").value = "";
+    document.getElementById("excluirConvRegistros").checked = true;
+    document.getElementById("excluirConvErro").style.display = "none";
+    document.getElementById("cardExcluirConvocacao").scrollIntoView({block:"center", behavior:"smooth"});
+  }
+  function fecharExclusaoConvocacao(){
+    state.convExcluindo = null;
+    document.getElementById("cardExcluirConvocacao").style.display = "none";
+  }
+  /* Apaga documentos de uma coleção, um a um, sem interromper a sequência por causa de uma falha. */
+  function excluirEmLoteResiliente(colecaoNome, ids){
+    if(!ids.length) return Promise.resolve({ sucesso:0, falhas:0 });
+    var promessas = ids.map(function(id){
+      return db.collection(colecaoNome).doc(id).delete().then(function(){ return {ok:true}; })
+        .catch(function(err){ console.error('Firestore (excluir '+colecaoNome+'):', err); return {ok:false, erro:err}; });
+    });
+    return Promise.all(promessas).then(function(res){
+      var falhas = res.filter(function(r){ return !r.ok; });
+      return { sucesso: res.length - falhas.length, falhas: falhas.length, primeiroErro: falhas[0] ? falhas[0].erro : null };
+    });
+  }
+  function executarExclusaoConvocacao(){
+    var nConv = state.convExcluindo;
+    if(!(nConv > 0)) return;
+    var erroEl = document.getElementById("excluirConvErro");
+    if(document.getElementById("excluirConvConfirma").value.trim() !== String(nConv)){
+      erroEl.textContent = "Digite "+nConv+" no campo de confirmação para excluir esta convocação.";
+      erroEl.style.display = "block";
+      document.getElementById("excluirConvConfirma").focus();
+      return;
+    }
+    erroEl.style.display = "none";
+    var apagarRegistros = document.getElementById("excluirConvRegistros").checked;
+    var d = levantamentoExclusaoConvocacao(nConv);
+    var status = document.getElementById("convGestaoStatus");
+    var btn = document.getElementById("btnConfirmarExcluirConv");
+    btn.disabled = true;
+    status.textContent = "Excluindo a "+rotuloConvocacao(nConv)+" convocação…";
+
+    var marca = { excluida:true, excluidaEm:hojeISO(), excluidaPor:((quemSouEu()||{}).nome)||"" };
+    function concluir(resumo){
+      btn.disabled = false;
+      state.convocacoesInfo[String(nConv)] = Object.assign({}, state.convocacoesInfo[String(nConv)], marca);
+      fecharExclusaoConvocacao();
+      renderGestaoConvocacoes();
+      atualizarContadorBase();
+      renderCandidatos();
+      renderEncaminhamentos();
+      renderProtocolos();
+      atualizarRelatoriosSeAtiva();
+      renderDashboardSeAtiva();
+      status.textContent = rotuloConvocacao(nConv)+" convocação excluída — "+resumo+".";
+    }
+    var resumoPartes = [d.total+" candidato(s)"];
+    if(apagarRegistros){
+      resumoPartes.push(d.avaliacoes.length+" avaliação(ões)");
+      resumoPartes.push(d.encaminhamentos.length+" encaminhamento(s)");
+      resumoPartes.push(d.protocolos.length+" protocolo(s)");
+    }
+    var resumo = resumoPartes.join(", ");
+
+    if(firebaseAtivo && db){
+      var idsCand = d.importados.map(function(c){ return c.id; }).filter(Boolean);
+      var tarefas = [ excluirEmLoteResiliente("candidatosExtra", idsCand) ];
+      if(apagarRegistros){
+        tarefas.push(excluirEmLoteResiliente("avaliacoes", d.avaliacoes.map(function(x){ return x.id; }).filter(Boolean)));
+        tarefas.push(excluirEmLoteResiliente("encaminhamentos", d.encaminhamentos.map(function(x){ return x.id; }).filter(Boolean)));
+        tarefas.push(excluirEmLoteResiliente("protocolos", d.protocolos.map(function(x){ return x.id; }).filter(Boolean)));
+      }
+      Promise.all(tarefas).then(function(res){
+        var falhas = res.reduce(function(s, r){ return s + r.falhas; }, 0);
+        salvarInfoConvocacao(nConv, marca, function(ok, err){
+          if(!ok){
+            btn.disabled = false;
+            status.textContent = "Os registros foram excluídos, mas não foi possível marcar a convocação: "+((err&&err.message)||"erro no Firebase")+".";
+            return;
+          }
+          concluir(resumo + (falhas ? " — "+falhas+" registro(s) não puderam ser excluídos, veja o console" : ""));
+        });
+      });
+    }else{
+      var idsExcluir = {};
+      d.importados.forEach(function(c){ if(c.id) idsExcluir[c.id] = true; });
+      state.candidatosExtra = state.candidatosExtra.filter(function(c){ return !idsExcluir[c.id]; });
+      storageSet("gpv_candidatos_extra", state.candidatosExtra);
+      if(apagarRegistros){
+        state.historico = state.historico.filter(function(h){ return convocacaoDoRegistro(h)!==nConv; });
+        state.encaminhamentos = state.encaminhamentos.filter(function(h){ return convocacaoDoRegistro(h)!==nConv; });
+        state.protocolos = state.protocolos.filter(function(p){ return convocacaoDoRegistro(p)!==nConv; });
+        storageSet("gpv_historico", state.historico);
+        storageSet("gpv_encaminhamentos", state.encaminhamentos);
+        storageSet("gpv_protocolos", state.protocolos);
+      }
+      salvarInfoConvocacao(nConv, marca, function(){ concluir(resumo); });
+    }
+  }
+  function restaurarConvocacao(nConv){
+    var d = levantamentoExclusaoConvocacao(nConv);
+    if(!confirm("Restaurar a "+rotuloConvocacao(nConv)+" convocação?\n\n"+
+                d.total+" candidato(s) da base original voltam a aparecer no sistema.\n"+
+                "Os candidatos importados pelo Diário Oficial e os registros apagados na exclusão não voltam.")) return;
+    var status = document.getElementById("convGestaoStatus");
+    status.textContent = "Restaurando…";
+    salvarInfoConvocacao(nConv, { excluida:false, excluidaEm:"", excluidaPor:"" }, function(ok, err){
+      if(!ok){ status.textContent = "Não foi possível restaurar: "+((err&&err.message)||"erro no Firebase")+"."; return; }
+      renderGestaoConvocacoes();
+      atualizarContadorBase();
+      renderCandidatos();
+      atualizarRelatoriosSeAtiva();
+      renderDashboardSeAtiva();
+      status.textContent = rotuloConvocacao(nConv)+" convocação restaurada — "+candidatosDaConvocacao(nConv).length+" candidato(s) de volta.";
+    });
+  }
+  document.getElementById("btnConfirmarExcluirConv").addEventListener("click", executarExclusaoConvocacao);
+  document.getElementById("btnCancelarExcluirConv").addEventListener("click", fecharExclusaoConvocacao);
 
   /* ================= Sub-abas do módulo Recepção ================= */
   function ativarSubTabRecepcao(nome){
@@ -4886,7 +5940,8 @@
     var q = normaliza(encUnidBuscaInput.value);
     if(q.length < 1){ encUnidBuscaResultados.classList.remove("show"); encUnidBuscaResultados.innerHTML=""; return; }
     var lista = unidadesHabilitadas().filter(function(u){
-      return normaliza(u.unidade).indexOf(q) !== -1 ||
+      return normaliza(nomeUnidadeAtual(u)).indexOf(q) !== -1 ||
+             normaliza(u.unidade).indexOf(q) !== -1 ||
              normaliza(u.mun).indexOf(q) !== -1 ||
              normaliza(u.nte).indexOf(q) !== -1 ||
              normaliza(u.cod).indexOf(q) !== -1;
@@ -4896,9 +5951,12 @@
       encUnidBuscaResultados.innerHTML = '<div class="search-empty">Nenhuma unidade encontrada na base.</div>';
     }else{
       encUnidBuscaResultados.innerHTML = lista.map(function(u, i){
+        var nomeAtual = nomeUnidadeAtual(u);
+        var renomeada = !!u.unidadeOriginal && u.unidadeOriginal !== nomeAtual;
         return '<div class="search-item" data-idx="'+i+'">'+
-               '  <div class="nome">'+escapeHtml(u.unidade)+'</div>'+
-               '  <div class="meta">'+(u.cod? 'Cód. '+escapeHtml(u.cod)+' · ':'')+escapeHtml(u.mun||"")+' · NTE '+escapeHtml(u.nte||"—")+'</div>'+
+               '  <div class="nome">'+escapeHtml(nomeAtual)+'</div>'+
+               '  <div class="meta">'+(u.cod? 'Cód. '+escapeHtml(u.cod)+' · ':'')+escapeHtml(u.mun||"")+' · NTE '+escapeHtml(u.nte||"—")+' · '+escapeHtml(resumoVagasUnidade(u.cod))+
+               (renomeada ? ' · nome na base: '+escapeHtml(u.unidadeOriginal) : '')+'</div>'+
                '</div>';
       }).join("");
       encUnidBuscaResultados.querySelectorAll(".search-item").forEach(function(el, i){
@@ -4930,11 +5988,21 @@
     box.innerHTML =
       '<div class="candidato-chip" id="encUnidChipView">'+
       '  <div class="info">'+
-      '    <div class="nome">'+escapeHtml(u.unidade)+' <button class="link-btn" type="button" id="btnEditarNomeUnidEnc" style="font-size:11px;">✎ Editar nome</button></div>'+
+      '    <div class="nome">'+escapeHtml(nomeUnidadeAtual(u))+' <button class="link-btn" type="button" id="btnEditarNomeUnidEnc" style="font-size:11px;">✎ Editar nome</button></div>'+
       '    <div class="meta">'+(u.cod? 'Cód. '+escapeHtml(u.cod)+' · ':'')+escapeHtml(u.mun||"")+' · NTE '+escapeHtml(u.nte||"—")+'</div>'+
       '  </div>'+
       '  <button class="chip-x" type="button" id="btnTrocarUnidadeEnc" title="Trocar unidade" aria-label="Trocar unidade">✕</button>'+
       '</div>'+
+      (function(){
+        /* Duas unidades com o mesmo nome e códigos diferentes: o encaminhamento (e o abatimento
+           da vaga REDA) vale para o CÓDIGO selecionado, não para o nome. */
+        var homonimas = unidadesComMesmoNome(u);
+        if(homonimas.length===0) return "";
+        return '<div class="aviso-homonima"><b>Atenção:</b> existe '+(homonimas.length>1 ? homonimas.length+' outras unidades' : 'outra unidade')+
+               ' com este mesmo nome — '+homonimas.map(function(x){ return 'cód. '+escapeHtml(x.cod||"—")+' ('+escapeHtml(resumoVagasUnidade(x.cod))+')'; }).join(", ")+
+               '. Esta seleção é a de <b>cód. '+escapeHtml(u.cod||"—")+'</b> ('+escapeHtml(resumoVagasUnidade(u.cod))+'). '+
+               'A vaga REDA é abatida do código selecionado — confirme se é o correto antes de registrar.</div>';
+      })()+
       '<div id="encUnidChipEdit" style="display:none; margin-top:8px;">'+
       '  <div class="row2">'+
       '    <div class="field"><label>Nome completo da unidade</label><input type="text" id="inputNomeUnidEnc" value="'+escapeHtml(u.unidade)+'"></div>'+
@@ -4979,6 +6047,7 @@
         aviso.style.color = "var(--danger)";
         return;
       }
+      if(!confirmarNomeDuplicado(novoCod, novo)) return;
       criarUnidadeComoNova(u, novo, novoCod, function(nova){
         selecionarUnidadeEnc(nova);
       });
@@ -5000,6 +6069,24 @@
     var totalReda = (state.substituicoes||[]).filter(function(s){ return s.cod===cod; }).length;
     var totalEnc = (state.encaminhamentos||[]).filter(function(e){ return e.unidade && e.unidade.cod===cod && e.id!==idExcluir; }).length;
     return Math.max(0, totalReda - totalEnc);
+  }
+  /* Outras unidades que hoje exibem o mesmo nome desta, no mesmo município (código diferente).
+     É o caso que gera erro de encaminhamento: a base tem nomes repetidos entre municípios
+     (o município já distingue), mas duas iguais na mesma cidade — em geral porque uma foi
+     renomeada com o nome de outra — levam a abater a vaga REDA do código errado. */
+  function unidadesComMesmoNome(u){
+    var alvo = normaliza(nomeUnidadeAtual(u));
+    var mun = normaliza(u.mun);
+    if(!alvo) return [];
+    return todasUnidades().filter(function(x){
+      return x.cod !== u.cod && normaliza(nomeUnidadeAtual(x)) === alvo && normaliza(x.mun) === mun;
+    });
+  }
+  /* Texto curto do saldo de vagas REDA de uma unidade, para listas e avisos. */
+  function resumoVagasUnidade(cod){
+    if(!unidadeTemRedaCadastrado(cod)) return "sem REDA cadastrado";
+    var n = vagasDisponiveis(cod);
+    return n > 0 ? n + " vaga(s) REDA disponível(is)" : "sem vaga REDA disponível";
   }
   function unidadeTemRedaCadastrado(cod){
     return (state.substituicoes||[]).filter(function(s){ return s.cod===cod; }).length > 0;
@@ -5720,9 +6807,26 @@
       renderAgendarRecepcao();
     }).catch(function(err){ console.error("Firestore (agendamentos recepção):", err); });
   }
+  /* Confirmação explícita quando o nome escolhido já pertence a OUTRA unidade (outro código):
+     o sistema passa a ter duas unidades homônimas e é fácil encaminhar para a errada. */
+  function confirmarNomeDuplicado(cod, novoNome){
+    var alvo = normaliza(novoNome);
+    var iguais = todasUnidades().filter(function(x){
+      return x.cod !== cod && (normaliza(nomeUnidadeAtual(x)) === alvo || normaliza(x.unidade) === alvo);
+    });
+    if(iguais.length===0) return true;
+    return confirm(
+      "Já existe outra unidade com o nome \""+novoNome+"\":\n\n"+
+      iguais.map(function(x){ return "• cód. "+(x.cod||"—")+" — "+(x.mun||"")+" ("+resumoVagasUnidade(x.cod)+")"; }).join("\n")+
+      "\n\nSe continuar, o sistema ficará com duas unidades de mesmo nome e códigos diferentes. "+
+      "Os encaminhamentos e o saldo de vagas REDA seguem o CÓDIGO, não o nome.\n\n"+
+      "OK = renomear assim mesmo.   Cancelar = voltar e escolher a unidade pelo código correto."
+    );
+  }
   function salvarNomeUnidadeEditado(cod, novoNome, aoTerminar){
     novoNome = (novoNome||"").trim();
     if(!cod || !novoNome) return;
+    if(!confirmarNomeDuplicado(cod, novoNome)) return;
     if(firebaseAtivo && db){
       db.collection("unidadesRenomeadas").doc(cod).set({ nome: novoNome }).then(function(){
         state.nomesUnidadesEditados[cod] = novoNome;
@@ -6013,6 +7117,22 @@
     });
   }
   var _diarioMatriz = null;
+  /* Datas informadas na carga do Diário viram os dados da convocação importada. */
+  function guardarDatasDaCargaDiario(novos){
+    var nConv = parseInt(document.getElementById("inputDiarioConvocacao").value, 10);
+    if(!(nConv > 0) && novos && novos.length) nConv = convocacaoDe(novos[0]);
+    if(!(nConv > 0)) return;
+    var dados = {
+      dataDiario: document.getElementById("inputDiarioDataDO").value || infoConvocacao(nConv).dataDiario || "",
+      validade:   document.getElementById("inputDiarioValidade").value || infoConvocacao(nConv).validade || "",
+      edicao:     document.getElementById("inputDiarioEdicao").value.trim() || infoConvocacao(nConv).edicao || "",
+      excluida:   false
+    };
+    if(!dados.dataDiario && !dados.validade && !dados.edicao) return;
+    salvarInfoConvocacao(nConv, dados, function(){
+      if(document.getElementById("cfgsub-convocacoes").classList.contains("active")) renderGestaoConvocacoes();
+    });
+  }
   function prepararCampoConvocacaoDiario(forcar){
     var inp = document.getElementById("inputDiarioConvocacao");
     if(forcar || !inp.value) inp.value = ultimaConvocacao()+1;
@@ -6116,6 +7236,7 @@
         var msg = r.sucesso+" de "+novos.length+" candidato(s) importado(s).";
         if(r.falhas>0) msg += " "+r.falhas+" falharam.";
         document.getElementById("diarioImportStatus").textContent = msg;
+        guardarDatasDaCargaDiario(novos);
         prepararCampoConvocacaoDiario(true);
         _diarioLinhasProcessadas = [];
         document.getElementById("diarioPreviewBox").style.display = "none";
@@ -6127,6 +7248,7 @@
       atualizarContadorBase();
       renderCandidatos();
       document.getElementById("diarioImportStatus").textContent = novos.length+" candidato(s) adicionado(s) (salvos neste navegador).";
+      guardarDatasDaCargaDiario(novos);
       prepararCampoConvocacaoDiario(true);
       _diarioLinhasProcessadas = [];
       document.getElementById("diarioPreviewBox").style.display = "none";
@@ -6283,7 +7405,8 @@
       }
     }else{
       lista = todas.filter(function(u){
-        return normaliza(u.unidade).indexOf(termo)!==-1 ||
+        return normaliza(nomeUnidadeAtual(u)).indexOf(termo)!==-1 ||
+               normaliza(u.unidade).indexOf(termo)!==-1 ||
                normaliza(u.mun).indexOf(termo)!==-1 ||
                normaliza(u.nte).indexOf(termo)!==-1 ||
                normaliza(u.cod).indexOf(termo)!==-1;
@@ -6300,7 +7423,10 @@
         '<td>'+escapeHtml(u.nte||"—")+'</td>'+
         '<td>'+escapeHtml(u.mun||"—")+'</td>'+
         '<td>'+escapeHtml(u.cod||"—")+'</td>'+
-        '<td>'+escapeHtml(u.unidade)+'</td>'+
+        '<td>'+escapeHtml(nomeUnidadeAtual(u))+
+          (u.unidadeOriginal && u.unidadeOriginal!==nomeUnidadeAtual(u) ? '<div class="prot-resumo">nome na base: '+escapeHtml(u.unidadeOriginal)+'</div>' : '')+
+          (unidadesComMesmoNome(u).length ? '<div class="prot-resumo" style="color:var(--hibrido);">mesmo nome do cód. '+unidadesComMesmoNome(u).map(function(x){ return escapeHtml(x.cod||"—"); }).join(", ")+'</div>' : '')+
+        '</td>'+
         '<td><span class="row-actions"><button class="btn-icon" type="button" data-editar-nome-uni="'+i+'" title="Editar nome" aria-label="Editar nome">✎</button>'+acaoExcluir+'</span></td>'+
         '</tr>';
     }).join("");
@@ -6314,14 +7440,15 @@
     tbody.querySelectorAll("[data-editar-nome-uni]").forEach(function(btn){
       btn.addEventListener("click", function(){
         var u = lista[parseInt(btn.getAttribute("data-editar-nome-uni"),10)];
-        var novo = prompt("Nome completo da unidade (código "+(u.cod||"—")+"):", u.unidade);
+        var nomeHoje = nomeUnidadeAtual(u);
+        var novo = prompt("Nome completo da unidade (código "+(u.cod||"—")+"):", nomeHoje);
         if(novo===null) return;
         novo = novo.trim();
-        if(!novo || novo===u.unidade) return;
+        if(!novo || novo===nomeHoje) return;
         var corrigir = confirm(
           "Corrigir o nome desta unidade (código "+(u.cod||"—")+") para \""+novo+"\" em todo o sistema?\n\n"+
           "OK = corrige esta unidade.\n"+
-          "Cancelar = em vez disso, cria \""+novo+"\" como uma unidade nova e separada, mantendo \""+u.unidade+"\" como está."
+          "Cancelar = em vez disso, cria \""+novo+"\" como uma unidade nova e separada, mantendo \""+nomeHoje+"\" como está."
         );
         if(corrigir){
           salvarNomeUnidadeEditado(u.cod, novo);
@@ -7004,6 +8131,7 @@
     document.getElementById("panel-dashboard").classList.toggle("active", nome==="dashboard");
     document.getElementById("panel-nova").classList.toggle("active", nome==="nova");
     document.getElementById("panel-candidatos").classList.toggle("active", nome==="candidatos");
+    document.getElementById("panel-protocolo").classList.toggle("active", nome==="protocolo");
     document.getElementById("panel-relatorios").classList.toggle("active", nome==="relatorios");
     document.getElementById("panel-recepcao").classList.toggle("active", nome==="recepcao");
     document.getElementById("panel-encaminhamento").classList.toggle("active", nome==="encaminhamento");
@@ -7015,6 +8143,7 @@
     if(nome==="relatorios") voltarMenuRelatorios();
     if(nome==="recepcao"){ renderHorariosRecepcao(); renderAgendarRecepcao(); }
     if(nome==="encaminhamento"){ renderEncaminhamentos(); }
+    if(nome==="protocolo"){ renderProtocolos(); }
     if(nome==="usuarios"){ renderUsuarios(); renderAcessos(); }
     if(nome==="configuracoes"){ renderUnidades(); }
   }
@@ -7070,7 +8199,7 @@
   function resumoConvocacao(numero){
     var r = {
       numero: numero, candidatos: 0, avaliados: 0, naoAvaliados: 0, naoCompareceuAvaliacao: 0,
-      pcd: 0, comEncaminhamento: 0, semEncaminhamento: 0,
+      pcd: 0, comEncaminhamento: 0, semEncaminhamento: 0, protocolos: 0,
       encaminhamentos: 0, confirmados: 0, pendentes: 0, naoAssumiu: 0,
       perfis: {escola:0, gestao:0, hibrido:0},
       listas: {"Ampla":0, "Cota Negro":0, "Cota PCD":0, "semLista":0},
@@ -7097,6 +8226,9 @@
       else r.semEncaminhamento++;
       var lista = modalidadeDe(c);
       if(r.listas[lista] !== undefined) r.listas[lista]++; else r.listas.semLista++;
+    });
+    protocolosVisiveis().forEach(function(p){
+      if(convocacaoDoRegistro(p) === numero) r.protocolos++;
     });
     encaminhamentosVisiveis().forEach(function(h){
       if(convocacaoDoRegistro(h) !== numero) return;
@@ -7188,6 +8320,7 @@
           cardConv(r.naoAvaliados, r.candidatos, "Não avaliados", "var(--dc7)", {tipo:"rel", rel:"naoavaliados", conv:r.numero})+
           cardConv(r.naoCompareceuAvaliacao, null, "Não compareceu (avaliação)", "var(--dc8)", {tipo:"rel", rel:"naocompareceuavaliacao", conv:r.numero})+
           cardConv(r.pcd, null, "PcD identificados", "var(--dc4)", {tipo:"cand", filtros:Object.assign({candFiltroPcd:"sim"}, conv)})+
+          cardConv(r.protocolos, null, "Protocolos de digitalização", "var(--dc6)", {tipo:"rel", rel:"protocolos", conv:r.numero})+
         '</div>'+
         '<div class="conv-secao">Encaminhamento</div>'+
         '<div class="conv-mini-grid">'+
@@ -7223,7 +8356,9 @@
           '</tbody></table></div></details>';
       return '<div class="conv-bloco">'+
         '<div class="conv-bloco-head"><h3>'+tagConvocacao(r.numero)+' convocação</h3>'+
+        '<span class="conv-situacao '+situacaoConvocacao(r.numero).chave+'">'+escapeHtml(situacaoConvocacao(r.numero).texto)+'</span>'+
         '<span class="hint">'+pct+'% dos convocados já avaliados · '+r.encaminhamentos+' encaminhamento(s) registrado(s)</span></div>'+
+        (textoDatasConvocacao(r.numero) ? '<div class="conv-datas" style="margin:-10px 0 14px;">'+escapeHtml(textoDatasConvocacao(r.numero))+'</div>' : '')+
         blocos+'</div>';
     }).join("");
 
@@ -7425,7 +8560,9 @@
     state.candidatosExtra = storageGet("gpv_candidatos_extra", []);
     state.unidades = storageGet("gpv_unidades", []);
     state.encaminhamentos = storageGet("gpv_encaminhamentos", []);
+    state.protocolos = storageGet("gpv_protocolos", []);
     state.ntesHabilitados = storageGet("gpv_ntes_habilitados", {});
+    state.convocacoesInfo = storageGet("gpv_convocacoes_info", {});
     state.substituicoes = storageGet("gpv_substituicoes", []);
     state.nomesUnidadesEditados = storageGet("gpv_nomes_unidades", {});
     state.naoCompareceuAvaliacao = storageGet("gpv_nao_compareceu_avaliacao", {});
@@ -7523,6 +8660,26 @@
         renderDashboardSeAtiva();
       }, onErro);
     });
+    criarListenerResiliente("protocolos", function(onErro){
+      return db.collection("protocolos").limit(1000).onSnapshot(function(snap){
+        state.protocolos = snap.docs.map(function(doc){
+          var x = doc.data(); x.id = doc.id; return x;
+        });
+        state.protocolos.sort(function(a,b){ return (b.data||"").localeCompare(a.data||""); });
+        renderProtocolos();
+        atualizarRelatoriosSeAtiva();
+        renderDashboardSeAtiva();
+      }, onErro);
+    });
+    criarListenerResiliente("convocacoes", function(onErro){
+      return db.collection("config").doc("convocacoes").onSnapshot(function(doc){
+        state.convocacoesInfo = doc.exists ? doc.data() : {};
+        if(document.getElementById("cfgsub-convocacoes").classList.contains("active")) renderGestaoConvocacoes();
+        atualizarContadorBase();
+        atualizarRelatoriosSeAtiva();
+        renderDashboardSeAtiva();
+      }, onErro);
+    });
     criarListenerResiliente("ntesHabilitados", function(onErro){
       return db.collection("config").doc("ntesHabilitados").onSnapshot(function(doc){
         state.ntesHabilitados = doc.exists ? doc.data() : {};
@@ -7577,6 +8734,7 @@
     state.candidatosExtra = [];
     state.unidades = [];
     state.encaminhamentos = [];
+    state.protocolos = [];
     state.ntesHabilitados = {};
     state.usuarios = [];
     state.acessos = [];
