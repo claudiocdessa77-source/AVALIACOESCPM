@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Avaliação de Perfil Vocacional — Técnico de Nível Médio [build 2026-12-09-c]</title>
+<title>Avaliação de Perfil Vocacional — Técnico de Nível Médio [build 2026-12-09-d]</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
@@ -3157,10 +3157,19 @@
   /* Base original descartada: os candidatos daquela convocação que vêm embutidos no sistema
      não voltam, nem quando o mesmo número é cadastrado de novo com outro arquivo. */
   function convocacaoDescartada(n){ return infoConvocacao(n).baseDescartada === true; }
+  /* Candidato que veio embutido no próprio arquivo do sistema (não foi importado nem cadastrado).
+     A verificação é pelo objeto, não pela ausência de id, para não confundir com os importados. */
+  var _setBaseEmbutida = null;
+  function ehDaBaseEmbutida(c){
+    if(!_setBaseEmbutida){
+      _setBaseEmbutida = (typeof Set === "function") ? new Set(CANDIDATOS_BASE) : null;
+    }
+    return _setBaseEmbutida ? _setBaseEmbutida.has(c) : CANDIDATOS_BASE.indexOf(c) !== -1;
+  }
   function candidatoOculto(c){
     var nConv = convocacaoDe(c);
     if(convocacaoExcluida(nConv)) return true;
-    if(!c.id && convocacaoDescartada(nConv)) return true;   // sem id = veio da base embutida
+    if(convocacaoDescartada(nConv) && ehDaBaseEmbutida(c)) return true;
     return false;
   }
   /* Convocações cuja base original foi descartada e ainda poderia ser restaurada. */
@@ -5715,8 +5724,8 @@
   /* O que será removido ao excluir uma convocação. */
   function levantamentoExclusaoConvocacao(nConv){
     var cands = candidatosAtivosDaConvocacao(nConv);
-    var embutidos = cands.filter(function(c){ return !c.id; }).length;   // vêm da base embutida no arquivo
-    var importados = cands.filter(function(c){ return !!c.id; });        // vieram do Diário / cadastro
+    var embutidos = cands.filter(ehDaBaseEmbutida).length;                                   // vêm no arquivo do sistema
+    var importados = cands.filter(function(c){ return !ehDaBaseEmbutida(c) && c.id; });      // Diário / cadastro
     var avaliacoes = (state.historico||[]).filter(function(h){ return convocacaoDoRegistro(h)===nConv; });
     var encaminhamentos = (state.encaminhamentos||[]).filter(function(h){ return convocacaoDoRegistro(h)===nConv; });
     var protocolos = (state.protocolos||[]).filter(function(p){ return convocacaoDoRegistro(p)===nConv; });
@@ -8709,7 +8718,9 @@
     }, function(){ atualizarStatusConexao("erro"); }, function(){ atualizarStatusConexao("falha"); });
     criarListenerResiliente("candidatosExtra", function(onErro){
       return db.collection("candidatosExtra").onSnapshot(function(snap){
-        state.candidatosExtra = snap.docs.map(function(doc){ return doc.data(); });
+        state.candidatosExtra = snap.docs.map(function(doc){
+          var x = doc.data(); x.id = doc.id; return x;   // o id identifica o candidato importado
+        });
         atualizarContadorBase();
         renderDashboardSeAtiva();
       }, onErro);
