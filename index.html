@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Avaliação de Perfil Vocacional — Técnico de Nível Médio [build 2026-12-09-d]</title>
+<title>Avaliação de Perfil Vocacional — Técnico de Nível Médio [build 2026-12-09-e]</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
@@ -480,6 +480,86 @@
 
   /* ---------- Ofício de Encaminhamento ---------- */
   /* ---------- Módulo Protocolo: grade de documentos e documento impresso ---------- */
+  /* ---------- Formulários do candidato (link por WhatsApp) ---------- */
+  .ficha-box{ border:1px solid var(--border); border-radius:var(--radius-sm); padding:14px 16px; margin-top:16px; background:var(--surface-2); }
+  .ficha-box h3{ font-size:13.5px; margin:0 0 4px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .ficha-status{ display:inline-block; padding:2px 9px; border-radius:20px; font-size:11.5px; font-weight:700; }
+  .ficha-status.pendente{ background:var(--hibrido-soft); color:var(--hibrido); }
+  .ficha-status.concluida{ background:var(--escola-soft); color:var(--escola); }
+  .ficha-status.sem{ background:var(--surface); color:var(--text-muted); }
+  .ficha-link{ font-family:var(--font-mono); font-size:11.5px; word-break:break-all; color:var(--text-muted); margin-top:6px; }
+
+  /* ---------- Página pública dos formulários (celular) ---------- */
+  .fp-wrap{ max-width:720px; margin:0 auto; padding:18px 16px 60px; }
+  .fp-topo{ text-align:center; padding:18px 0 14px; border-bottom:2px solid var(--blue); margin-bottom:18px; }
+  .fp-topo img{ width:46px; height:auto; display:block; margin:0 auto 8px; }
+  .fp-topo .org{ font-size:11.5px; color:var(--text-muted); line-height:1.4; }
+  .fp-topo h1{ font-size:17px; margin:8px 0 2px; }
+  .fp-topo .sub{ font-size:12.5px; color:var(--text-muted); }
+  .fp-passos{ display:flex; gap:8px; margin-bottom:16px; }
+  .fp-passo{ flex:1; text-align:center; font-size:11.5px; font-weight:700; padding:7px 4px; border-radius:var(--radius-sm); background:var(--surface-2); color:var(--text-muted); border:1px solid var(--border); }
+  .fp-passo.ativo{ background:var(--blue-soft); color:var(--blue); border-color:var(--blue); }
+  .fp-passo.ok{ background:var(--escola-soft); color:var(--escola); border-color:var(--escola); }
+  .fp-card{ background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:16px; margin-bottom:14px; }
+  .fp-card h2{ font-size:14px; margin:0 0 3px; }
+  .fp-card .ajuda{ font-size:12px; color:var(--text-muted); margin:0 0 12px; }
+  .fp-grid{ display:grid; grid-template-columns:repeat(auto-fit, minmax(180px,1fr)); gap:12px; }
+  .fp-grid .col2{ grid-column:1 / -1; }
+  .fp-wrap label{ display:block; font-size:12px; font-weight:600; margin-bottom:4px; color:var(--text-muted); }
+  .fp-wrap input[type=text], .fp-wrap input[type=date], .fp-wrap input[type=email],
+  .fp-wrap input[type=tel], .fp-wrap input[type=number], .fp-wrap select, .fp-wrap textarea{
+    width:100%; padding:11px 12px; font-size:16px; border:1px solid var(--border); border-radius:var(--radius-sm);
+    background:var(--surface-2); color:var(--text); font-family:inherit;
+  }
+  .fp-wrap textarea{ min-height:76px; resize:vertical; }
+  .fp-opcoes{ display:flex; flex-wrap:wrap; gap:8px; }
+  .fp-opcao{ display:inline-flex; align-items:center; gap:7px; padding:9px 13px; border:1px solid var(--border);
+    border-radius:20px; font-size:13px; cursor:pointer; background:var(--surface-2); }
+  .fp-opcao input{ accent-color:var(--blue); width:16px; height:16px; }
+  .fp-opcao.marcada{ border-color:var(--blue); background:var(--blue-soft); color:var(--blue); font-weight:600; }
+  .fp-exp{ border:1px solid var(--border); border-radius:var(--radius-sm); padding:10px 12px; margin-bottom:8px; background:var(--surface-2); }
+  .fp-exp .linha{ display:flex; align-items:center; gap:10px; }
+  .fp-exp label{ margin:0; font-size:13px; font-weight:500; color:var(--text); flex:1; cursor:pointer; }
+  .fp-exp .anos{ display:none; margin-top:8px; max-width:190px; }
+  .fp-exp.marcada{ border-color:var(--blue); }
+  .fp-exp.marcada .anos{ display:block; }
+  .fp-escala{ display:flex; gap:6px; margin-top:8px; }
+  .fp-escala button{ flex:1; padding:11px 0; font-size:15px; font-weight:700; border:1px solid var(--border);
+    border-radius:var(--radius-sm); background:var(--surface-2); color:var(--text-muted); cursor:pointer; font-family:inherit; }
+  .fp-escala button.on{ background:var(--blue); border-color:var(--blue); color:#fff; }
+  .fp-afirmacao{ padding:14px 0; border-bottom:1px solid var(--border); }
+  .fp-afirmacao:last-child{ border-bottom:0; }
+  .fp-afirmacao p{ margin:0; font-size:13.5px; line-height:1.45; }
+  .fp-afirmacao .num{ font-weight:700; color:var(--blue); }
+  .fp-bloco-titulo{ font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:var(--text-muted); margin:18px 0 2px; }
+  .fp-legenda{ font-size:11.5px; color:var(--text-muted); margin:0 0 10px; }
+  .fp-acoes{ position:sticky; bottom:0; background:var(--bg); padding:12px 0; border-top:1px solid var(--border); display:flex; gap:10px; }
+  .fp-acoes .btn{ flex:1; justify-content:center; padding:13px; font-size:14px; }
+  .fp-aviso{ padding:12px 14px; border-radius:var(--radius-sm); font-size:13px; margin-bottom:14px; }
+  .fp-aviso.erro{ background:var(--danger-soft); color:var(--danger); }
+  .fp-aviso.ok{ background:var(--escola-soft); color:var(--escola); }
+  .fp-fim{ text-align:center; padding:40px 16px; }
+  .fp-fim .marca{ font-size:46px; line-height:1; margin-bottom:12px; }
+  .fp-obrigatorio{ color:var(--danger); }
+
+  /* ---------- Impressão dos formulários preenchidos ---------- */
+  .form-doc{ font-family:'Tahoma', Geneva, Verdana, sans-serif; font-size:9pt; color:#111; line-height:1.3; }
+  .form-doc .fd-cab{ border:1px solid #111; padding:6px 8px; background:#EDEDED; }
+  .form-doc .fd-cab .l1{ font-weight:700; font-size:9.5pt; }
+  .form-doc .fd-cab .l2{ font-size:8pt; }
+  .form-doc .fd-titulo{ text-align:center; font-weight:700; font-size:11pt; letter-spacing:1px; margin:6px 0; }
+  .form-doc table{ width:100%; border-collapse:collapse; margin-bottom:0; }
+  .form-doc table td{ border:0.6pt solid #111; padding:3px 5px; vertical-align:top; font-size:8.5pt; }
+  .form-doc td.rot{ font-size:7pt; font-weight:700; text-transform:uppercase; color:#222; white-space:nowrap; }
+  .form-doc td.val{ font-size:9pt; }
+  .form-doc .fd-secao{ background:#EDEDED; text-align:center; font-weight:700; font-size:8.5pt; text-transform:uppercase; }
+  .form-doc .fd-ass{ margin-top:26px; display:flex; gap:30px; }
+  .form-doc .fd-ass > div{ border-top:0.8pt solid #111; padding-top:3px; text-align:center; font-size:7.5pt; }
+  .form-doc .fd-ass .assinatura{ flex:2; }
+  .form-doc .fd-ass .data{ flex:1; }
+  .form-doc .fd-bloco{ font-weight:700; font-size:9pt; margin:9px 0 4px; border-bottom:0.8pt solid #111; padding-bottom:2px; }
+  .form-doc .fd-item{ margin:0 0 3px; font-size:8.5pt; }
+  .form-doc .fd-nota{ font-size:7.5pt; color:#444; font-style:italic; margin-top:8px; }
   .conv-situacao{ display:inline-block; padding:2px 9px; border-radius:20px; font-size:11.5px; font-weight:700; white-space:nowrap; }
   .conv-situacao.vigente{ background:var(--escola-soft); color:var(--escola); }
   .conv-situacao.vence{ background:var(--hibrido-soft); color:var(--hibrido); }
@@ -557,6 +637,8 @@
     #printStage .rep-resultado.gestao{ border-left-color:#2E5395 !important; }
     #printStage .rep-resultado.hibrido{ border-left-color:#966017 !important; }
     #printStage .oficio-page{ font-family:'Tahoma', Geneva, Verdana, sans-serif !important; color:#111 !important; }
+    #printStage .form-doc{ font-family:'Tahoma', Geneva, Verdana, sans-serif !important; color:#111 !important; }
+    #printStage .form-doc .fd-cab, #printStage .form-doc .fd-secao{ background:#EDEDED !important; }
     #printStage .prot-doc{ font-family:'Tahoma', Geneva, Verdana, sans-serif !important; color:#111 !important; }
     #printStage .prot-doc table td.rot{ background:#F2F2F2 !important; }
     #printStage .prot-doc .prot-titulo{ color:#1F3864 !important; }
@@ -772,6 +854,29 @@
           </div>
           <div class="pcd-base-legal">Categorias conforme Decreto Federal nº 3.298/1999, art. 4º (redação do Decreto nº 5.296/2004), e Lei nº 12.764/2012 (TEA equiparado a pessoa com deficiência).</div>
         </div>
+      </div>
+
+      <div class="ficha-box" id="fichaBox" style="display:none;">
+        <h3>Formulários do candidato <span class="ficha-status sem" id="fichaStatus">não enviados</span></h3>
+        <p class="pcd-base-legal" style="margin:0 0 10px;">Envia ao candidato, pelo WhatsApp, um link com a Ficha de Cadastro do Servidor e o Mapeamento de Perfil Funcional para preencher no celular. Ao concluir, os dados voltam para o sistema e os dois formulários ficam prontos para impressão e assinatura.</p>
+        <div class="row2">
+          <div class="field">
+            <label for="fichaTelefone">WhatsApp do candidato</label>
+            <input type="tel" id="fichaTelefone" inputmode="numeric" placeholder="(71) 9 0000-0000" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="fichaValidade">Link válido até</label>
+            <input type="date" id="fichaValidade">
+          </div>
+        </div>
+        <div class="field-erro" id="fichaErro" style="display:none;"></div>
+        <div class="btn-row">
+          <button class="btn btn-primary btn-sm" type="button" id="btnEnviarFichaWhats">Gerar link e abrir o WhatsApp</button>
+          <button class="btn btn-sm" type="button" id="btnCopiarLinkFicha" style="display:none;">Copiar link</button>
+          <button class="btn btn-sm" type="button" id="btnImprimirFichaCad" style="display:none;">Imprimir Ficha de Cadastro</button>
+          <button class="btn btn-sm" type="button" id="btnImprimirMapeamento" style="display:none;">Imprimir Mapeamento</button>
+        </div>
+        <div class="ficha-link" id="fichaLinkTexto" style="display:none;"></div>
       </div>
 
       <div class="import-row">
@@ -1094,6 +1199,11 @@
         <button class="report-menu-card" type="button" data-relatorio="confirmados">
           <div class="rmc-num" id="rmCount-confirmados">—</div>
           <div class="rmc-label">Encaminhados Confirmados</div>
+        </button>
+        <button class="report-menu-card" type="button" data-relatorio="fichas">
+          <div class="rmc-num" id="rmCount-fichas">—</div>
+          <div class="rmc-label">Formulários do Candidato</div>
+          <div class="rmc-sub">Ficha de Cadastro e Mapeamento de Perfil</div>
         </button>
         <button class="report-menu-card" type="button" data-relatorio="protocolos">
           <div class="rmc-num" id="rmCount-protocolos">—</div>
@@ -1711,6 +1821,19 @@
       <button class="btn btn-sm" type="button" id="btnToggleAcessoUsuario">Desativar acesso</button>
       <button class="btn btn-danger btn-sm" type="button" id="btnExcluirUsuario">Excluir usuário</button>
     </div>
+  </div>
+</div>
+
+<!-- ===================== PÁGINA PÚBLICA: formulários do candidato ===================== -->
+<div id="fichaPublica" style="display:none;">
+  <div class="fp-wrap">
+    <div class="fp-topo">
+      <img id="fpBrasao" alt="Brasão do Estado da Bahia">
+      <div class="org">GOVERNO DO ESTADO DA BAHIA<br>SECRETARIA DA EDUCAÇÃO — SEC<br>Coordenação de Provimento e Movimentação — CPM</div>
+      <h1 id="fpTitulo">Formulários do candidato</h1>
+      <div class="sub" id="fpSubtitulo">Carregando…</div>
+    </div>
+    <div id="fpConteudo"></div>
   </div>
 </div>
 
@@ -2929,6 +3052,7 @@
     relFiltroUnidadeNome: "",
     relFiltroConvocacao: null,
     protocolos: [],
+    fichas: [],
     protCandidato: null,
     protEditandoId: null,
     relFiltroPerfil: null,
@@ -3451,6 +3575,7 @@
   /* ================= PcD (pessoa com deficiência) ================= */
   function setPcdUI(possui, tipo, especificacao, nota){
     state.deficiencia.possui = possui;
+    atualizarBlocoFicha();
     state.deficiencia.tipo = tipo || "";
     state.deficiencia.especificacao = especificacao || "";
 
@@ -3488,6 +3613,7 @@
     if(!temCpf(c)){ var cpfJa = cpfConhecido(c); if(cpfJa) c.cpf = cpfJa; }
     c.convocacao = convocacaoDe(cOriginal); // a avaliação guarda a convocação do candidato
     state.candidato = c;
+    setTimeout(atualizarBlocoFicha, 0);
     if(c.pne){
       setPcdUI(true, "", "", "Classificado(a) na lista de convocação com ranking PcD ("+c.pne+"). Confirme o tipo de deficiência abaixo.");
     }else{
@@ -4079,6 +4205,7 @@
     var unidadesBk = storageGet("gpv_unidades", []);
     var encaminhamentosBk = storageGet("gpv_encaminhamentos", []);
     var protocolosBk = storageGet("gpv_protocolos", []);
+    var fichasBk = storageGet("gpv_fichas", []);
     var ntesHabilitadosBk = storageGet("gpv_ntes_habilitados", {});
     var convocacoesBk = storageGet("gpv_convocacoes_info", {});
     var total = avaliacoes.length + candidatosExtraBk.length + unidadesBk.length + encaminhamentosBk.length + protocolosBk.length + Object.keys(ntesHabilitadosBk).length;
@@ -4095,6 +4222,7 @@
       unidades: unidadesBk,
       encaminhamentos: encaminhamentosBk,
       protocolos: protocolosBk,
+      fichas: fichasBk,
       ntesHabilitados: ntesHabilitadosBk,
       convocacoes: convocacoesBk
     };
@@ -4114,6 +4242,7 @@
       [unidadesBk.length, "unidade(s) adicionada(s)"],
       [encaminhamentosBk.length, "encaminhamento(s)"],
       [protocolosBk.length, "protocolo(s)"],
+      [fichasBk.length, "formulário(s) de candidato"],
       [Object.keys(ntesHabilitadosBk).length, "NTE(s) configurado(s)"],
       [Object.keys(convocacoesBk).length, "convocação(ões) com datas"]
     ])+".";
@@ -5014,6 +5143,715 @@
     b.addEventListener("click", function(){ ativarSubTabProtocolo(b.getAttribute("data-subtab")); });
   });
 
+
+  /* ================================================================
+     FORMULÁRIOS DO CANDIDATO — Ficha de Cadastro do Servidor e
+     Mapeamento de Perfil Funcional, preenchidos pelo próprio candidato
+     no celular, por um link enviado no WhatsApp durante o atendimento.
+     ================================================================ */
+  var FICHA_EXPERIENCIAS = [
+    { id:"contabilidade", label:"Experiência em Contabilidade / Análise de custos / Prestação de Contas" },
+    { id:"folha",         label:"Gestão de Folha de Pagamento / Obrigações Trabalhistas" },
+    { id:"arquivo",       label:"Experiência com Arquivo, controle e manuseio de documentos" },
+    { id:"logistica",     label:"Gestão e Logística (Armazenagem e Distribuição)" },
+    { id:"escrituracao",  label:"Escrituração Escolar / Históricos / Matrículas / Dossiês de Alunos" },
+    { id:"atendimento",   label:"Atendimento ao Público" },
+    { id:"redacao",       label:"Redação e Expedição de Correspondências Oficiais / Acompanhamento do Diário Oficial / Processo Administrativo" }
+  ];
+  var MAP_BLOCOS = [
+    { titulo:"Bloco 1: Rotina, Imprevistos e Dinâmica de Trabalho", de:1, ate:4 },
+    { titulo:"Bloco 2: Relacionamento, Atendimento e Mediação",     de:5, ate:8 },
+    { titulo:"Bloco 3: Visão de Impacto e Resolução de Problemas",  de:9, ate:10 }
+  ];
+  var MAP_AFIRMACOES = [
+    "Sinto-me motivado(a) em ambientes dinâmicos, onde preciso lidar com diversidade de situações e resolver problemas interpessoais imediatamente.",
+    "Prefiro uma rotina estruturada, focada em metas de médio e longo prazo, com tempo para analisar dados e documentos antes de tomar decisões.",
+    "Mudar meu planejamento do dia para atender a uma emergência de última hora de um estudante ou familiar é algo que lido de forma natural e sem frustração.",
+    "Produzo melhor quando posso trabalhar de forma concentrada, revisando processos, relatórios ou planilhas sem interrupções do público externo.",
+    "Tenho grande paciência e empatia para acolher pessoas que chegam alteradas ou emocionalmente fragilizadas, buscando acalmá-las presencialmente.",
+    "Gosto de atuar na formulação ou interpretação de diretrizes, regulamentos e normas que sirvam para padronizar o trabalho de toda uma rede de ensino.",
+    "Sinto satisfação pessoal ao ver o impacto direto e imediato da minha ajuda na vida diária de um estudante, responsável ou professor.",
+    "Prefiro negociar e resolver demandas técnico-administrativas com fornecedores, órgãos de controle ou equipes gestoras do que atender ao público em geral.",
+    "Considero fácil adequar regras rígidas quando a situação humana individual exige uma solução mais flexível e acolhedora no ambiente escolar.",
+    "Priorizo rigorosamente a conformidade com leis, decretos e prazos regimentais, garantindo a segurança jurídica das operações do órgão."
+  ];
+  var MAP_ESCALA = ["Não me identifico","Identifico-me pouco","Identifico-me moderadamente","Identifico-me muito","Identifico-me totalmente"];
+  var MAP_GRADUACOES = ["Ensino Médio Completo e/ou Curso Técnico","Bacharelado","Superior em Tecnologia","Licenciatura"];
+
+  function tokenAleatorio(){
+    var bytes = new Uint8Array(16);
+    if(window.crypto && window.crypto.getRandomValues) window.crypto.getRandomValues(bytes);
+    else for(var i=0;i<bytes.length;i++) bytes[i] = Math.floor(Math.random()*256);
+    return Array.prototype.map.call(bytes, function(b){ return ("0"+b.toString(36)).slice(-2); }).join("");
+  }
+  function fichasVisiveis(){
+    var meus = meusNtesNumeros();
+    if(meus===null) return state.fichas||[];
+    return (state.fichas||[]).filter(function(f){ return meus.indexOf(nteNumero((f.candidato||{}).nte)) !== -1; });
+  }
+  /* Formulário mais recente de um candidato (mesma regra de pareamento das avaliações). */
+  function fichaDoCandidato(c){
+    if(!c) return null;
+    var cpfC = digits(c.cpf), inscC = (c.insc||"").trim();
+    var achadas = (state.fichas||[]).filter(function(f){
+      var fc = f.candidato||{};
+      if(cpfC && digits(fc.cpf)===cpfC) return true;
+      if(!cpfC && inscC && (fc.insc||"").trim()===inscC) return true;
+      return false;
+    });
+    achadas.sort(function(a,b){ return (b.enviadoEm||"").localeCompare(a.enviadoEm||""); });
+    return achadas[0] || null;
+  }
+  function linkDaFicha(token){
+    var base = location.origin + location.pathname;
+    if(location.protocol === "file:") base = "https://avaliacoescpm.vercel.app/";
+    return base + "?ficha=" + token;
+  }
+  function telefoneWhats(valor){
+    var d = digits(valor);
+    if(d.length < 10) return "";
+    return d.length <= 11 ? "55" + d : d;      // acrescenta o código do país quando falta
+  }
+  function gravarFicha(ficha, aoTerminar){
+    if(firebaseAtivo && db){
+      var dados = Object.assign({}, ficha);
+      delete dados.id;
+      db.collection("fichas").doc(ficha.id).set(dados, {merge:true})
+        .then(function(){ if(aoTerminar) aoTerminar(true); })
+        .catch(function(err){ console.error("Firestore (ficha):", err); if(aoTerminar) aoTerminar(false, err); });
+    }else{
+      var achou = false;
+      state.fichas = (state.fichas||[]).map(function(f){
+        if(f.id===ficha.id){ achou = true; return ficha; }
+        return f;
+      });
+      if(!achou) state.fichas.push(ficha);
+      storageSet("gpv_fichas", state.fichas);
+      if(aoTerminar) aoTerminar(true);
+    }
+  }
+
+  /* ---------------- Atendimento: gerar e enviar o link ---------------- */
+  function atualizarBlocoFicha(){
+    var box = document.getElementById("fichaBox");
+    if(!box) return;
+    var c = state.candidato;
+    box.style.display = c ? "block" : "none";
+    if(!c) return;
+    var f = fichaDoCandidato(c);
+    var selo = document.getElementById("fichaStatus");
+    var concluida = f && f.status==="concluida";
+    selo.className = "ficha-status " + (concluida ? "concluida" : (f ? "pendente" : "sem"));
+    selo.textContent = concluida ? "preenchidos em "+fmtDataBR(f.concluidaEm)
+                     : f ? "enviados em "+fmtDataBR(f.enviadoEm)+" — aguardando o candidato"
+                     : "não enviados";
+    document.getElementById("btnEnviarFichaWhats").textContent = f ? "Reenviar o link no WhatsApp" : "Gerar link e abrir o WhatsApp";
+    document.getElementById("btnCopiarLinkFicha").style.display = f ? "" : "none";
+    document.getElementById("btnImprimirFichaCad").style.display = concluida ? "" : "none";
+    document.getElementById("btnImprimirMapeamento").style.display = concluida ? "" : "none";
+    var linkEl = document.getElementById("fichaLinkTexto");
+    if(f){ linkEl.style.display = "block"; linkEl.textContent = linkDaFicha(f.id); }
+    else { linkEl.style.display = "none"; linkEl.textContent = ""; }
+    if(f && f.telefone && !document.getElementById("fichaTelefone").value){
+      document.getElementById("fichaTelefone").value = f.telefone;
+    }
+    if(!document.getElementById("fichaValidade").value){
+      var d = new Date(); d.setDate(d.getDate()+15);
+      document.getElementById("fichaValidade").value = d.toISOString().slice(0,10);
+    }
+  }
+  function enviarFichaWhatsApp(){
+    var erroEl = document.getElementById("fichaErro");
+    erroEl.style.display = "none";
+    var c = state.candidato;
+    if(!c){ return; }
+    var tel = telefoneWhats(document.getElementById("fichaTelefone").value);
+    if(!tel){
+      erroEl.textContent = "Informe o WhatsApp do candidato com DDD.";
+      erroEl.style.display = "block";
+      document.getElementById("fichaTelefone").focus();
+      return;
+    }
+    var existente = fichaDoCandidato(c);
+    var ficha = existente || {
+      id: tokenAleatorio(),
+      status: "pendente",
+      enviadoEm: hojeISO(),
+      criadoPor: quemSouEu(),
+      ficha: {},
+      mapeamento: {}
+    };
+    ficha.telefone = document.getElementById("fichaTelefone").value.trim();
+    ficha.validaAte = document.getElementById("fichaValidade").value || "";
+    ficha.candidato = {
+      nome: c.nome||"", cpf: c.cpf||"", insc: c.insc||"", mun: c.mun||"",
+      nte: c.nte||"", convocacao: convocacaoDe(c), formacao: c.formacao||""
+    };
+    ficha.pcd = { possui: !!state.deficiencia.possui, tipo: state.deficiencia.tipo||"", especificacao: state.deficiencia.especificacao||"" };
+    gravarFicha(ficha, function(ok, err){
+      if(!ok){
+        erroEl.textContent = "Não foi possível gerar o link: "+((err&&err.message)||"erro no Firebase")+".";
+        erroEl.style.display = "block";
+        return;
+      }
+      if(!firebaseAtivo) {
+        erroEl.textContent = "Atenção: sem o Firebase conectado, o link só funciona neste mesmo navegador.";
+        erroEl.style.display = "block";
+      }
+      atualizarBlocoFicha();
+      var texto = "Olá, " + (c.nome||"") + "! Aqui é da Coordenação de Provimento e Movimentação (CPM) da Secretaria da Educação do Estado da Bahia.\n\n" +
+        "Para concluir o seu atendimento, preencha os dois formulários no link abaixo, pelo próprio celular:\n" +
+        linkDaFicha(ficha.id) + "\n\n" +
+        "São a Ficha de Cadastro do Servidor e o Mapeamento de Perfil Funcional." +
+        (ficha.validaAte ? " O link fica disponível até " + fmtDataBR(ficha.validaAte) + "." : "");
+      window.open("https://wa.me/"+telefoneWhats(ficha.telefone)+"?text="+encodeURIComponent(texto), "_blank");
+    });
+  }
+  document.getElementById("btnEnviarFichaWhats").addEventListener("click", enviarFichaWhatsApp);
+  document.getElementById("btnCopiarLinkFicha").addEventListener("click", function(){
+    var f = fichaDoCandidato(state.candidato);
+    if(!f) return;
+    var btn = this;
+    var texto = linkDaFicha(f.id);
+    function avisar(){ btn.textContent = "Link copiado ✓"; setTimeout(function(){ btn.textContent = "Copiar link"; }, 1800); }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(texto).then(avisar, avisar);
+    }else{
+      var ta = document.createElement("textarea");
+      ta.value = texto; document.body.appendChild(ta); ta.select();
+      try{ document.execCommand("copy"); }catch(e){}
+      document.body.removeChild(ta); avisar();
+    }
+  });
+  document.getElementById("btnImprimirFichaCad").addEventListener("click", function(){
+    var f = fichaDoCandidato(state.candidato);
+    if(f) imprimirDocumentos([ renderFichaCadastroHTML(f) ]);
+  });
+  document.getElementById("btnImprimirMapeamento").addEventListener("click", function(){
+    var f = fichaDoCandidato(state.candidato);
+    if(f) imprimirDocumentos([ renderMapeamentoHTML(f) ]);
+  });
+  function imprimirDocumentos(lista){
+    document.getElementById("printStage").innerHTML = lista.map(function(h){ return '<div class="print-page">'+h+'</div>'; }).join("");
+    setTimeout(function(){ window.print(); }, 60);
+  }
+  function imprimirFichasLote(lista){
+    var paginas = [];
+    lista.forEach(function(f){
+      paginas.push(renderFichaCadastroHTML(f));
+      paginas.push(renderMapeamentoHTML(f));
+    });
+    imprimirDocumentos(paginas);
+  }
+
+  /* ================================================================
+     Página pública aberta pelo link (celular do candidato)
+     ================================================================ */
+  var _fichaPublica = null;
+  var _fpPasso = 1;
+  function campoFP(id, rotulo, opcoes){
+    var o = opcoes || {};
+    var valor = escapeHtml(o.valor || "");
+    var classe = o.largo ? ' class="col2"' : '';
+    var attrs = 'id="'+id+'" value="'+valor+'"' + (o.placeholder ? ' placeholder="'+escapeHtml(o.placeholder)+'"' : '') +
+                (o.inputmode ? ' inputmode="'+o.inputmode+'"' : '') + (o.maxlength ? ' maxlength="'+o.maxlength+'"' : '');
+    var tipo = o.tipo || "text";
+    var campo = tipo==="textarea"
+      ? '<textarea id="'+id+'"'+(o.placeholder ? ' placeholder="'+escapeHtml(o.placeholder)+'"' : '')+'>'+valor+'</textarea>'
+      : '<input type="'+tipo+'" '+attrs+'>';
+    return '<div'+classe+'><label for="'+id+'">'+escapeHtml(rotulo)+(o.obrigatorio ? ' <span class="fp-obrigatorio">*</span>' : '')+'</label>'+campo+'</div>';
+  }
+  function selectFP(id, rotulo, valores, valorAtual, largo){
+    return '<div'+(largo ? ' class="col2"' : '')+'><label for="'+id+'">'+escapeHtml(rotulo)+'</label><select id="'+id+'">'+
+      '<option value="">Selecione…</option>'+
+      valores.map(function(v){ return '<option value="'+escapeHtml(v)+'"'+(v===valorAtual ? ' selected':'')+'>'+escapeHtml(v)+'</option>'; }).join("")+
+      '</select></div>';
+  }
+  function iniciarModoFichaPublica(token){
+    var topbar = document.querySelector(".topbar");
+    if(topbar) topbar.style.display = "none";
+    var wrap = document.querySelector(".wrap");
+    if(wrap) wrap.style.display = "none";
+    var login = document.getElementById("loginOverlay");
+    if(login) login.style.display = "none";
+    document.getElementById("fichaPublica").style.display = "block";
+    document.getElementById("fpBrasao").src = BRASAO_BA_DATAURI;
+    if(typeof firebase !== "undefined" && isFirebaseConfigurado()){
+      try{
+        if(!firebase.apps || !firebase.apps.length) firebase.initializeApp(firebaseConfig);
+        db = firebase.firestore();
+        firebaseAtivo = true;
+      }catch(e){ console.error("Firebase (modo formulário):", e); }
+    }
+    carregarFichaPublica(token);
+  }
+  function carregarFichaPublica(token){
+    function mostrarErro(msg){
+      document.getElementById("fpSubtitulo").textContent = "Link inválido";
+      document.getElementById("fpConteudo").innerHTML = '<div class="fp-aviso erro">'+escapeHtml(msg)+'</div>';
+    }
+    function aposCarregar(dados){
+      if(!dados){ mostrarErro("Este link não é válido ou foi cancelado. Procure a Coordenação de Provimento e Movimentação (CPM)."); return; }
+      _fichaPublica = dados;
+      _fichaPublica.id = token;
+      if(dados.validaAte && hojeISO() > dados.validaAte){
+        mostrarErro("Este link expirou em "+fmtDataBR(dados.validaAte)+". Entre em contato com a CPM para receber um novo.");
+        return;
+      }
+      var c = dados.candidato || {};
+      document.getElementById("fpSubtitulo").textContent = (c.nome||"") + (c.insc ? " · Insc. "+c.insc : "");
+      renderFichaPublicaPasso(1);
+    }
+    if(firebaseAtivo && db){
+      db.collection("fichas").doc(token).get().then(function(doc){
+        aposCarregar(doc.exists ? doc.data() : null);
+      }).catch(function(err){
+        console.error("Firestore (abrir formulário):", err);
+        mostrarErro("Não foi possível abrir o formulário agora. Verifique a conexão e tente novamente.");
+      });
+    }else{
+      var lista = storageGet("gpv_fichas", []);
+      aposCarregar(lista.filter(function(f){ return f.id===token; })[0] || null);
+    }
+  }
+  function renderFichaPublicaPasso(passo){
+    _fpPasso = passo;
+    window.scrollTo(0,0);
+    var el = document.getElementById("fpConteudo");
+    var concluida = _fichaPublica.status === "concluida";
+    var passos = '<div class="fp-passos">'+
+      '<div class="fp-passo '+(passo===1 ? "ativo" : "ok")+'">1. Cadastro</div>'+
+      '<div class="fp-passo '+(passo===2 ? "ativo" : (passo>2 ? "ok" : ""))+'">2. Perfil</div>'+
+      '<div class="fp-passo '+(passo===3 ? "ok" : "")+'">3. Envio</div>'+
+      '</div>';
+    if(passo===3){
+      el.innerHTML = '<div class="fp-card fp-fim"><div class="marca">✓</div>'+
+        '<h2>Formulários enviados</h2>'+
+        '<p class="ajuda" style="margin-top:8px;">Obrigado! Os dados chegaram à Coordenação de Provimento e Movimentação. '+
+        'Os formulários serão impressos no seu atendimento para assinatura. Você pode fechar esta página.</p>'+
+        '<button class="btn btn-sm" type="button" id="fpRevisar" style="margin-top:14px;">Revisar o que preenchi</button></div>';
+      document.getElementById("fpRevisar").addEventListener("click", function(){ renderFichaPublicaPasso(1); });
+      return;
+    }
+    el.innerHTML = passos + (passo===1 ? htmlFichaCadastro(concluida) : htmlMapeamento(concluida));
+    ligarEventosFichaPublica(passo);
+  }
+  function htmlFichaCadastro(jaEnviada){
+    var f = _fichaPublica.ficha || {};
+    var c = _fichaPublica.candidato || {};
+    return (jaEnviada ? '<div class="fp-aviso ok">Você já enviou estes formulários. Pode corrigir o que precisar e enviar de novo.</div>' : '')+
+    '<div class="fp-card">'+
+      '<h2>Ficha de Cadastro do Servidor</h2>'+
+      '<p class="ajuda">Preencha com os dados exatamente como constam nos seus documentos. Os campos com <span class="fp-obrigatorio">*</span> são obrigatórios.</p>'+
+      '<div class="fp-grid">'+
+        campoFP("fpNome","Nome completo (sem abreviação)",{valor:f.nome||c.nome||"", largo:true, obrigatorio:true})+
+        campoFP("fpNomePai","Nome do pai",{valor:f.nomePai||"", largo:true})+
+        campoFP("fpNomeMae","Nome da mãe",{valor:f.nomeMae||"", largo:true, obrigatorio:true})+
+        campoFP("fpNascimento","Data de nascimento",{valor:f.nascimento||"", tipo:"date", obrigatorio:true})+
+        selectFP("fpSexo","Sexo",["Masculino","Feminino"],f.sexo||"")+
+        selectFP("fpGrupo","Grupo sanguíneo",["A","B","AB","O"],f.grupoSanguineo||"")+
+        selectFP("fpRh","Fator RH",["Positivo","Negativo"],f.fatorRh||"")+
+        selectFP("fpEstadoCivil","Estado civil",["Solteiro(a)","Casado(a)","Divorciado(a)","Viúvo(a)","União estável"],f.estadoCivil||"")+
+        campoFP("fpNacionalidade","Nacionalidade",{valor:f.nacionalidade||"Brasileira"})+
+        campoFP("fpNaturalidade","Naturalidade (cidade de nascimento)",{valor:f.naturalidade||""})+
+        campoFP("fpUf","U.F. de nascimento",{valor:f.uf||"", maxlength:"2"})+
+        campoFP("fpEtnia","Etnia / cor",{valor:f.etnia||""})+
+      '</div>'+
+    '</div>'+
+    '<div class="fp-card">'+
+      '<h2>Documentação</h2>'+
+      '<div class="fp-grid">'+
+        campoFP("fpCpf","CPF",{valor:f.cpf||maskCPF(c.cpf||"").replace("—",""), inputmode:"numeric", obrigatorio:true})+
+        campoFP("fpRg","RG nº",{valor:f.rg||"", obrigatorio:true})+
+        campoFP("fpOrgao","Órgão expedidor",{valor:f.orgaoExpedidor||""})+
+        campoFP("fpUfRg","UF do RG",{valor:f.ufRg||"", maxlength:"2"})+
+        campoFP("fpEmissaoRg","Data de emissão do RG",{valor:f.emissaoRg||"", tipo:"date"})+
+        campoFP("fpPis","PIS / PASEP",{valor:f.pisPasep||"", inputmode:"numeric"})+
+        campoFP("fpTituloEleitor","Título de eleitor",{valor:f.tituloEleitor||"", inputmode:"numeric"})+
+        campoFP("fpEmissaoTitulo","Data de emissão do título",{valor:f.emissaoTitulo||"", tipo:"date"})+
+        campoFP("fpSecao","Seção",{valor:f.secao||"", inputmode:"numeric"})+
+        campoFP("fpZona","Zona",{valor:f.zona||"", inputmode:"numeric"})+
+        campoFP("fpUfTitulo","UF do título",{valor:f.ufTitulo||"", maxlength:"2"})+
+        campoFP("fpMilitar","Certificado militar nº",{valor:f.certificadoMilitar||""})+
+        campoFP("fpCategoria","Categoria",{valor:f.categoria||""})+
+        campoFP("fpMinistUf","Minist. / UF",{valor:f.ministUf||""})+
+      '</div>'+
+    '</div>'+
+    '<div class="fp-card">'+
+      '<h2>Endereço e contato</h2>'+
+      '<div class="fp-grid">'+
+        campoFP("fpEndereco","Endereço residencial",{valor:f.endereco||"", largo:true, obrigatorio:true})+
+        campoFP("fpBairro","Bairro",{valor:f.bairro||""})+
+        campoFP("fpMunicipio","Município",{valor:f.municipio||c.mun||"", obrigatorio:true})+
+        campoFP("fpCep","CEP",{valor:f.cep||"", inputmode:"numeric"})+
+        campoFP("fpTelefone","Telefone",{valor:f.telefone||_fichaPublica.telefone||"", tipo:"tel", inputmode:"numeric", obrigatorio:true})+
+        campoFP("fpEmail","E-mail",{valor:f.email||"", tipo:"email", largo:true})+
+      '</div>'+
+    '</div>'+
+    '<div class="fp-card">'+
+      '<h2>Instrução e dados bancários</h2>'+
+      '<div class="fp-grid">'+
+        campoFP("fpGrauInstrucao","Grau de instrução",{valor:f.grauInstrucao||"", largo:true})+
+        campoFP("fpFormacao","Formação profissional",{valor:f.formacaoProfissional||c.formacao||"", largo:true})+
+        campoFP("fpBanco","Nº do banco",{valor:f.banco||"", inputmode:"numeric"})+
+        campoFP("fpAgencia","Agência",{valor:f.agencia||"", inputmode:"numeric"})+
+        campoFP("fpPosto","Posto (município ou bairro)",{valor:f.posto||""})+
+        campoFP("fpConta","Nº da conta",{valor:f.conta||"", inputmode:"numeric"})+
+      '</div>'+
+      '<p class="ajuda" style="margin:14px 0 8px;">Carteira de Trabalho (preencha se não tiver número de PIS)</p>'+
+      '<div class="fp-grid">'+
+        campoFP("fpCtpsNumero","Número",{valor:f.ctpsNumero||"", inputmode:"numeric"})+
+        campoFP("fpCtpsSerie","Série",{valor:f.ctpsSerie||"", inputmode:"numeric"})+
+        campoFP("fpCtpsData","Data de expedição",{valor:f.ctpsData||"", tipo:"date"})+
+        campoFP("fpCtpsUf","Unidade da federação",{valor:f.ctpsUf||"", maxlength:"2"})+
+      '</div>'+
+    '</div>'+
+    '<div class="field-erro" id="fpErro" style="display:none;"></div>'+
+    '<div class="fp-acoes"><button class="btn btn-primary" type="button" id="fpContinuar">Continuar</button></div>';
+  }
+  function htmlMapeamento(jaEnviada){
+    var m = _fichaPublica.mapeamento || {};
+    var c = _fichaPublica.candidato || {};
+    var exp = m.experiencias || {};
+    var html = '<div class="fp-card">'+
+      '<h2>Mapeamento de Perfil Funcional</h2>'+
+      '<p class="ajuda">Técnico de Nível Médio — formação, experiência e perfil de atuação.</p>'+
+      '<div class="fp-grid">'+
+        campoFP("fpMapNome","Nome completo",{valor:m.nome||c.nome||"", largo:true, obrigatorio:true})+
+      '</div>'+
+      '<p class="ajuda" style="margin:14px 0 6px;">Graduação / Formação <span class="fp-obrigatorio">*</span></p>'+
+      '<div class="fp-opcoes" id="fpGraduacao">'+
+        MAP_GRADUACOES.map(function(g){
+          return '<label class="fp-opcao'+(m.graduacao===g ? ' marcada' : '')+'"><input type="radio" name="fpGrad" value="'+escapeHtml(g)+'"'+(m.graduacao===g ? ' checked':'')+'>'+escapeHtml(g)+'</label>';
+        }).join("")+
+      '</div>'+
+      '<div class="fp-grid" style="margin-top:12px;">'+
+        campoFP("fpCurso","Curso (se houver)",{valor:m.curso||"", largo:true, placeholder:"Ex.: Licenciatura em Matemática"})+
+        campoFP("fpInstituicao","Instituição",{valor:m.instituicao||""})+
+        campoFP("fpAnoConclusao","Ano de conclusão",{valor:m.anoConclusao||"", inputmode:"numeric", maxlength:"4"})+
+      '</div>'+
+    '</div>'+
+    '<div class="fp-card">'+
+      '<h2>Pós-graduação</h2>'+
+      '<p class="ajuda">Preencha apenas o que possuir.</p>'+
+      '<p class="fp-bloco-titulo" style="margin-top:0;">Stricto sensu</p>'+
+      '<div class="fp-grid">'+
+        campoFP("fpMestrado","Mestrado — curso",{valor:m.mestrado||"", largo:true})+
+        selectFP("fpMestradoTipo","Mestrado — tipo",["Acadêmico","Profissional"],m.mestradoTipo||"")+
+        campoFP("fpDoutorado","Doutorado — curso",{valor:m.doutorado||"", largo:true})+
+        selectFP("fpDoutoradoTipo","Doutorado — tipo",["Acadêmico","Profissional"],m.doutoradoTipo||"")+
+      '</div>'+
+      '<p class="fp-bloco-titulo">Lato sensu</p>'+
+      '<div class="fp-grid">'+
+        campoFP("fpEspecializacao","Especialização (360h) — curso",{valor:m.especializacao||"", largo:true})+
+        campoFP("fpEspecializacaoInst","Especialização — instituição",{valor:m.especializacaoInstituicao||""})+
+        campoFP("fpEspecializacaoAno","Especialização — ano de conclusão",{valor:m.especializacaoAno||"", inputmode:"numeric", maxlength:"4"})+
+        campoFP("fpAperfeicoamento","Aperfeiçoamento (180h) — curso",{valor:m.aperfeicoamento||"", largo:true})+
+        campoFP("fpAperfeicoamentoInst","Aperfeiçoamento — instituição",{valor:m.aperfeicoamentoInstituicao||""})+
+        campoFP("fpAperfeicoamentoAno","Aperfeiçoamento — ano de conclusão",{valor:m.aperfeicoamentoAno||"", inputmode:"numeric", maxlength:"4"})+
+      '</div>'+
+    '</div>'+
+    '<div class="fp-card">'+
+      '<h2>Trajetória profissional</h2>'+
+      '<p class="ajuda">Em quais dessas áreas você possui experiência prática consolidada? Marque todas as que valem e informe o tempo.</p>'+
+      FICHA_EXPERIENCIAS.map(function(e){
+        var atual = exp[e.id] || {};
+        var on = !!atual.marcada;
+        return '<div class="fp-exp'+(on ? ' marcada':'')+'" data-exp="'+e.id+'">'+
+          '<div class="linha"><input type="checkbox" id="exp_'+e.id+'"'+(on ? ' checked':'')+'>'+
+          '<label for="exp_'+e.id+'">'+escapeHtml(e.label)+'</label></div>'+
+          '<div class="anos"><label for="anos_'+e.id+'">Tempo de experiência (anos)</label>'+
+          '<input type="number" id="anos_'+e.id+'" min="0" max="60" inputmode="numeric" value="'+escapeHtml(atual.anos||"")+'"></div>'+
+          '</div>';
+      }).join("")+
+      '<div class="fp-grid" style="margin-top:12px;">'+
+        campoFP("fpOutrasExp","Outras experiências",{valor:m.outrasExperiencias||"", tipo:"textarea", largo:true, placeholder:"Descreva outras áreas em que atuou"})+
+        campoFP("fpSistemas","Quais sistemas/softwares você domina?",{valor:m.sistemas||"", tipo:"textarea", largo:true, placeholder:"Ex.: Pacote Office, SIAFI, SEI, SIGeduc, SIMPAS, FIPLAN"})+
+      '</div>'+
+    '</div>'+
+    '<div class="fp-card">'+
+      '<h2>Aptidões gerais e perfil comportamental</h2>'+
+      '<p class="ajuda">Responda o quanto você se identifica com cada afirmação. Todas são obrigatórias.</p>'+
+      '<p class="fp-legenda">1 = Não me identifico · 2 = Identifico-me pouco · 3 = Identifico-me moderadamente · 4 = Identifico-me muito · 5 = Identifico-me totalmente</p>'+
+      MAP_BLOCOS.map(function(b){
+        var itens = "";
+        for(var i=b.de; i<=b.ate; i++){
+          var valor = (m.aptidoes||{})[i];
+          itens += '<div class="fp-afirmacao">'+
+            '<p><span class="num">'+i+'.</span> '+escapeHtml(MAP_AFIRMACOES[i-1])+'</p>'+
+            '<div class="fp-escala" data-apt="'+i+'">'+
+            [1,2,3,4,5].map(function(v){
+              return '<button type="button" data-valor="'+v+'" class="'+(String(valor)===String(v) ? "on" : "")+'" title="'+escapeHtml(MAP_ESCALA[v-1])+'">'+v+'</button>';
+            }).join("")+
+            '</div></div>';
+        }
+        return '<p class="fp-bloco-titulo">'+escapeHtml(b.titulo)+'</p>'+itens;
+      }).join("")+
+    '</div>'+
+    '<div class="field-erro" id="fpErro" style="display:none;"></div>'+
+    '<div class="fp-acoes">'+
+      '<button class="btn" type="button" id="fpVoltar">Voltar</button>'+
+      '<button class="btn btn-primary" type="button" id="fpEnviar">Enviar formulários</button>'+
+    '</div>';
+    return html;
+  }
+  function ligarEventosFichaPublica(passo){
+    if(passo===1){
+      var inpCpf = document.getElementById("fpCpf");
+      inpCpf.addEventListener("input", function(){ inpCpf.value = formatarCpfDigitando(inpCpf.value); });
+      document.getElementById("fpContinuar").addEventListener("click", function(){
+        var faltando = [];
+        [["fpNome","Nome completo"],["fpNomeMae","Nome da mãe"],["fpNascimento","Data de nascimento"],
+         ["fpCpf","CPF"],["fpRg","RG"],["fpEndereco","Endereço residencial"],["fpMunicipio","Município"],
+         ["fpTelefone","Telefone"]].forEach(function(par){
+          if(!document.getElementById(par[0]).value.trim()) faltando.push(par[1]);
+        });
+        var erroEl = document.getElementById("fpErro");
+        if(faltando.length){
+          erroEl.textContent = "Preencha: "+faltando.join(", ")+".";
+          erroEl.style.display = "block";
+          window.scrollTo({top: document.body.scrollHeight, behavior:"smooth"});
+          return;
+        }
+        erroEl.style.display = "none";
+        _fichaPublica.ficha = coletarFichaCadastro();
+        gravarFichaPublica(false, function(){ renderFichaPublicaPasso(2); });
+      });
+    }else{
+      document.querySelectorAll("#fpGraduacao .fp-opcao input").forEach(function(r){
+        r.addEventListener("change", function(){
+          document.querySelectorAll("#fpGraduacao .fp-opcao").forEach(function(l){ l.classList.remove("marcada"); });
+          if(r.checked) r.parentNode.classList.add("marcada");
+        });
+      });
+      document.querySelectorAll(".fp-exp").forEach(function(div){
+        var cb = div.querySelector('input[type="checkbox"]');
+        cb.addEventListener("change", function(){ div.classList.toggle("marcada", cb.checked); });
+      });
+      document.querySelectorAll(".fp-escala").forEach(function(grupo){
+        grupo.querySelectorAll("button").forEach(function(b){
+          b.addEventListener("click", function(){
+            grupo.querySelectorAll("button").forEach(function(x){ x.classList.remove("on"); });
+            b.classList.add("on");
+          });
+        });
+      });
+      document.getElementById("fpVoltar").addEventListener("click", function(){
+        _fichaPublica.mapeamento = coletarMapeamento();
+        renderFichaPublicaPasso(1);
+      });
+      document.getElementById("fpEnviar").addEventListener("click", function(){
+        var m = coletarMapeamento();
+        var erroEl = document.getElementById("fpErro");
+        var faltando = [];
+        if(!m.nome) faltando.push("nome completo");
+        if(!m.graduacao) faltando.push("graduação/formação");
+        var semResposta = [];
+        for(var i=1;i<=MAP_AFIRMACOES.length;i++){ if(!m.aptidoes[i]) semResposta.push(i); }
+        if(semResposta.length) faltando.push("as afirmações "+semResposta.join(", ")+" do perfil comportamental");
+        if(faltando.length){
+          erroEl.textContent = "Falta preencher: "+faltando.join("; ")+".";
+          erroEl.style.display = "block";
+          window.scrollTo({top: document.body.scrollHeight, behavior:"smooth"});
+          return;
+        }
+        erroEl.style.display = "none";
+        _fichaPublica.mapeamento = m;
+        gravarFichaPublica(true, function(){ renderFichaPublicaPasso(3); });
+      });
+    }
+  }
+  function coletarFichaCadastro(){
+    function v(id){ var el = document.getElementById(id); return (el && typeof el.value === "string") ? el.value.trim() : ""; }
+    return {
+      nome:v("fpNome"), nomePai:v("fpNomePai"), nomeMae:v("fpNomeMae"), nascimento:v("fpNascimento"),
+      sexo:v("fpSexo"), grupoSanguineo:v("fpGrupo"), fatorRh:v("fpRh"), estadoCivil:v("fpEstadoCivil"),
+      nacionalidade:v("fpNacionalidade"), naturalidade:v("fpNaturalidade"), uf:v("fpUf"), etnia:v("fpEtnia"),
+      cpf:v("fpCpf"), rg:v("fpRg"), orgaoExpedidor:v("fpOrgao"), ufRg:v("fpUfRg"), emissaoRg:v("fpEmissaoRg"),
+      pisPasep:v("fpPis"), tituloEleitor:v("fpTituloEleitor"), emissaoTitulo:v("fpEmissaoTitulo"), secao:v("fpSecao"),
+      zona:v("fpZona"), ufTitulo:v("fpUfTitulo"), certificadoMilitar:v("fpMilitar"), categoria:v("fpCategoria"),
+      ministUf:v("fpMinistUf"), endereco:v("fpEndereco"), bairro:v("fpBairro"), municipio:v("fpMunicipio"),
+      cep:v("fpCep"), telefone:v("fpTelefone"), email:v("fpEmail"), grauInstrucao:v("fpGrauInstrucao"),
+      formacaoProfissional:v("fpFormacao"), banco:v("fpBanco"), agencia:v("fpAgencia"), posto:v("fpPosto"),
+      conta:v("fpConta"), ctpsNumero:v("fpCtpsNumero"), ctpsSerie:v("fpCtpsSerie"), ctpsData:v("fpCtpsData"), ctpsUf:v("fpCtpsUf")
+    };
+  }
+  function coletarMapeamento(){
+    function v(id){ var el = document.getElementById(id); return (el && typeof el.value === "string") ? el.value.trim() : ""; }
+    var grad = document.querySelector('#fpGraduacao input:checked');
+    var experiencias = {};
+    FICHA_EXPERIENCIAS.forEach(function(e){
+      var cb = document.getElementById("exp_"+e.id);
+      var inpAnos = document.getElementById("anos_"+e.id);
+      if(cb && cb.checked) experiencias[e.id] = { marcada:true, anos: inpAnos ? (inpAnos.value||"").trim() : "" };
+    });
+    var aptidoes = {};
+    document.querySelectorAll(".fp-escala").forEach(function(grupo){
+      var on = grupo.querySelector("button.on");
+      if(on) aptidoes[grupo.getAttribute("data-apt")] = parseInt(on.getAttribute("data-valor"),10);
+    });
+    return {
+      nome:v("fpMapNome"), graduacao: grad ? grad.value : "", curso:v("fpCurso"),
+      instituicao:v("fpInstituicao"), anoConclusao:v("fpAnoConclusao"),
+      mestrado:v("fpMestrado"), mestradoTipo:v("fpMestradoTipo"),
+      doutorado:v("fpDoutorado"), doutoradoTipo:v("fpDoutoradoTipo"),
+      especializacao:v("fpEspecializacao"), especializacaoInstituicao:v("fpEspecializacaoInst"), especializacaoAno:v("fpEspecializacaoAno"),
+      aperfeicoamento:v("fpAperfeicoamento"), aperfeicoamentoInstituicao:v("fpAperfeicoamentoInst"), aperfeicoamentoAno:v("fpAperfeicoamentoAno"),
+      experiencias: experiencias, outrasExperiencias:v("fpOutrasExp"), sistemas:v("fpSistemas"),
+      aptidoes: aptidoes
+    };
+  }
+  function gravarFichaPublica(concluir, aoTerminar){
+    var dados = {
+      ficha: _fichaPublica.ficha || {},
+      mapeamento: _fichaPublica.mapeamento || {},
+      atualizadoEm: hojeISO()
+    };
+    if(concluir){ dados.status = "concluida"; dados.concluidaEm = hojeISO(); _fichaPublica.status = "concluida"; }
+    var btns = document.querySelectorAll(".fp-acoes .btn");
+    btns.forEach(function(b){ b.disabled = true; });
+    function liberar(){ btns.forEach(function(b){ b.disabled = false; }); }
+    if(firebaseAtivo && db){
+      db.collection("fichas").doc(_fichaPublica.id).update(dados).then(function(){
+        liberar(); if(aoTerminar) aoTerminar();
+      }).catch(function(err){
+        console.error("Firestore (gravar formulário):", err);
+        liberar();
+        var erroEl = document.getElementById("fpErro");
+        if(erroEl){
+          erroEl.textContent = "Não foi possível enviar agora. Verifique a conexão e tente novamente.";
+          erroEl.style.display = "block";
+        }
+      });
+    }else{
+      var lista = storageGet("gpv_fichas", []);
+      lista = lista.map(function(f){ return f.id===_fichaPublica.id ? Object.assign({}, f, dados) : f; });
+      storageSet("gpv_fichas", lista);
+      state.fichas = lista;
+      liberar();
+      if(aoTerminar) aoTerminar();
+    }
+  }
+
+  /* ================================================================
+     Impressão dos formulários preenchidos
+     ================================================================ */
+  function cabecalhoFormulario(){
+    return '<div class="fd-cab">'+
+      '<div class="l1">GOVERNO DO ESTADO DA BAHIA</div>'+
+      '<div class="l1">SECRETARIA DA EDUCAÇÃO</div>'+
+      '<div class="l2">Superintendência de Recursos Humanos da Educação — SUDEPE</div>'+
+      '<div class="l2">Diretoria de Administração e Recursos Humanos — DIREH</div>'+
+      '<div class="l2">Coordenação de Provimento e Movimentação — CPM</div>'+
+      '<div class="l2">Coordenação de Planej. de Pessoal da Rede Escolar — CPP</div>'+
+      '</div>';
+  }
+  function vOuTraco(x){ return x ? escapeHtml(x) : "—"; }
+  function dataOuTraco(x){ return x ? fmtDataBR(x) : "—"; }
+  function renderFichaCadastroHTML(reg){
+    var f = reg.ficha || {};
+    var c = reg.candidato || {};
+    function linha(pares){
+      return '<tr>'+pares.map(function(p){
+        return '<td class="rot">'+escapeHtml(p[0])+'</td><td class="val"'+(p[2] ? ' colspan="'+p[2]+'"' : '')+'>'+p[1]+'</td>';
+      }).join("")+'</tr>';
+    }
+    return '<div class="form-doc">'+
+      cabecalhoFormulario()+
+      '<div class="fd-titulo">CADASTRAMENTO DO SERVIDOR</div>'+
+      '<table>'+
+        '<tr><td class="rot">Solicitação nº</td><td class="val">'+vOuTraco(c.insc)+'</td>'+
+            '<td class="rot">Cadastro</td><td class="val">'+rotuloConvocacao(convocacaoDe(c))+' convocação — PSS/REDA</td></tr>'+
+      '</table>'+
+      '<table><tr><td class="fd-secao" colspan="4">Dados pessoais</td></tr>'+
+        linha([["Nome completo", vOuTraco(f.nome||c.nome), 3]])+
+        linha([["Nome do pai", vOuTraco(f.nomePai), 3]])+
+        linha([["Nome da mãe", vOuTraco(f.nomeMae), 3]])+
+        linha([["Data de nascimento", dataOuTraco(f.nascimento)],["Sexo", vOuTraco(f.sexo)]])+
+        linha([["Grupo sanguíneo / Fator RH", vOuTraco([f.grupoSanguineo, f.fatorRh].filter(Boolean).join(" "))],["Estado civil", vOuTraco(f.estadoCivil)]])+
+        linha([["Nacionalidade", vOuTraco(f.nacionalidade)],["Naturalidade / U.F.", vOuTraco([f.naturalidade, f.uf].filter(Boolean).join(" / "))]])+
+        linha([["Etnia", vOuTraco(f.etnia)],["Pessoa com deficiência", (reg.pcd && reg.pcd.possui) ? escapeHtml("Sim — "+(reg.pcd.tipo||"")) : "Não"]])+
+      '</table>'+
+      '<table><tr><td class="fd-secao" colspan="4">Documentação</td></tr>'+
+        linha([["CPF", vOuTraco(f.cpf || (temCpf(c) ? maskCPF(c.cpf) : ""))],["PIS / PASEP", vOuTraco(f.pisPasep)]])+
+        linha([["RG nº", vOuTraco(f.rg)],["Órgão expedidor / UF / Emissão", vOuTraco([f.orgaoExpedidor, f.ufRg, f.emissaoRg ? fmtDataBR(f.emissaoRg) : ""].filter(Boolean).join(" · "))]])+
+        linha([["Título de eleitor", vOuTraco(f.tituloEleitor)],["Seção / Zona / UF / Emissão", vOuTraco([f.secao, f.zona, f.ufTitulo, f.emissaoTitulo ? fmtDataBR(f.emissaoTitulo) : ""].filter(Boolean).join(" · "))]])+
+        linha([["Certificado militar nº", vOuTraco(f.certificadoMilitar)],["Categoria / Minist. / UF", vOuTraco([f.categoria, f.ministUf].filter(Boolean).join(" · "))]])+
+      '</table>'+
+      '<table><tr><td class="fd-secao" colspan="4">Endereço e contato</td></tr>'+
+        linha([["Endereço residencial", vOuTraco(f.endereco), 3]])+
+        linha([["Bairro", vOuTraco(f.bairro)],["Município / CEP", vOuTraco([f.municipio||c.mun, f.cep].filter(Boolean).join(" · "))]])+
+        linha([["Telefone", vOuTraco(f.telefone || reg.telefone)],["E-mail", vOuTraco(f.email)]])+
+      '</table>'+
+      '<table><tr><td class="fd-secao" colspan="4">Instrução e domicílio bancário</td></tr>'+
+        linha([["Grau de instrução", vOuTraco(f.grauInstrucao), 3]])+
+        linha([["Formação profissional", vOuTraco(f.formacaoProfissional||c.formacao), 3]])+
+        linha([["Banco / Agência", vOuTraco([f.banco, f.agencia].filter(Boolean).join(" · "))],["Posto / Conta", vOuTraco([f.posto, f.conta].filter(Boolean).join(" · "))]])+
+        linha([["Carteira de Trabalho (nº / série)", vOuTraco([f.ctpsNumero, f.ctpsSerie].filter(Boolean).join(" · "))],["Expedição / UF", vOuTraco([f.ctpsData ? fmtDataBR(f.ctpsData) : "", f.ctpsUf].filter(Boolean).join(" · "))]])+
+      '</table>'+
+      '<p class="fd-nota">Preenchido pelo(a) candidato(a) em '+(reg.concluidaEm ? fmtDataBR(reg.concluidaEm) : "—")+', por formulário eletrônico enviado pela CPM. Confira os dados antes de assinar.</p>'+
+      '<div class="fd-ass">'+
+        '<div class="assinatura"><b>Assinatura do(a) servidor(a)</b> '+escapeHtml(f.nome||c.nome||"")+'</div>'+
+        '<div class="data">Data: ______/______/__________</div>'+
+      '</div>'+
+      '</div>';
+  }
+  function renderMapeamentoHTML(reg){
+    var m = reg.mapeamento || {};
+    var c = reg.candidato || {};
+    var exp = m.experiencias || {};
+    var marcadas = FICHA_EXPERIENCIAS.filter(function(e){ return exp[e.id] && exp[e.id].marcada; });
+    var itensApt = "";
+    MAP_BLOCOS.forEach(function(b){
+      itensApt += '<p class="fd-bloco">'+escapeHtml(b.titulo)+'</p>';
+      for(var i=b.de; i<=b.ate; i++){
+        var v = (m.aptidoes||{})[i];
+        itensApt += '<p class="fd-item"><strong>'+i+'.</strong> '+escapeHtml(MAP_AFIRMACOES[i-1])+
+          ' &nbsp;<strong>['+(v||"—")+']</strong>'+(v ? ' <span style="color:#444;">'+escapeHtml(MAP_ESCALA[v-1])+'</span>' : '')+'</p>';
+      }
+    });
+    return '<div class="form-doc">'+
+      cabecalhoFormulario()+
+      '<div class="fd-titulo">MAPEAMENTO DE PERFIL FUNCIONAL</div>'+
+      '<p style="text-align:center; font-size:8.5pt; margin:0 0 8px;">Técnico de Nível Médio — '+rotuloConvocacao(convocacaoDe(c))+' convocação</p>'+
+      '<p class="fd-bloco">1. Dados e formação</p>'+
+      '<p class="fd-item"><strong>Nome completo:</strong> '+vOuTraco(m.nome||c.nome)+'</p>'+
+      '<p class="fd-item"><strong>Graduação / Formação:</strong> '+vOuTraco(m.graduacao)+(m.curso ? ' — '+escapeHtml(m.curso) : '')+'</p>'+
+      '<p class="fd-item"><strong>Instituição:</strong> '+vOuTraco(m.instituicao)+' &nbsp;&nbsp; <strong>Ano de conclusão:</strong> '+vOuTraco(m.anoConclusao)+'</p>'+
+      '<p class="fd-item"><strong>Pós-graduação stricto sensu:</strong> '+
+        (m.mestrado ? 'Mestrado em '+escapeHtml(m.mestrado)+(m.mestradoTipo ? ' ('+escapeHtml(m.mestradoTipo)+')' : '') : '')+
+        (m.mestrado && m.doutorado ? ' · ' : '')+
+        (m.doutorado ? 'Doutorado em '+escapeHtml(m.doutorado)+(m.doutoradoTipo ? ' ('+escapeHtml(m.doutoradoTipo)+')' : '') : '')+
+        (!m.mestrado && !m.doutorado ? 'não informado' : '')+'</p>'+
+      '<p class="fd-item"><strong>Pós-graduação lato sensu:</strong> '+
+        (m.especializacao ? 'Especialização (360h) em '+escapeHtml(m.especializacao)+
+          (m.especializacaoInstituicao ? ' — '+escapeHtml(m.especializacaoInstituicao) : '')+
+          (m.especializacaoAno ? ', '+escapeHtml(m.especializacaoAno) : '') : '')+
+        (m.especializacao && m.aperfeicoamento ? ' · ' : '')+
+        (m.aperfeicoamento ? 'Aperfeiçoamento (180h) em '+escapeHtml(m.aperfeicoamento)+
+          (m.aperfeicoamentoInstituicao ? ' — '+escapeHtml(m.aperfeicoamentoInstituicao) : '')+
+          (m.aperfeicoamentoAno ? ', '+escapeHtml(m.aperfeicoamentoAno) : '') : '')+
+        (!m.especializacao && !m.aperfeicoamento ? 'não informado' : '')+'</p>'+
+      '<p class="fd-bloco">2. Trajetória profissional</p>'+
+      (marcadas.length
+        ? marcadas.map(function(e){
+            var anos = exp[e.id].anos;
+            return '<p class="fd-item">☑ '+escapeHtml(e.label)+(anos ? ' — <strong>'+escapeHtml(anos)+' ano(s)</strong>' : '')+'</p>';
+          }).join("")
+        : '<p class="fd-item">Nenhuma área assinalada.</p>')+
+      (m.outrasExperiencias ? '<p class="fd-item"><strong>Outros:</strong> '+escapeHtml(m.outrasExperiencias)+'</p>' : '')+
+      '<p class="fd-item"><strong>Sistemas/softwares que domina:</strong> '+vOuTraco(m.sistemas)+'</p>'+
+      '<p class="fd-bloco">3. Aptidões gerais e perfil comportamental</p>'+
+      '<p class="fd-item" style="color:#444;">1 = Não me identifico · 2 = Identifico-me pouco · 3 = Identifico-me moderadamente · 4 = Identifico-me muito · 5 = Identifico-me totalmente</p>'+
+      itensApt+
+      '<p class="fd-nota">Preenchido pelo(a) candidato(a) em '+(reg.concluidaEm ? fmtDataBR(reg.concluidaEm) : "—")+', por formulário eletrônico enviado pela CPM.</p>'+
+      '<div class="fd-ass">'+
+        '<div class="assinatura"><b>Assinatura do(a) candidato(a)</b> '+escapeHtml(m.nome||c.nome||"")+'</div>'+
+        '<div class="data">Data: ______/______/__________</div>'+
+      '</div>'+
+      '</div>';
+  }
+
   /* ================= Aba Relatórios (menu de relatórios prontos) ================= */
   function imprimirOficiosLote(lista){
     var stage = document.getElementById("printStage");
@@ -5244,6 +6082,39 @@
       buscaTexto: function(h){ var c=h.candidato||{},u=h.unidade||{}; return (c.nome||"")+" "+textoBuscaConvocacao(convocacaoDoRegistro(h))+" "+(nomeUnidadeAtual(u)||"")+" "+(u.mun||"")+" "+(u.nte||"")+" "+(u.cod||""); },
       imprimirLote: imprimirOficiosLote
     },
+    fichas: {
+      titulo: "Relatório de Formulários do Candidato",
+      getDados: function(){ return fichasVisiveis(); },
+      colunas: [{l:"Envio",c:"enviado"},{l:"Candidato",c:"nome"},{l:"Convocação",c:"convocacao"},{l:"CPF",c:"cpf"},{l:"WhatsApp",c:"telefone"},{l:"Situação",c:"situacao"},{l:"Preenchido em",c:"concluido"}],
+      getValor: function(f, campo){
+        var c = f.candidato||{};
+        if(campo==="enviado") return f.enviadoEm;
+        if(campo==="nome") return c.nome;
+        if(campo==="convocacao") return convocacaoDoRegistro(f);
+        if(campo==="cpf") return digits(c.cpf);
+        if(campo==="telefone") return digits(f.telefone);
+        if(campo==="situacao") return f.status==="concluida" ? "1" : "0";
+        if(campo==="concluido") return f.concluidaEm||"";
+      },
+      temSelecao: true,
+      montarLinha: function(f){
+        var c = f.candidato||{};
+        var concluida = f.status==="concluida";
+        return '<td>'+fmtDataBR(f.enviadoEm)+'</td>'+
+          '<td>'+escapeHtml(c.nome||"—")+'</td>'+
+          '<td>'+tagConvocacao(convocacaoDoRegistro(f))+'</td>'+
+          '<td>'+(temCpf(c) ? maskCPF(c.cpf) : "—")+'</td>'+
+          '<td>'+escapeHtml(f.telefone||"—")+'</td>'+
+          '<td><span class="ficha-status '+(concluida ? "concluida" : "pendente")+'">'+(concluida ? "Preenchido" : "Aguardando")+'</span></td>'+
+          '<td>'+(f.concluidaEm ? fmtDataBR(f.concluidaEm) : "—")+'</td>';
+      },
+      buscaTexto: function(f){
+        var c = f.candidato||{};
+        return (c.nome||"")+" "+(c.insc||"")+" "+(f.telefone||"")+" "+textoBuscaConvocacao(convocacaoDoRegistro(f))+
+               " "+(f.status==="concluida" ? "preenchido concluido" : "aguardando pendente");
+      },
+      imprimirLote: imprimirFichasLote
+    },
     protocolos: {
       titulo: "Relatório de Protocolos de Digitalização",
       getDados: function(){ return protocolosVisiveis(); },
@@ -5387,6 +6258,7 @@
   var ESCOPO_CONVOCACAO_REL = {
     perfil:"registro", avaliados:"registro", encaminhados:"registro", confirmados:"registro",
     naocompareceu:"registro", naoassumiu:"registro", semreda:"registro",
+    fichas:"registro",
     protocolos:"registro",
     naoavaliados:"candidato", naocompareceuavaliacao:"candidato", naoencaminhados:"candidato"
   };
@@ -8646,6 +9518,7 @@
     state.unidades = storageGet("gpv_unidades", []);
     state.encaminhamentos = storageGet("gpv_encaminhamentos", []);
     state.protocolos = storageGet("gpv_protocolos", []);
+    state.fichas = storageGet("gpv_fichas", []);
     state.ntesHabilitados = storageGet("gpv_ntes_habilitados", {});
     state.convocacoesInfo = storageGet("gpv_convocacoes_info", {});
     state.substituicoes = storageGet("gpv_substituicoes", []);
@@ -8747,6 +9620,15 @@
         renderDashboardSeAtiva();
       }, onErro);
     });
+    criarListenerResiliente("fichas", function(onErro){
+      return db.collection("fichas").limit(1000).onSnapshot(function(snap){
+        state.fichas = snap.docs.map(function(doc){
+          var x = doc.data(); x.id = doc.id; return x;
+        });
+        atualizarBlocoFicha();
+        atualizarRelatoriosSeAtiva();
+      }, onErro);
+    });
     criarListenerResiliente("protocolos", function(onErro){
       return db.collection("protocolos").limit(1000).onSnapshot(function(snap){
         state.protocolos = snap.docs.map(function(doc){
@@ -8823,6 +9705,7 @@
     state.unidades = [];
     state.encaminhamentos = [];
     state.protocolos = [];
+    state.fichas = [];
     state.ntesHabilitados = {};
     state.usuarios = [];
     state.acessos = [];
@@ -9030,6 +9913,9 @@
   function init(){
     if("scrollRestoration" in history) history.scrollRestoration = "manual";
     window.scrollTo(0,0);
+    /* Link enviado ao candidato: a página abre direto nos formulários, sem login. */
+    var tokenFicha = (location.search.match(/[?&]ficha=([A-Za-z0-9_-]+)/) || [])[1];
+    if(tokenFicha){ iniciarModoFichaPublica(tokenFicha); return; }
     document.getElementById("dataAvaliacao").value = hojeISO();
     document.getElementById("encData").value = hojeISO();
     renderQuestionario();
