@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Avaliação de Perfil Vocacional — Técnico de Nível Médio [build 2026-12-09-a]</title>
+<title>Avaliação de Perfil Vocacional — Técnico de Nível Médio [build 2026-12-09-b]</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
@@ -1653,6 +1653,15 @@
           <input type="file" id="fileImportarBackup" accept=".json" style="display:none">
         </div>
         <span class="count" id="backupStatus"></span>
+
+        <div id="basesDescartadas" style="display:none; margin-top:18px; padding-top:14px; border-top:1px solid var(--border);">
+          <h3 style="font-size:14px; margin:0 0 6px;">Bases de convocação descartadas</h3>
+          <p style="font-size:12.5px; color:var(--text-muted); margin:0 0 8px;">
+            Convocações excluídas cujos candidatos vinham na base original do sistema. Eles continuam fora de buscas,
+            listas e relatórios, inclusive se o mesmo número for cadastrado de novo com outro arquivo.
+          </p>
+          <ul id="basesDescartadasLista" style="font-size:12.5px; margin:0 0 0 18px; padding:0;"></ul>
+        </div>
       </div>
     </div>
 
@@ -3145,6 +3154,22 @@
     return (state.convocacoesInfo && state.convocacoesInfo[String(n)]) || {};
   }
   function convocacaoExcluida(n){ return infoConvocacao(n).excluida === true; }
+  /* Base original descartada: os candidatos daquela convocação que vêm embutidos no sistema
+     não voltam, nem quando o mesmo número é cadastrado de novo com outro arquivo. */
+  function convocacaoDescartada(n){ return infoConvocacao(n).baseDescartada === true; }
+  function candidatoOculto(c){
+    var nConv = convocacaoDe(c);
+    if(convocacaoExcluida(nConv)) return true;
+    if(!c.id && convocacaoDescartada(nConv)) return true;   // sem id = veio da base embutida
+    return false;
+  }
+  /* Convocações cuja base original foi descartada e ainda poderia ser restaurada. */
+  function convocacoesComBaseDescartada(){
+    return convocacoesTodas().filter(function(nConv){
+      if(!convocacaoDescartada(nConv) && !convocacaoExcluida(nConv)) return false;
+      return CANDIDATOS_BASE.some(function(c){ return convocacaoDe(c) === nConv; });
+    });
+  }
   /* Situação da convocação pela validade informada. */
   function situacaoConvocacao(n){
     var info = infoConvocacao(n);
@@ -3197,21 +3222,30 @@
     return convocacoesTodas().filter(function(n){ return !convocacaoExcluida(n); });
   }
   function ultimaConvocacao(){
-    var lista = convocacoesTodas();
+    var lista = convocacoesExistentes();
     return lista.length ? lista[lista.length-1] : 1;
+  }
+  /* Número sugerido para uma carga nova: o seguinte ao da última convocação em uso.
+     Um número cuja convocação foi excluída volta a ficar livre. */
+  function proximaConvocacaoSugerida(){
+    var ativas = convocacoesExistentes();
+    return ativas.length ? ativas[ativas.length-1] + 1 : 1;
   }
   function prepararCampoConvocacaoAdd(){
     var inp = document.getElementById("addConvocacao");
     if(!inp.value) inp.value = ultimaConvocacao();
     document.getElementById("addConvocacaoDica").textContent =
       "Convocações já cadastradas: " + convocacoesExistentes().map(rotuloConvocacao).join(", ") +
-      ". Para incluir em uma nova convocação, informe " + (ultimaConvocacao()+1) + ".";
+      ". Para incluir em uma nova convocação, informe " + proximaConvocacaoSugerida() + ".";
   }
   function todosCandidatos(){
     var base = CANDIDATOS_BASE.concat(state.candidatosExtra);
-    /* Convocação excluída: os candidatos saem de buscas, listas, relatórios e painéis. */
-    if(Object.keys(state.convocacoesInfo || {}).some(function(k){ return state.convocacoesInfo[k].excluida; })){
-      base = base.filter(function(c){ return !convocacaoExcluida(convocacaoDe(c)); });
+    /* Convocação excluída ou base original descartada: os candidatos saem de buscas,
+       listas, relatórios e painéis. */
+    if(Object.keys(state.convocacoesInfo || {}).some(function(k){
+         var i = state.convocacoesInfo[k]; return i && (i.excluida || i.baseDescartada);
+       })){
+      base = base.filter(function(c){ return !candidatoOculto(c); });
     }
     var meus = meusNtesNumeros();
     if(meus===null) return base;
@@ -3220,6 +3254,10 @@
   /* Candidatos de uma convocação, lendo as bases direto (serve inclusive para as excluídas). */
   function candidatosDaConvocacao(n){
     return CANDIDATOS_BASE.concat(state.candidatosExtra).filter(function(c){ return convocacaoDe(c) === n; });
+  }
+  /* Só os que estão valendo hoje — ignora base descartada e convocação excluída. */
+  function candidatosAtivosDaConvocacao(n){
+    return candidatosDaConvocacao(n).filter(function(c){ return !candidatoOculto(c); });
   }
   function todasUnidades(){
     var porCod = {}, semCod = [];
@@ -3940,6 +3978,7 @@
       formacao: document.getElementById("addFormacao").value.trim(),
       convocacao: (parseInt(document.getElementById("addConvocacao").value,10) > 0 ? parseInt(document.getElementById("addConvocacao").value,10) : ultimaConvocacao())
     };
+    reativarConvocacaoSeExcluida(novo.convocacao);
     function limparForm(){
       document.getElementById("addNome").value = "";
       document.getElementById("addCpf").value = "";
@@ -5605,6 +5644,7 @@
     if(nome==="habilitarnte") renderHabilitarNte();
     if(nome==="diario") prepararCampoConvocacaoDiario(false);
     if(nome==="convocacoes"){ fecharExclusaoConvocacao(); renderGestaoConvocacoes(); }
+    if(nome==="backup") renderBasesDescartadas();
   }
   document.querySelectorAll("#panel-configuracoes .subtab-btn").forEach(function(b){
     b.addEventListener("click", function(){ ativarSubTabConfiguracoes(b.getAttribute("data-subtab")); });
@@ -5620,29 +5660,25 @@
   function renderGestaoConvocacoes(){
     var tbody = document.getElementById("convGestaoBody");
     if(!tbody) return;
-    var lista = convocacoesTodas();
-    var emUso = lista.filter(function(n){ return !convocacaoExcluida(n); });
-    document.getElementById("convGestaoResumo").textContent =
-      emUso.length + " convocação(ões) em uso" + (lista.length > emUso.length ? " · " + (lista.length - emUso.length) + " excluída(s)" : "");
+    /* A tela lista apenas as convocações em uso. O que foi excluído fica registrado em
+       Configurações → Backup e recuperação, com a opção de restaurar a base original. */
+    var lista = convocacoesExistentes();
+    document.getElementById("convGestaoResumo").textContent = lista.length + " convocação(ões) em uso";
     if(lista.length===0){
-      tbody.innerHTML = '<tr><td colspan="7" class="conv-zero">Nenhuma convocação cadastrada.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="7" class="conv-zero">Nenhuma convocação em uso. Cadastre uma convocação em Configurações → Diário Oficial.</td></tr>';
       return;
     }
     tbody.innerHTML = lista.map(function(nConv){
       var info = infoConvocacao(nConv);
       var sit = situacaoConvocacao(nConv);
-      var total = candidatosDaConvocacao(nConv).length;
-      var excluida = convocacaoExcluida(nConv);
-      var campos = excluida
-        ? '<td colspan="3" class="conv-zero">Convocação excluída'+(info.excluidaEm ? " em "+fmtDataBR(info.excluidaEm) : "")+
-          (info.excluidaPor ? " por "+escapeHtml(info.excluidaPor) : "")+'.</td>'
-        : '<td><input type="date" data-conv-campo="dataDiario" data-conv-num="'+nConv+'" value="'+escapeHtml(info.dataDiario||"")+'"></td>'+
-          '<td><input type="date" data-conv-campo="validade" data-conv-num="'+nConv+'" value="'+escapeHtml(info.validade||"")+'"></td>'+
-          '<td><input type="text" data-conv-campo="edicao" data-conv-num="'+nConv+'" value="'+escapeHtml(info.edicao||"")+'" placeholder="Opcional"></td>';
-      var acoes = !podeExcluirConvocacao() ? '' : (excluida
-        ? '<button class="link-btn" type="button" data-restaurar-conv="'+nConv+'">Restaurar</button>'
-        : '<button class="link-btn" type="button" data-excluir-conv="'+nConv+'" style="color:var(--danger);">Excluir convocação</button>');
-      return '<tr'+(excluida ? ' class="conv-linha-excluida"' : '')+'>'+
+      var total = candidatosAtivosDaConvocacao(nConv).length;
+      var campos =
+        '<td><input type="date" data-conv-campo="dataDiario" data-conv-num="'+nConv+'" value="'+escapeHtml(info.dataDiario||"")+'"></td>'+
+        '<td><input type="date" data-conv-campo="validade" data-conv-num="'+nConv+'" value="'+escapeHtml(info.validade||"")+'"></td>'+
+        '<td><input type="text" data-conv-campo="edicao" data-conv-num="'+nConv+'" value="'+escapeHtml(info.edicao||"")+'" placeholder="Opcional"></td>';
+      var acoes = !podeExcluirConvocacao() ? ''
+        : '<button class="link-btn" type="button" data-excluir-conv="'+nConv+'" style="color:var(--danger);">Excluir convocação</button>';
+      return '<tr>'+
         '<td><strong>'+tagConvocacao(nConv)+' convocação</strong></td>'+
         '<td>'+total+'</td>'+
         campos+
@@ -5674,14 +5710,11 @@
     tbody.querySelectorAll("[data-excluir-conv]").forEach(function(btn){
       btn.addEventListener("click", function(){ abrirExclusaoConvocacao(parseInt(btn.getAttribute("data-excluir-conv"),10)); });
     });
-    tbody.querySelectorAll("[data-restaurar-conv]").forEach(function(btn){
-      btn.addEventListener("click", function(){ restaurarConvocacao(parseInt(btn.getAttribute("data-restaurar-conv"),10)); });
-    });
   }
 
   /* O que será removido ao excluir uma convocação. */
   function levantamentoExclusaoConvocacao(nConv){
-    var cands = candidatosDaConvocacao(nConv);
+    var cands = candidatosAtivosDaConvocacao(nConv);
     var embutidos = cands.filter(function(c){ return !c.id; }).length;   // vêm da base embutida no arquivo
     var importados = cands.filter(function(c){ return !!c.id; });        // vieram do Diário / cadastro
     var avaliacoes = (state.historico||[]).filter(function(h){ return convocacaoDoRegistro(h)===nConv; });
@@ -5743,19 +5776,22 @@
     btn.disabled = true;
     status.textContent = "Excluindo a "+rotuloConvocacao(nConv)+" convocação…";
 
-    var marca = { excluida:true, excluidaEm:hojeISO(), excluidaPor:((quemSouEu()||{}).nome)||"" };
+    var marca = { excluida:true, excluidaEm:hojeISO(), excluidaPor:((quemSouEu()||{}).nome)||"",
+                  baseDescartada: d.embutidos > 0 };
     function concluir(resumo){
       btn.disabled = false;
       state.convocacoesInfo[String(nConv)] = Object.assign({}, state.convocacoesInfo[String(nConv)], marca);
       fecharExclusaoConvocacao();
       renderGestaoConvocacoes();
+      renderBasesDescartadas();
       atualizarContadorBase();
       renderCandidatos();
       renderEncaminhamentos();
       renderProtocolos();
       atualizarRelatoriosSeAtiva();
       renderDashboardSeAtiva();
-      status.textContent = rotuloConvocacao(nConv)+" convocação excluída — "+resumo+".";
+      status.textContent = rotuloConvocacao(nConv)+" convocação excluída — "+resumo+
+        ". O número "+nConv+" ficou livre: ao cadastrar de novo, só entram os candidatos do novo arquivo.";
     }
     var resumoPartes = [d.total+" candidato(s)"];
     if(apagarRegistros){
@@ -5800,21 +5836,49 @@
       salvarInfoConvocacao(nConv, marca, function(){ concluir(resumo); });
     }
   }
+  /* Registro dos descartes, fora da tela de Convocações: fica em Backup e recuperação. */
+  function renderBasesDescartadas(){
+    var bloco = document.getElementById("basesDescartadas");
+    if(!bloco) return;
+    var lista = convocacoesComBaseDescartada();
+    if(lista.length===0){ bloco.style.display = "none"; return; }
+    bloco.style.display = "block";
+    document.getElementById("basesDescartadasLista").innerHTML = lista.map(function(nConv){
+      var info = infoConvocacao(nConv);
+      var embutidos = CANDIDATOS_BASE.filter(function(c){ return convocacaoDe(c) === nConv; }).length;
+      var ativos = candidatosAtivosDaConvocacao(nConv).length;
+      return '<li style="margin-bottom:8px;">'+
+        '<strong>'+rotuloConvocacao(nConv)+' convocação</strong> — '+embutidos+' candidato(s) da base original fora do sistema'+
+        (info.excluidaEm ? ', desde '+fmtDataBR(info.excluidaEm) : '')+
+        (info.excluidaPor ? ' (por '+escapeHtml(info.excluidaPor)+')' : '')+'. '+
+        (ativos ? 'Hoje esta convocação tem '+ativos+' candidato(s) cadastrado(s) de outro arquivo. ' : '')+
+        (podeExcluirConvocacao() ? '<button class="link-btn" type="button" data-restaurar-base="'+nConv+'">Restaurar a base original</button>' : '')+
+        '</li>';
+    }).join("");
+    bloco.querySelectorAll("[data-restaurar-base]").forEach(function(btn){
+      btn.addEventListener("click", function(){ restaurarConvocacao(parseInt(btn.getAttribute("data-restaurar-base"),10)); });
+    });
+  }
   function restaurarConvocacao(nConv){
-    var d = levantamentoExclusaoConvocacao(nConv);
-    if(!confirm("Restaurar a "+rotuloConvocacao(nConv)+" convocação?\n\n"+
-                d.total+" candidato(s) da base original voltam a aparecer no sistema.\n"+
-                "Os candidatos importados pelo Diário Oficial e os registros apagados na exclusão não voltam.")) return;
-    var status = document.getElementById("convGestaoStatus");
-    status.textContent = "Restaurando…";
-    salvarInfoConvocacao(nConv, { excluida:false, excluidaEm:"", excluidaPor:"" }, function(ok, err){
-      if(!ok){ status.textContent = "Não foi possível restaurar: "+((err&&err.message)||"erro no Firebase")+"."; return; }
+    var embutidos = CANDIDATOS_BASE.filter(function(c){ return convocacaoDe(c) === nConv; }).length;
+    var ativos = candidatosAtivosDaConvocacao(nConv).length;
+    if(!confirm("Restaurar a base original da "+rotuloConvocacao(nConv)+" convocação?\n\n"+
+                embutidos+" candidato(s) da base original do sistema voltam a aparecer."+
+                (ativos ? "\n\nATENÇÃO: esta convocação já tem "+ativos+" candidato(s) cadastrado(s) de outro arquivo. "+
+                          "Restaurando, as duas listas passam a conviver na mesma convocação." : "")+
+                "\n\nOs candidatos importados e os registros apagados na exclusão não voltam.")) return;
+    var status = document.getElementById("backupStatus");
+    salvarInfoConvocacao(nConv, { excluida:false, baseDescartada:false, excluidaEm:"", excluidaPor:"" }, function(ok, err){
+      if(status) status.textContent = ok
+        ? rotuloConvocacao(nConv)+" convocação restaurada — "+candidatosAtivosDaConvocacao(nConv).length+" candidato(s) no sistema."
+        : "Não foi possível restaurar: "+((err&&err.message)||"erro no Firebase")+".";
+      if(!ok) return;
+      renderBasesDescartadas();
       renderGestaoConvocacoes();
       atualizarContadorBase();
       renderCandidatos();
       atualizarRelatoriosSeAtiva();
       renderDashboardSeAtiva();
-      status.textContent = rotuloConvocacao(nConv)+" convocação restaurada — "+candidatosDaConvocacao(nConv).length+" candidato(s) de volta.";
     });
   }
   document.getElementById("btnConfirmarExcluirConv").addEventListener("click", executarExclusaoConvocacao);
@@ -7117,11 +7181,18 @@
     });
   }
   var _diarioMatriz = null;
+  /* Cadastrar candidatos em um número que estava excluído coloca a convocação de volta em uso.
+     A base original daquela convocação continua descartada — só entram os candidatos novos. */
+  function reativarConvocacaoSeExcluida(nConv, aoTerminar){
+    if(!(nConv > 0) || !convocacaoExcluida(nConv)){ if(aoTerminar) aoTerminar(true); return; }
+    salvarInfoConvocacao(nConv, { excluida:false, baseDescartada:true }, aoTerminar || function(){});
+  }
   /* Datas informadas na carga do Diário viram os dados da convocação importada. */
   function guardarDatasDaCargaDiario(novos){
     var nConv = parseInt(document.getElementById("inputDiarioConvocacao").value, 10);
     if(!(nConv > 0) && novos && novos.length) nConv = convocacaoDe(novos[0]);
     if(!(nConv > 0)) return;
+    reativarConvocacaoSeExcluida(nConv);
     var dados = {
       dataDiario: document.getElementById("inputDiarioDataDO").value || infoConvocacao(nConv).dataDiario || "",
       validade:   document.getElementById("inputDiarioValidade").value || infoConvocacao(nConv).validade || "",
@@ -7135,15 +7206,16 @@
   }
   function prepararCampoConvocacaoDiario(forcar){
     var inp = document.getElementById("inputDiarioConvocacao");
-    if(forcar || !inp.value) inp.value = ultimaConvocacao()+1;
+    if(forcar || !inp.value) inp.value = proximaConvocacaoSugerida();
+    var emUso = convocacoesExistentes();
     document.getElementById("diarioConvocacaoDica").textContent =
-      "Já cadastradas: " + convocacoesExistentes().map(rotuloConvocacao).join(", ") +
-      ". Próxima da sequência: " + rotuloConvocacao(ultimaConvocacao()+1) + ".";
+      (emUso.length ? "Já cadastradas: " + emUso.map(rotuloConvocacao).join(", ") + ". " : "") +
+      "Próxima da sequência: " + rotuloConvocacao(proximaConvocacaoSugerida()) + ".";
   }
   function processarPreviewDiario(){
     if(!_diarioMatriz) return;
     var convPadrao = parseInt(document.getElementById("inputDiarioConvocacao").value,10);
-    if(!(convPadrao>0)) convPadrao = ultimaConvocacao()+1;
+    if(!(convPadrao>0)) convPadrao = proximaConvocacaoSugerida();
     var porInsc = {};
     CANDIDATOS_BASE.concat(state.candidatosExtra).forEach(function(c){ if(c.insc) porInsc[c.insc] = c; });
     var jaVistosNoArquivo = {};
@@ -8675,6 +8747,7 @@
       return db.collection("config").doc("convocacoes").onSnapshot(function(doc){
         state.convocacoesInfo = doc.exists ? doc.data() : {};
         if(document.getElementById("cfgsub-convocacoes").classList.contains("active")) renderGestaoConvocacoes();
+        renderBasesDescartadas();
         atualizarContadorBase();
         atualizarRelatoriosSeAtiva();
         renderDashboardSeAtiva();
