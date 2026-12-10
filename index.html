@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Secretaria da Educação do Estado da Bahia</title>
-<meta name="gpv-build" content="2026-12-10-v">
+<meta name="gpv-build" content="2026-12-10-y">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="description" content="Formulários do candidato — Coordenação de Provimento e Movimentação.">
 <meta property="og:title" content="Secretaria da Educação do Estado da Bahia">
@@ -268,9 +268,16 @@
   .conv-det summary{ cursor:pointer; font-size:12.5px; font-weight:600; color:var(--blue); }
   .conv-det[open] summary{ margin-bottom:10px; }
   .conv-zero{ color:var(--text-muted); }
-  .form-preview{ border:1px solid var(--border); border-radius:var(--radius-sm); background:var(--surface);
-    padding:10px; overflow:auto; max-height:520px; }
-  .form-preview .form-doc, .form-preview .relatorio{ transform-origin:top left; }
+  /* A pré-visualização mostra o documento como ele sai no papel: folha branca
+     e texto preto, independentemente do tema claro ou escuro do sistema. */
+  .form-preview{ border:1px solid var(--border); border-radius:var(--radius-sm); background:#fff;
+    padding:14px; overflow:auto; max-height:560px; color:#111; }
+  .form-preview .form-doc, .form-preview .relatorio{ transform-origin:top left; color:#111; }
+  .form-preview .form-doc{ min-height:0; }
+  .form-preview .fd-cab, .form-preview .fd-secao{ background:#EDEDED; }
+  .form-preview .form-doc.form-decl .fd-cab{ background:transparent; }
+  .form-preview .relatorio, .form-preview .relatorio *{ color:#111; }
+  .form-preview .rep-titulo{ color:#1F3864; }
   .dash-bar-row{ margin-bottom:11px; }
   .dash-bar-row:last-child{ margin-bottom:0; }
   .dash-bar-top{ display:flex; justify-content:space-between; font-size:12px; margin-bottom:4px; }
@@ -604,7 +611,14 @@
   .form-doc .fd-ass .data{ flex:1; border-top:none; padding-top:5px; }
   .form-doc .fd-espaco{ height:3.6em; }
   /* Declarações: cada uma ocupa a folha A4 inteira, com a assinatura ao pé. */
-  .form-doc.form-decl{ display:flex; flex-direction:column; min-height:252mm; box-sizing:border-box; }
+  /* Todo formulário de uma página ocupa a folha inteira: a área útil é distribuída
+     entre as linhas das tabelas (ficha) ou entre os blocos de texto (mapeamento),
+     sem depender de medição em tempo de impressão. */
+  .form-doc{ display:flex; flex-direction:column; min-height:260mm; box-sizing:border-box; }
+  .form-doc > table{ flex:0 0 auto; }
+  .form-doc .fd-elastico{ flex:1 1 auto; min-height:0; }
+  .form-doc.form-cheio > table{ flex:1 1 auto; }
+  .form-doc.form-decl{ min-height:260mm; }
   .form-doc.form-decl .fd-cab{ border:0; background:transparent; padding:0 0 10px; text-align:center;
     border-bottom:1.2pt solid #111; margin-bottom:16px; }
   .form-doc.form-decl .fd-cab img{ display:block; height:44px; width:auto; margin:0 auto 6px; }
@@ -6731,10 +6745,28 @@
     if(d.length <= nDigitos) return d;
     return d.slice(0, nDigitos) + "-" + d.slice(nDigitos);
   }
+  /* Completa com zeros à esquerda e fecha o dígito verificador: "6" vira "0006-0".
+     Vazio continua vazio — não se inventa número de conta. */
+  function completarMascaraTraco(valor, nDigitos, nVerificador){
+    var d = digits(valor);
+    if(!d) return "";
+    d = d.slice(0, nDigitos + nVerificador);
+    if(d.length < nDigitos + nVerificador){
+      /* o que falta é o verificador; o bloco principal é alinhado à direita com zeros */
+      var principal = d.slice(0, Math.min(d.length, nDigitos));
+      var verif = d.length > nDigitos ? d.slice(nDigitos) : "";
+      while(principal.length < nDigitos) principal = "0" + principal;
+      while(verif.length < nVerificador) verif = verif + "0";
+      d = principal + verif;
+    }
+    return d.slice(0, nDigitos) + "-" + d.slice(nDigitos);
+  }
   function ligarMascaraTraco(inp, nDigitos, nVerificador){
     if(!inp) return;
-    inp.value = mascaraTraco(inp.value, nDigitos, nVerificador);
+    inp.value = completarMascaraTraco(inp.value, nDigitos, nVerificador);
     inp.addEventListener("input", function(){ inp.value = mascaraTraco(inp.value, nDigitos, nVerificador); });
+    /* Ao sair do campo, o que estiver incompleto é fechado no padrão. */
+    inp.addEventListener("blur", function(){ inp.value = completarMascaraTraco(inp.value, nDigitos, nVerificador); });
   }
   function coletarFichaCadastro(){
     /* Campo que não está na tela mantém o valor que já veio do cadastro da CPM:
@@ -6761,7 +6793,8 @@
       municipio:v("fpMunicipio","municipio"), cep:v("fpCep","cep"), telefone:v("fpTelefone","telefone"),
       email:v("fpEmail","email"), grauInstrucao:v("fpGrauInstrucao","grauInstrucao"),
       formacaoProfissional:v("fpFormacao","formacaoProfissional"), banco:v("fpBanco","banco"),
-      agencia:v("fpAgencia","agencia"), conta:v("fpConta","conta"), ctpsNumero:v("fpCtpsNumero","ctpsNumero"),
+      agencia: completarMascaraTraco(v("fpAgencia","agencia"), 4, 1),
+      conta: completarMascaraTraco(v("fpConta","conta"), 7, 1), ctpsNumero:v("fpCtpsNumero","ctpsNumero"),
       ctpsSerie:v("fpCtpsSerie","ctpsSerie"), ctpsData:v("fpCtpsData","ctpsData"), ctpsUf:v("fpCtpsUf","ctpsUf")
     };
   }
@@ -6930,6 +6963,7 @@
         linha([["Carteira de Trabalho (nº / série)", vOuTraco([f.ctpsNumero, f.ctpsSerie].filter(Boolean).join(" · "))],["Expedição / UF", vOuTraco([f.ctpsData ? fmtDataBR(f.ctpsData) : "", f.ctpsUf].filter(Boolean).join(" · "))]])+
       '</table>'+
       '<p class="fd-nota">Preenchido pelo(a) candidato(a) em '+(reg.concluidaEm ? fmtDataBR(reg.concluidaEm) : "—")+', por formulário eletrônico enviado pela CPM. Confira os dados antes de assinar.</p>'+
+      '<div class="fd-elastico"></div>'+
       '<div class="fd-espaco"></div>'+
       '<div class="fd-ass">'+
         '<div class="assinatura"><b>Assinatura do(a) servidor(a)</b> '+escapeHtml(f.nome||c.nome||"")+'</div>'+
@@ -6986,6 +7020,8 @@
       '<p class="fd-item" style="color:#444;">1 = Não me identifico · 2 = Identifico-me pouco · 3 = Identifico-me moderadamente · 4 = Identifico-me muito · 5 = Identifico-me totalmente</p>'+
       itensApt+
       '<p class="fd-nota">Preenchido pelo(a) candidato(a) em '+(reg.concluidaEm ? fmtDataBR(reg.concluidaEm) : "—")+', por formulário eletrônico enviado pela CPM.</p>'+
+      '<div class="fd-elastico"></div>'+
+      '<div class="fd-espaco"></div>'+
       '<div class="fd-ass">'+
         '<div class="assinatura"><b>Assinatura do(a) candidato(a)</b> '+escapeHtml(m.nome||c.nome||"")+'</div>'+
         '<div class="data">Data: ______/______/__________</div>'+
