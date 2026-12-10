@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Avaliação de Perfil Vocacional — Técnico de Nível Médio [build 2026-12-10-j]</title>
+<title>Avaliação de Perfil Vocacional — Técnico de Nível Médio [build 2026-12-10-k]</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
@@ -691,6 +691,10 @@
 
   /* ---------- Impressão ---------- */
   #printStage{ display:none; }
+  /* Fonte e cor da impressão aplicadas também fora do @media print: a medição que
+     ajusta o formulário à folha A4 precisa enxergar exatamente o que será impresso. */
+  #printStage .oficio-page{ font-family:'Tahoma', Geneva, Verdana, sans-serif !important; color:#111 !important; }
+  #printStage .form-doc{ font-family:'Tahoma', Geneva, Verdana, sans-serif !important; color:#111 !important; }
   @media print{
     @page{ size:A4; margin:15mm 16mm; }
     html, body{ background:#fff !important; height:auto !important; }
@@ -707,8 +711,6 @@
     #printStage .rep-resultado.escola{ border-left-color:#1F7A5C !important; }
     #printStage .rep-resultado.gestao{ border-left-color:#2E5395 !important; }
     #printStage .rep-resultado.hibrido{ border-left-color:#966017 !important; }
-    #printStage .oficio-page{ font-family:'Tahoma', Geneva, Verdana, sans-serif !important; color:#111 !important; }
-    #printStage .form-doc{ font-family:'Tahoma', Geneva, Verdana, sans-serif !important; color:#111 !important; }
     #printStage .form-doc .fd-cab, #printStage .form-doc .fd-secao{ background:#EDEDED !important; }
     #printStage .form-doc.form-decl .fd-cab{ background:transparent !important; border:0 !important;
       border-bottom:1.2pt solid #111 !important; }
@@ -5739,8 +5741,16 @@
   });
   function imprimirDocumentos(lista){
     document.getElementById("printStage").innerHTML = lista.map(function(h){ return '<div class="print-page">'+h+'</div>'; }).join("");
-    ajustarFormulariosAPagina();
-    setTimeout(function(){ window.print(); }, 60);
+    function seguir(){
+      ajustarFormulariosAPagina();
+      setTimeout(function(){ window.print(); }, 60);
+    }
+    /* Com as fontes ainda carregando, a medição erra a altura e o formulário sai curto. */
+    if(document.fonts && document.fonts.ready && document.fonts.ready.then){
+      document.fonts.ready.then(seguir).catch(seguir);
+    }else{
+      seguir();
+    }
   }
   /* Cada formulário ocupa exatamente uma página A4: o conteúdo é medido na largura real
      de impressão e ampliado (ou reduzido, quando o candidato preencheu muito) para caber. */
@@ -5766,10 +5776,10 @@
       if(!doc.classList.contains("form-map") && !doc.classList.contains("form-decl") && altura < alvo){
         var linhas = doc.querySelectorAll("table tr").length;
         if(linhas){
-          for(var i = 0; i < 4 && altura < alvo; i++){
+          for(var i = 0; i < 8 && altura < alvo; i++){
             var atual = parseFloat(doc.style.getPropertyValue("--fd-esticar")) || 0;
             var extra = atual + (alvo - altura) / (2 * linhas);
-            if(extra > 22) extra = 22;
+            if(extra > 48) extra = 48;
             doc.style.setProperty("--fd-esticar", extra.toFixed(2) + "px");
             var nova = doc.getBoundingClientRect().height;
             if(nova <= altura + 0.5){ altura = nova; break; }
