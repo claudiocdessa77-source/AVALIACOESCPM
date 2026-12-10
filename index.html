@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Avaliação de Perfil Vocacional — Técnico de Nível Médio [build 2026-12-10-d]</title>
+<title>Avaliação de Perfil Vocacional — Técnico de Nível Médio [build 2026-12-10-f]</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
@@ -497,6 +497,14 @@
   .ficha-status.concluida{ background:var(--escola-soft); color:var(--escola); }
   .ficha-status.sem{ background:var(--surface); color:var(--text-muted); }
   .aviso-box{ font-size:12.5px; color:var(--text-muted); margin:6px 0; line-height:1.5; }
+  #waMensagem{ width:100%; box-sizing:border-box; resize:vertical; min-height:180px;
+    font-family:var(--font-mono); font-size:12.5px; line-height:1.6; padding:10px 12px;
+    border:1px solid var(--border); border-radius:var(--radius-sm); background:var(--surface);
+    color:var(--text); }
+  #waMensagem:focus{ outline:none; border-color:var(--blue); box-shadow:0 0 0 3px var(--focus); }
+  .wa-previa{ white-space:pre-wrap; font-family:var(--font-mono); font-size:12px; line-height:1.6;
+    background:var(--surface-2); border:1px solid var(--border); border-radius:var(--radius-sm);
+    padding:12px 14px; margin:0; color:var(--text); }
   .exc-opcao{ display:flex; gap:10px; align-items:flex-start; padding:10px 12px; margin-bottom:8px;
     border:1px solid var(--border); border-radius:var(--radius-sm); font-size:12.5px; line-height:1.45;
     font-weight:400; cursor:pointer; }
@@ -896,6 +904,7 @@
           </div>
         </div>
         <div class="field-erro" id="fichaErro" style="display:none;"></div>
+        <div class="aviso-box" id="fichaRemetente"></div>
         <div class="aviso-box" id="fichaDiagnostico" style="display:none;"></div>
         <div class="btn-row">
           <button class="btn btn-primary btn-sm" type="button" id="btnEnviarFichaWhats">Gerar link e abrir o WhatsApp</button>
@@ -1647,6 +1656,7 @@
       <button class="subtab-btn" data-subtab="convocacoes" type="button">Convocações</button>
       <button class="subtab-btn" data-subtab="diario" type="button">Diário Oficial</button>
       <button class="subtab-btn" data-subtab="habilitarnte" type="button">Habilitar NTE</button>
+      <button class="subtab-btn" data-subtab="whatsapp" type="button">WhatsApp</button>
       <button class="subtab-btn" data-subtab="backup" type="button">Backup e recuperação</button>
     </div>
 
@@ -1856,6 +1866,61 @@
       </div>
     </div>
 
+
+
+    <div class="subtab-panel" id="cfgsub-whatsapp">
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Conta institucional de WhatsApp</h2>
+          <span class="hint">Remetente padrão dos links de formulário</span>
+        </div>
+        <p class="pcd-base-legal" style="margin:0 0 12px;">O número cadastrado aqui passa a ser o remetente padrão de todos os envios de link aos candidatos: o sistema abre a conversa com o número digitado no atendimento já a partir desta conta e assina a mensagem com ela, para que o candidato reconheça o contato oficial da CPM e saiba para onde responder.</p>
+        <div class="row2">
+          <div class="field">
+            <label for="waNumero">Número do WhatsApp institucional (com DDD)</label>
+            <input type="text" id="waNumero" placeholder="(71) 9 0000-0000" autocomplete="off">
+            <div class="hint" id="waNumeroHint">Somente números; o DDI 55 é acrescentado automaticamente.</div>
+          </div>
+          <div class="field">
+            <label for="waNome">Nome que aparece na mensagem</label>
+            <input type="text" id="waNome" placeholder="Coordenação de Provimento e Movimentação (CPM)" autocomplete="off">
+          </div>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label for="waModo">Como abrir o WhatsApp no atendimento</label>
+            <select id="waModo">
+              <option value="web">WhatsApp Web (navegador) — recomendado no computador da recepção</option>
+              <option value="app">Aplicativo do WhatsApp (wa.me)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="waSetor">Setor / ramal informado ao candidato (opcional)</label>
+            <input type="text" id="waSetor" placeholder="Ex.: CPM — 5º andar, SEC/BA" autocomplete="off">
+          </div>
+        </div>
+        <div class="field">
+          <label for="waMensagem">Mensagem padrão enviada ao candidato</label>
+          <textarea id="waMensagem" rows="9"></textarea>
+          <div class="hint">Variáveis disponíveis: <b>{nome}</b> (candidato), <b>{link}</b> (endereço do formulário), <b>{prazo}</b> (data-limite), <b>{remetente}</b> (nome acima), <b>{numero}</b> (WhatsApp institucional), <b>{setor}</b>. O link é sempre incluído, mesmo que {link} seja retirado do texto.</div>
+        </div>
+        <div class="aviso-box" id="waAvisoConta"></div>
+        <div class="field-erro" id="waErro" style="display:none;"></div>
+        <div class="btn-row">
+          <button class="btn btn-primary btn-sm" type="button" id="btnSalvarWhats">Salvar conta institucional</button>
+          <button class="btn btn-sm" type="button" id="btnTestarWhats">Testar envio para este número</button>
+          <button class="btn btn-sm" type="button" id="btnRestaurarMsgWhats">Restaurar mensagem padrão</button>
+        </div>
+        <div class="hint" id="waSalvoEm" style="margin-top:8px;"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>Pré-visualização da mensagem</h2></div>
+        <pre class="wa-previa" id="waPrevia"></pre>
+      </div>
+
+    </div>
 
     <div class="subtab-panel" id="cfgsub-backup">
       <div class="card">
@@ -5406,6 +5471,17 @@
         ? "Link encerrado no envio" + (f.revisoes ? " (após 1 revisão do candidato)" : "") + "."
         : "Link gerado e enviado por WhatsApp — endereço oculto por segurança.";
     }else{ linkEl.style.display = "none"; linkEl.textContent = ""; }
+    /* Remetente padrão: a conta institucional cadastrada em Configurações. */
+    var remet = document.getElementById("fichaRemetente");
+    if(remet){
+      var cfgW = configWhats();
+      remet.innerHTML = cfgW.numero
+        ? "Envio pela conta institucional <b>" + escapeHtml(formatarTelefoneBR(cfgW.numero)) + "</b> — " + escapeHtml(cfgW.nome) +
+          (cfgW.modo === "web" ? " (abre no WhatsApp Web)." : " (abre no aplicativo do WhatsApp).")
+        : (souAdminOuLocal()
+            ? "Nenhuma conta institucional de WhatsApp cadastrada. Cadastre em <b>Configurações › WhatsApp</b> para padronizar o remetente dos links."
+            : "Nenhuma conta institucional de WhatsApp cadastrada. Solicite ao administrador o cadastro em Configurações › WhatsApp.");
+    }
     /* Diagnóstico explícito do questionário: a CPM precisa saber por que ele
        não veio marcado, em vez de supor que o candidato não respondeu. */
     var diag = document.getElementById("fichaDiagnostico");
@@ -5486,12 +5562,8 @@
         erroEl.style.display = "block";
       }
       atualizarBlocoFicha();
-      var texto = "Olá, " + (c.nome||"") + "! Aqui é da Coordenação de Provimento e Movimentação (CPM) da Secretaria da Educação do Estado da Bahia.\n\n" +
-        "Para concluir o seu atendimento, preencha os dois formulários no link abaixo, pelo próprio celular:\n" +
-        linkDaFicha(ficha.id) + "\n\n" +
-        "São a Ficha de Cadastro do Servidor e o Mapeamento de Perfil Funcional." +
-        (ficha.validaAte ? " O link fica disponível até " + fmtDataBR(ficha.validaAte) + "." : "");
-      window.open("https://wa.me/"+telefoneWhats(ficha.telefone)+"?text="+encodeURIComponent(texto), "_blank");
+      /* A mensagem e o remetente saem da conta institucional cadastrada em Configurações. */
+      abrirConversaWhats(ficha.telefone, montarMensagemWhats(c.nome, linkDaFicha(ficha.id), ficha.validaAte));
     });
   }
   document.getElementById("btnEnviarFichaWhats").addEventListener("click", enviarFichaWhatsApp);
@@ -6779,6 +6851,169 @@
     });
   });
 
+  /* ================================================================
+     Conta institucional de WhatsApp — remetente padrão dos links
+     ================================================================ */
+  var MENSAGEM_WHATS_PADRAO =
+    "Olá, {nome}! Aqui é da {remetente}, da Secretaria da Educação do Estado da Bahia.\n\n" +
+    "Para concluir o seu atendimento, preencha os dois formulários no link abaixo, pelo próprio celular:\n" +
+    "{link}\n\n" +
+    "São a Ficha de Cadastro do Servidor e o Mapeamento de Perfil Funcional. O link fica disponível até {prazo}.\n\n" +
+    "Em caso de dúvida, responda a esta mesma conversa: este é o WhatsApp oficial da CPM ({numero}).";
+
+  function configWhats(){
+    var c = state.configWhats || {};
+    return {
+      numero: c.numero || "",
+      nome: c.nome || "Coordenação de Provimento e Movimentação (CPM)",
+      modo: c.modo === "app" ? "app" : "web",
+      setor: c.setor || "",
+      mensagem: c.mensagem || MENSAGEM_WHATS_PADRAO,
+      salvoPor: c.salvoPor || null,
+      salvoEm: c.salvoEm || ""
+    };
+  }
+  function montarMensagemWhats(nomeCandidato, link, prazoISO){
+    var cfg = configWhats();
+    var texto = cfg.mensagem
+      .replace(/\{nome\}/g, nomeCandidato || "")
+      .replace(/\{link\}/g, link || "")
+      .replace(/\{prazo\}/g, prazoISO ? fmtDataBR(prazoISO) : "o fim do prazo informado pela CPM")
+      .replace(/\{remetente\}/g, cfg.nome)
+      .replace(/\{numero\}/g, cfg.numero ? formatarTelefoneBR(cfg.numero) : "informado no atendimento")
+      .replace(/\{setor\}/g, cfg.setor);
+    /* O link é obrigatório: se o modelo não o contiver, ele é acrescentado ao final. */
+    if(link && texto.indexOf(link) === -1) texto += "\n\n" + link;
+    return texto;
+  }
+  function formatarTelefoneBR(valor){
+    var d = digits(valor);
+    if(d.length === 13 && d.indexOf("55") === 0) d = d.slice(2);
+    if(d.length === 11) return "(" + d.slice(0,2) + ") " + d.slice(2,3) + " " + d.slice(3,7) + "-" + d.slice(7);
+    if(d.length === 10) return "(" + d.slice(0,2) + ") " + d.slice(2,6) + "-" + d.slice(6);
+    return valor || "";
+  }
+  /* Abre a conversa com o número do candidato já a partir da conta institucional. */
+  function abrirConversaWhats(telCandidato, texto){
+    var cfg = configWhats();
+    var destino = telefoneWhats(telCandidato);
+    if(!destino) return false;
+    var url;
+    if(cfg.modo === "app"){
+      url = "https://wa.me/" + destino + "?text=" + encodeURIComponent(texto);
+    }else{
+      url = "https://web.whatsapp.com/send?phone=" + destino + "&text=" + encodeURIComponent(texto) + "&type=phone_number&app_absent=0";
+    }
+    window.open(url, "_blank");
+    return true;
+  }
+  function renderConfigWhatsApp(){
+    var cfg = configWhats();
+    document.getElementById("waNumero").value = cfg.numero ? formatarTelefoneBR(cfg.numero) : "";
+    document.getElementById("waNome").value = cfg.nome;
+    document.getElementById("waModo").value = cfg.modo;
+    document.getElementById("waSetor").value = cfg.setor;
+    document.getElementById("waMensagem").value = cfg.mensagem;
+    var adm = souAdminOuLocal();
+    ["waNumero","waNome","waModo","waSetor","waMensagem"].forEach(function(id){
+      document.getElementById(id).disabled = !adm;
+    });
+    document.getElementById("btnSalvarWhats").style.display = adm ? "" : "none";
+    document.getElementById("btnRestaurarMsgWhats").style.display = adm ? "" : "none";
+    document.getElementById("waAvisoConta").innerHTML = adm
+      ? "No modo <b>WhatsApp Web</b>, mantenha a conta institucional conectada no navegador do computador de atendimento: a conversa é aberta a partir da conta que estiver conectada ali."
+      : "Apenas o administrador altera a conta institucional. Os envios de link usam automaticamente o número cadastrado aqui.";
+    document.getElementById("waSalvoEm").textContent = cfg.salvoEm
+      ? "Última alteração em " + fmtDataBR(cfg.salvoEm) + (cfg.salvoPor ? " por " + (cfg.salvoPor.nome || "—") : "")
+      : "Nenhuma conta institucional cadastrada ainda.";
+    atualizarPreviaWhats();
+  }
+  function atualizarPreviaWhats(){
+    var prev = document.getElementById("waPrevia");
+    if(!prev) return;
+    var anterior = state.configWhats;
+    state.configWhats = {
+      numero: digits(document.getElementById("waNumero").value),
+      nome: document.getElementById("waNome").value.trim() || "Coordenação de Provimento e Movimentação (CPM)",
+      modo: document.getElementById("waModo").value,
+      setor: document.getElementById("waSetor").value.trim(),
+      mensagem: document.getElementById("waMensagem").value || MENSAGEM_WHATS_PADRAO
+    };
+    var prazo = new Date(Date.now() + 15 * 86400000).toISOString().slice(0, 10);
+    prev.textContent = montarMensagemWhats("MARIA DA SILVA", linkDaFicha("exemplo0000000000000"), prazo);
+    state.configWhats = anterior;
+  }
+  function salvarConfigWhats(){
+    if(!souAdminOuLocal()) return;
+    var erroEl = document.getElementById("waErro");
+    erroEl.style.display = "none";
+    var num = digits(document.getElementById("waNumero").value);
+    if(num.length === 13 && num.indexOf("55") === 0) num = num.slice(2);
+    if(num && num.length !== 10 && num.length !== 11){
+      erroEl.textContent = "Informe o WhatsApp institucional com DDD (10 ou 11 dígitos).";
+      erroEl.style.display = "block";
+      return;
+    }
+    var dados = {
+      numero: num,
+      nome: document.getElementById("waNome").value.trim() || "Coordenação de Provimento e Movimentação (CPM)",
+      modo: document.getElementById("waModo").value,
+      setor: document.getElementById("waSetor").value.trim(),
+      mensagem: document.getElementById("waMensagem").value || MENSAGEM_WHATS_PADRAO,
+      salvoPor: quemSouEu(),
+      salvoEm: hojeISO()
+    };
+    function depois(){
+      state.configWhats = dados;
+      renderConfigWhatsApp();
+      atualizarBlocoFicha();
+      var btn = document.getElementById("btnSalvarWhats");
+      var rotulo = btn.textContent;
+      btn.textContent = "Conta salva ✓";
+      setTimeout(function(){ btn.textContent = rotulo; }, 2200);
+    }
+    if(firebaseAtivo && db){
+      db.collection("config").doc("whatsapp").set(dados, {merge:true})
+        .then(depois)
+        .catch(function(err){
+          console.error("Firestore (config whatsapp):", err);
+          erroEl.textContent = "Não foi possível salvar: " + ((err && err.message) || "erro no Firebase") + ".";
+          erroEl.style.display = "block";
+        });
+    }else{
+      storageSet("gpv_config_whats", dados);
+      depois();
+    }
+  }
+  document.getElementById("btnSalvarWhats").addEventListener("click", salvarConfigWhats);
+  document.getElementById("btnRestaurarMsgWhats").addEventListener("click", function(){
+    document.getElementById("waMensagem").value = MENSAGEM_WHATS_PADRAO;
+    atualizarPreviaWhats();
+  });
+  document.getElementById("btnTestarWhats").addEventListener("click", function(){
+    var num = digits(document.getElementById("waNumero").value);
+    if(!num){
+      var e = document.getElementById("waErro");
+      e.textContent = "Cadastre o número institucional para testar o envio.";
+      e.style.display = "block";
+      return;
+    }
+    var prazo = new Date(Date.now() + 15 * 86400000).toISOString().slice(0, 10);
+    var anterior = state.configWhats;
+    atualizarPreviaWhats();
+    state.configWhats = {
+      numero: num, nome: document.getElementById("waNome").value.trim(),
+      modo: document.getElementById("waModo").value, setor: document.getElementById("waSetor").value.trim(),
+      mensagem: document.getElementById("waMensagem").value
+    };
+    abrirConversaWhats(num, montarMensagemWhats("TESTE DA CPM", linkDaFicha("exemplo0000000000000"), prazo));
+    state.configWhats = anterior;
+  });
+  ["waNumero","waNome","waSetor","waMensagem"].forEach(function(id){
+    document.getElementById(id).addEventListener("input", atualizarPreviaWhats);
+  });
+  document.getElementById("waModo").addEventListener("change", atualizarPreviaWhats);
+
   /* ================= Aba Relatórios (menu de relatórios prontos) ================= */
   function imprimirOficiosLote(lista){
     var stage = document.getElementById("printStage");
@@ -7446,12 +7681,14 @@
     document.getElementById("cfgsub-convocacoes").classList.toggle("active", nome==="convocacoes");
     document.getElementById("cfgsub-diario").classList.toggle("active", nome==="diario");
     document.getElementById("cfgsub-habilitarnte").classList.toggle("active", nome==="habilitarnte");
+    document.getElementById("cfgsub-whatsapp").classList.toggle("active", nome==="whatsapp");
     document.getElementById("cfgsub-backup").classList.toggle("active", nome==="backup");
     if(nome==="baseunidades") renderUnidades();
     if(nome==="reda") renderSubstituicoes();
     if(nome==="habilitarnte") renderHabilitarNte();
     if(nome==="diario") prepararCampoConvocacaoDiario(false);
     if(nome==="convocacoes"){ fecharExclusaoConvocacao(); renderGestaoConvocacoes(); }
+    if(nome==="whatsapp") renderConfigWhatsApp();
     if(nome==="backup") renderBasesDescartadas();
   }
   document.querySelectorAll("#panel-configuracoes .subtab-btn").forEach(function(b){
@@ -10449,6 +10686,7 @@
     state.protocolos = storageGet("gpv_protocolos", []);
     state.fichas = storageGet("gpv_fichas", []);
     state.ntesHabilitados = storageGet("gpv_ntes_habilitados", {});
+    state.configWhats = storageGet("gpv_config_whats", null);
     state.convocacoesInfo = storageGet("gpv_convocacoes_info", {});
     state.substituicoes = storageGet("gpv_substituicoes", []);
     state.nomesUnidadesEditados = storageGet("gpv_nomes_unidades", {});
@@ -10582,6 +10820,13 @@
         atualizarContadorBase();
         atualizarRelatoriosSeAtiva();
         renderDashboardSeAtiva();
+      }, onErro);
+    });
+    criarListenerResiliente("configWhatsApp", function(onErro){
+      return db.collection("config").doc("whatsapp").onSnapshot(function(doc){
+        state.configWhats = doc.exists ? doc.data() : null;
+        if(document.getElementById("cfgsub-whatsapp").classList.contains("active")) renderConfigWhatsApp();
+        atualizarBlocoFicha();
       }, onErro);
     });
     criarListenerResiliente("ntesHabilitados", function(onErro){
