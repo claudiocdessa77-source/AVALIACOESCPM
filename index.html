@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Avaliação de Perfil Vocacional — Técnico de Nível Médio [build 2026-12-10-i]</title>
+<title>Avaliação de Perfil Vocacional — Técnico de Nível Médio [build 2026-12-10-j]</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
@@ -582,6 +582,45 @@
   .form-doc .fd-ass .assinatura{ flex:2; }
   .form-doc .fd-ass .data{ flex:1; border-top:none; padding-top:5px; }
   .form-doc .fd-espaco{ height:3.6em; }
+  /* Declarações: cada uma ocupa a folha A4 inteira, com a assinatura ao pé. */
+  .form-doc.form-decl{ display:flex; flex-direction:column; min-height:252mm; box-sizing:border-box; }
+  .form-doc.form-decl .fd-cab{ border:0; background:transparent; padding:0 0 10px; text-align:center;
+    border-bottom:1.2pt solid #111; margin-bottom:16px; }
+  .form-doc.form-decl .fd-cab img{ display:block; height:44px; width:auto; margin:0 auto 6px; }
+  .form-doc.form-decl .fd-cab .l1{ font-weight:700; font-size:10.5pt; letter-spacing:.3px; }
+  .form-doc.form-decl .fd-cab .l2{ font-size:8.5pt; line-height:1.4; }
+  .form-doc.form-decl .fd-corpo{ flex:1 1 auto; display:flex; flex-direction:column;
+    justify-content:space-between; }
+  .form-doc.form-decl .fd-elastico{ flex:0 0 auto; }
+  .form-doc.form-decl p{ margin:0 0 10px; text-align:justify; line-height:1.75; }
+  .form-doc.form-decl .decl-titulo{ text-align:center; font-weight:700; font-size:12.5pt;
+    text-decoration:underline; margin:14px 0 18px; letter-spacing:.4px; }
+  .form-doc.form-decl .decl-sub{ text-align:center; font-size:9.5pt; font-style:italic;
+    margin:-10px 0 16px; color:#333; }
+  .form-doc.form-decl .decl-opcoes{ margin:10px 0 10px 4px; }
+  .form-doc.form-decl .decl-opcoes li{ list-style:none; margin:0 0 7px; }
+  .form-doc.form-decl ul{ padding:0; margin:0; }
+  .form-doc.form-decl .decl-inciso{ margin:0 0 8px; text-align:justify; font-size:9pt; line-height:1.5; }
+  .form-doc.form-decl .decl-citacao{ margin:12px 0 12px 32%; font-style:italic; font-size:9pt;
+    text-align:justify; line-height:1.6; }
+  .form-doc.form-decl .decl-dado{ font-weight:700; text-transform:uppercase; }
+  .form-doc.form-decl .decl-linha{ border-bottom:0.8pt solid #111; display:inline-block;
+    min-width:60px; }
+  .form-doc.form-decl table.decl-tab{ width:100%; border-collapse:collapse; margin:10px 0; }
+  .form-doc.form-decl table.decl-tab th, .form-doc.form-decl table.decl-tab td{
+    border:0.6pt solid #111; padding:7px 6px; font-size:8.5pt; text-align:center; }
+  .form-doc.form-decl table.decl-tab th{ background:#eee; font-weight:700; }
+  .form-doc.form-decl .decl-ass{ text-align:center; margin-top:0; }
+  .form-doc.form-decl .decl-ass .linha{ border-top:0.8pt solid #111; width:78%; margin:0 auto;
+    padding-top:6px; font-size:10pt; font-weight:700; text-transform:uppercase; }
+  .form-doc.form-decl .decl-ass .papel{ font-size:9pt; color:#333; margin-top:3px; }
+  .form-doc.form-decl .decl-local{ text-align:center; margin:0 0 26px; font-size:10pt; }
+  .decl-item{ display:flex; gap:10px; align-items:flex-start; padding:9px 12px; margin-bottom:7px;
+    border:1px solid var(--border); border-radius:var(--radius-sm); font-size:12.5px;
+    line-height:1.45; font-weight:400; cursor:pointer; }
+  .decl-item input{ margin-top:2px; flex:0 0 auto; }
+  .decl-item .nm{ font-weight:600; }
+  .decl-item .ds{ color:var(--text-muted); font-size:11.5px; display:block; margin-top:2px; }
   .form-doc .fd-ass b{ display:block; font-size:9.5pt; }
   .form-doc .fd-bloco{ font-weight:700; font-size:11pt; margin:14px 0 7px; border-bottom:0.8pt solid #111; padding-bottom:3px; }
   .form-doc .fd-item{ margin:0 0 6px; font-size:10pt; }
@@ -671,6 +710,8 @@
     #printStage .oficio-page{ font-family:'Tahoma', Geneva, Verdana, sans-serif !important; color:#111 !important; }
     #printStage .form-doc{ font-family:'Tahoma', Geneva, Verdana, sans-serif !important; color:#111 !important; }
     #printStage .form-doc .fd-cab, #printStage .form-doc .fd-secao{ background:#EDEDED !important; }
+    #printStage .form-doc.form-decl .fd-cab{ background:transparent !important; border:0 !important;
+      border-bottom:1.2pt solid #111 !important; }
     #printStage .prot-doc{ font-family:'Tahoma', Geneva, Verdana, sans-serif !important; color:#111 !important; }
     #printStage .prot-doc table td.rot{ background:#F2F2F2 !important; }
     #printStage .prot-doc .prot-titulo{ color:#1F3864 !important; }
@@ -911,6 +952,7 @@
           <button class="btn btn-sm" type="button" id="btnCopiarLinkFicha" style="display:none;">Copiar link</button>
           <button class="btn btn-sm" type="button" id="btnImprimirFichaCad" style="display:none;">Imprimir Ficha de Cadastro</button>
           <button class="btn btn-sm" type="button" id="btnImprimirMapeamento" style="display:none;">Imprimir Mapeamento</button>
+          <button class="btn btn-sm" type="button" id="btnDeclaracoesFicha">Declarações</button>
           <button class="btn btn-sm" type="button" id="btnUsarRespostasFicha" style="display:none;">Preencher questionário com as respostas do candidato</button>
           <button class="btn btn-sm" type="button" id="btnCorrigirFicha" style="display:none;">Corrigir formulários</button>
           <button class="btn btn-sm" type="button" id="btnExcluirFicha" style="display:none;">Excluir formulários</button>
@@ -1238,6 +1280,7 @@
         <button class="link-btn" type="button" id="btnFecharDetalheForm">Fechar</button>
       </div>
       <div class="btn-row">
+        <button class="btn btn-sm" type="button" id="btnDetDeclaracoes">Declarações</button>
         <button class="btn btn-primary btn-sm" type="button" id="btnDetImprimirTudo">Imprimir / salvar em PDF (os dois formulários)</button>
         <button class="btn btn-sm" type="button" id="btnDetImprimirFicha">Imprimir Ficha de Cadastro</button>
         <button class="btn btn-sm" type="button" id="btnDetImprimirMap">Imprimir Mapeamento</button>
@@ -1276,6 +1319,7 @@
       <div class="btn-row">
         <button class="btn btn-primary btn-sm" type="button" id="btnFormImprimirSel">Imprimir / salvar selecionados</button>
         <button class="btn btn-sm" type="button" id="btnFormImprimirQuestSel">Imprimir questionários selecionados</button>
+        <button class="btn btn-sm" type="button" id="btnFormDeclSel">Declarações dos selecionados</button>
         <button class="btn btn-sm" type="button" id="btnFormExcel">Baixar planilha (Excel)</button>
         <button class="btn btn-sm btn-danger" type="button" id="btnFormZerar" style="display:none;">Zerar selecionados</button>
         <button class="btn btn-sm btn-danger" type="button" id="btnFormExcluir" style="display:none;">Excluir selecionados</button>
@@ -1994,6 +2038,28 @@
     <div class="btn-row" style="margin-top:8px; padding-top:12px; border-top:1px solid var(--border);">
       <button class="btn btn-sm" type="button" id="btnToggleAcessoUsuario">Desativar acesso</button>
       <button class="btn btn-danger btn-sm" type="button" id="btnExcluirUsuario">Excluir usuário</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay no-print" id="modalDeclaracoesOverlay">
+  <div class="modal-relatorio" style="max-width:620px;" role="dialog" aria-modal="true" aria-labelledby="declTitulo">
+    <button class="modal-close" type="button" id="btnFecharModalDecl" aria-label="Fechar">✕</button>
+    <h2 style="font-size:16px; margin-bottom:6px;" id="declTitulo">Declarações do candidato</h2>
+    <p class="aviso-box" id="declAlvo" style="margin-top:0;"></p>
+    <div class="field">
+      <label>Selecione as declarações a imprimir</label>
+      <div id="declLista"></div>
+    </div>
+    <div class="btn-row" style="margin-bottom:10px;">
+      <button class="link-btn" type="button" id="btnDeclTodas">Marcar todas</button>
+      <button class="link-btn" type="button" id="btnDeclNenhuma">Desmarcar todas</button>
+    </div>
+    <div class="aviso-box" id="declAvisoDados"></div>
+    <div class="field-erro" id="declErro" style="display:none;"></div>
+    <div class="btn-row" style="margin-top:14px;">
+      <button class="btn btn-primary btn-sm" type="button" id="btnImprimirDecl">Imprimir / salvar em PDF</button>
+      <button class="btn btn-sm" type="button" id="btnCancelarDecl">Cancelar</button>
     </div>
   </div>
 </div>
@@ -5697,7 +5763,7 @@
       var alvo = disponivel * 0.985;
       /* Ficha de cadastro: sobrando espaço, as linhas crescem até a folha ficar cheia,
          em vez de deixar o rodapé vazio. O mapeamento é texto corrido e não estica. */
-      if(!doc.classList.contains("form-map") && altura < alvo){
+      if(!doc.classList.contains("form-map") && !doc.classList.contains("form-decl") && altura < alvo){
         var linhas = doc.querySelectorAll("table tr").length;
         if(linhas){
           for(var i = 0; i < 4 && altura < alvo; i++){
@@ -5712,7 +5778,8 @@
         }
       }
       /* 98,5% da altura útil: margem de segurança para a impressora não jogar uma linha para a página seguinte */
-      var fator = Math.max(0.68, Math.min(1.15, alvo / altura));
+      var maxFator = doc.classList.contains("form-decl") ? 1 : 1.15;   /* declarações nunca são ampliadas */
+      var fator = Math.max(0.68, Math.min(maxFator, alvo / altura));
       if(fator < 0.99 || fator > 1.01) doc.style.zoom = fator.toFixed(3);
     });
     stage.setAttribute("style", estiloAnterior);
@@ -6494,7 +6561,8 @@
           '<td>' + (f.revisoes || 0) + '</td>' +
           '<td class="row-actions">' +
             '<button class="btn btn-sm" type="button" data-form-ver="' + escapeHtml(f.id) + '">Ver</button> ' +
-            '<button class="btn btn-sm" type="button" data-form-imp="' + escapeHtml(f.id) + '">Imprimir</button>' +
+            '<button class="btn btn-sm" type="button" data-form-imp="' + escapeHtml(f.id) + '">Imprimir</button> ' +
+            '<button class="btn btn-sm" type="button" data-form-decl="' + escapeHtml(f.id) + '">Declarações</button>' +
           '</td>' +
         '</tr>';
       }).join("");
@@ -6677,6 +6745,12 @@
     if(imp){
       var f = fichaPorId(imp.getAttribute("data-form-imp"));
       if(f) imprimirFichasLote([f]);
+      return;
+    }
+    var dec = ev.target.closest("[data-form-decl]");
+    if(dec){
+      var fd = fichaPorId(dec.getAttribute("data-form-decl"));
+      if(fd) abrirModalDeclaracoes([fd]);
     }
   });
   document.getElementById("btnFecharDetalheForm").addEventListener("click", function(){
@@ -6706,6 +6780,15 @@
     imprimirQuestionariosLote(sel);
   });
   document.getElementById("btnFormExcel").addEventListener("click", baixarPlanilhaFormularios);
+  document.getElementById("btnFormDeclSel").addEventListener("click", function(){
+    var sel = formSelecionados();
+    if(!sel.length){ mostrarErroFormularios("Selecione os candidatos cujas declarações deseja imprimir."); return; }
+    abrirModalDeclaracoes(sel);
+  });
+  document.getElementById("btnDetDeclaracoes").addEventListener("click", function(){
+    var f = fichaPorId(_formDetalheId);
+    if(f) abrirModalDeclaracoes([f]);
+  });
   document.getElementById("btnFormZerar").addEventListener("click", function(){
     if(!souAdminOuLocal()) return;
     var sel = formSelecionados();
@@ -7045,6 +7128,253 @@
     document.getElementById(id).addEventListener("input", atualizarPreviaWhats);
   });
   document.getElementById("waModo").addEventListener("change", atualizarPreviaWhats);
+
+  /* ================================================================
+     Declarações obrigatórias do candidato
+     Documentos oficiais já preenchidos com os dados do sistema: o
+     servidor apenas confere e assina. Cada declaração ocupa uma folha
+     A4 inteira, com três linhas em branco antes da assinatura.
+     ================================================================ */
+  var DECLARACOES = [
+    { chave:"etnia",      nome:"Auto Declaração de Etnia",
+      desc:"Declaração de cor/raça, com a opção assinalada conforme o cadastro." },
+    { chave:"dependentes", nome:"Auto Declaração de Dependentes",
+      desc:"Quadro de dependentes para fins de Imposto de Renda." },
+    { chave:"bens",       nome:"Declaração de Bens",
+      desc:"Bens móveis e imóveis, nos termos da legislação em vigor." },
+    { chave:"residencia", nome:"Declaração de Residência",
+      desc:"Comprovação de residência, art. 2º da Lei nº 7.115/83." },
+    { chave:"requisitos", nome:"Declaração de Requisitos Constitucionais (I a IX)",
+      desc:"Art. 14, § 3º, da Constituição do Estado da Bahia." },
+    { chave:"acumulacao", nome:"Termo de Declaração de Acumulação de Cargos",
+      desc:"Art. 37, XVI e § 6º, da Constituição Federal." }
+  ];
+  var _declSel = {};
+  var _declFichas = [];
+
+  function dadosDeclaracao(f){
+    var c = (f && f.candidato) || {};
+    var d = (f && f.ficha) || {};
+    return {
+      nome: (d.nome || c.nome || "").toUpperCase(),
+      rg: d.rg || "",
+      cpf: d.cpf || (c.cpf ? maskCPF(c.cpf) : ""),
+      endereco: d.endereco || "",
+      bairro: d.bairro || "",
+      cep: d.cep || "",
+      municipio: d.municipio || c.mun || "",
+      etnia: d.etnia || ""
+    };
+  }
+  function dl(valor, minimo){
+    var v = (valor || "").toString().trim();
+    return v
+      ? '<span class="decl-dado">' + escapeHtml(v) + "</span>"
+      : '<span class="decl-linha" style="min-width:' + (minimo || 180) + 'px;">&nbsp;</span>';
+  }
+  function marca(ligado){ return ligado ? "( X )" : "(&nbsp;&nbsp;&nbsp;)"; }
+  function assinaturaDecl(dados, papel){
+    return '<div class="fd-espaco"></div>' +
+      '<div class="decl-ass">' +
+        '<div class="linha">' + escapeHtml(dados.nome || "") + "</div>" +
+        '<div class="papel">' + escapeHtml(papel || "Assinatura do(a) candidato(a)") + "</div>" +
+      "</div>";
+  }
+  function localEData(dados){
+    return '<p class="decl-local">' + escapeHtml(dados.municipio || "____________________") +
+      " — Bahia, " + fmtDataBR(hojeISO()) + ".</p>";
+  }
+  function cabecalhoDecl(){
+    return '<div class="fd-cab">' +
+      '<img src="' + BRASAO_BA_DATAURI + '" alt="">' +
+      '<div class="l1">GOVERNO DO ESTADO DA BAHIA</div>' +
+      '<div class="l2">SECRETARIA DA EDUCAÇÃO — SEC</div>' +
+      '<div class="l2">Superintendência de Recursos Humanos da Educação — SUDEPE</div>' +
+      '<div class="l2">Diretoria de Administração e Recursos Humanos — DIREH</div>' +
+      "</div>";
+  }
+  function qualificacaoDecl(dados){
+    return "<p>Eu, " + dl(dados.nome, 300) + ", portador(a) do RG nº " + dl(dados.rg, 150) +
+      " e inscrito(a) no CPF/MF sob o nº " + dl(dados.cpf, 150) + ", residente e domiciliado(a) em " +
+      dl(dados.endereco, 320) + ", bairro " + dl(dados.bairro, 150) + ", CEP " + dl(dados.cep, 110) +
+      ", na cidade de " + dl(dados.municipio, 170) + ", Estado da Bahia,";
+  }
+  function corpoDeclaracao(chave, dados){
+    var etnias = ["Branca", "Preta", "Parda", "Amarela", "Indígena"];
+    if(chave === "etnia"){
+      var atual = normaliza(dados.etnia);
+      return '<div class="decl-titulo">AUTO DECLARAÇÃO DE ETNIA</div>' +
+        qualificacaoDecl(dados) + " declaro, para os devidos fins, que me reconheço como sendo da cor/raça:</p>" +
+        '<ul class="decl-opcoes">' + etnias.map(function(e){
+          return "<li>" + marca(atual && normaliza(e) === atual) + "&nbsp;&nbsp;" + e + "</li>";
+        }).join("") + "</ul>" +
+        "<p>Declaro, ainda, estar ciente de que esta informação é verdadeira e de que posso ser responsabilizado(a) legalmente caso sejam constatadas inverdades.</p>" +
+        localEData(dados);
+    }
+    if(chave === "dependentes"){
+      var linhas = "";
+      for(var i = 0; i < 6; i++){
+        linhas += "<tr><td>&nbsp;</td><td>____/____/______</td><td>(&nbsp;&nbsp;)&nbsp;M&nbsp;&nbsp;(&nbsp;&nbsp;)&nbsp;F</td>" +
+          "<td>(&nbsp;&nbsp;)&nbsp;N&nbsp;&nbsp;(&nbsp;&nbsp;)&nbsp;S</td><td>&nbsp;</td><td>&nbsp;</td></tr>";
+      }
+      return '<div class="decl-titulo">AUTO DECLARAÇÃO DE DEPENDENTES</div>' +
+        qualificacaoDecl(dados) + " declaro, para os devidos fins, que sou responsável pelos dependentes abaixo relacionados:</p>" +
+        '<table class="decl-tab"><thead><tr><th>Nome do dependente</th><th>Data de nascimento</th>' +
+        "<th>Sexo</th><th>Dependente no IR</th><th>Grau de parentesco</th><th>Nº do CPF</th></tr></thead>" +
+        "<tbody>" + linhas + "</tbody></table>" +
+        "<p>(&nbsp;&nbsp;&nbsp;) Declaro que não possuo dependentes.</p>" +
+        "<p>Declaro, ainda, estar ciente de que estas informações são verdadeiras e de que posso ser responsabilizado(a) legalmente caso sejam constatadas inverdades. Anexo a esta declaração a documentação dos dependentes mencionados, contendo a identificação dos respectivos CPFs.</p>" +
+        localEData(dados);
+    }
+    if(chave === "bens"){
+      return '<div class="decl-titulo">DECLARAÇÃO DE BENS</div>' +
+        qualificacaoDecl(dados) + " declaro, de acordo com a legislação em vigor, que:</p>" +
+        '<ul class="decl-opcoes">' +
+          "<li>(&nbsp;&nbsp;&nbsp;)&nbsp;&nbsp;não possuo bens móveis e imóveis em meu nome;</li>" +
+          "<li>(&nbsp;&nbsp;&nbsp;)&nbsp;&nbsp;possuo bens móveis e imóveis em meu nome, os quais estão abaixo relacionados.</li>" +
+        "</ul>" +
+        '<table class="decl-tab"><thead><tr><th style="width:46px;">Item</th><th>Discriminação do bem</th>' +
+        '<th style="width:120px;">Valor (R$)</th></tr></thead><tbody>' +
+        [1,2,3,4,5,6].map(function(n){ return "<tr><td>" + n + "</td><td>&nbsp;</td><td>&nbsp;</td></tr>"; }).join("") +
+        "</tbody></table>" +
+        "<p>Assumo total responsabilidade pela exatidão destas informações.</p>" +
+        localEData(dados);
+    }
+    if(chave === "residencia"){
+      return '<div class="decl-titulo">DECLARAÇÃO DE RESIDÊNCIA</div>' +
+        qualificacaoDecl(dados) +
+        " DECLARO, para os devidos fins de comprovação de residência, sob as penas da Lei (art. 2º da Lei nº 7.115/83), que sou residente e domiciliado(a) no endereço acima indicado, conforme cópia de comprovante anexa, há mais de 8 (oito) anos.</p>" +
+        "<p>Declaro, ainda, estar ciente de que declaração falsa pode implicar na sanção penal prevista no art. 299 do Código Penal, <i>in verbis</i>:</p>" +
+        '<p class="decl-citacao">“Art. 299 — Omitir, em documento público ou particular, declaração que dele deveria constar, ou nele inserir ou fazer inserir declaração falsa ou diversa da que devia ser escrita, com o fim de prejudicar direito, criar obrigação ou alterar a verdade sobre o fato juridicamente relevante. Pena: reclusão de 1 (um) a 5 (cinco) anos e multa, se o documento é público, e reclusão de 1 (um) a 3 (três) anos, se o documento é particular.”</p>' +
+        localEData(dados);
+    }
+    if(chave === "requisitos"){
+      var incisos = [
+        "I — não tenha contra si decisão condenatória transitada em julgado ou proferida por órgão judicial colegiado, desde a condenação até o transcurso do prazo de 08 (oito) anos após o cumprimento da pena pelos crimes contra a economia popular, a fé pública, a administração pública e o patrimônio público; contra o patrimônio privado, o sistema financeiro, o mercado de capitais e os previstos na lei que regula a falência; contra o meio ambiente e a saúde pública; eleitorais, para os quais a lei comine pena privativa de liberdade; de abuso de autoridade, nos casos em que houver condenação a perda do cargo ou a inabilitação para o exercício da função pública; de lavagem ou ocultação de bens, direitos e valores; de tráfico de entorpecentes e drogas afins, racismo, tortura, terrorismo e hediondos; de redução à condição análoga a de escravo; contra a vida e a dignidade sexual; praticados por organização criminosa, quadrilha ou bando;",
+        "II — não tenha perdido cargo eletivo de governador e de vice-governador do Estado e de prefeito e de vice-prefeito, por infringência a dispositivo da Constituição Estadual ou da Lei Orgânica do Município, nos últimos 08 (oito) anos;",
+        "III — não tenha contra si representação julgada procedente pela justiça eleitoral em decisão transitada em julgado, em processo de apuração de abuso de poder econômico ou político nos últimos 08 (oito) anos;",
+        "IV — não tenha contra si decretação da suspensão dos direitos políticos, em decisão transitada em julgado ou por órgão judicial colegiado, por ato doloso e de improbidade administrativa que importe lesão ao patrimônio público e enriquecimento ilícito, desde a condenação ou o trânsito em julgado até o transcurso do prazo de 08 (oito) anos após o cumprimento da pena;",
+        "V — não tenha sido excluído do exercício da profissão, por decisão sancionatória do órgão profissional competente, em decorrência de infração ético-profissional, pelo prazo de 08 (oito) anos, salvo se o ato houver sido anulado ou suspenso pelo Poder Judiciário;",
+        "VI — não tenha sido demitido do serviço público em decorrência de processo administrativo ou judicial, pelo prazo de 08 (oito) anos, contados da decisão, salvo se o ato houver sido suspenso ou anulado pelo Poder Judiciário;",
+        "VII — no caso de Magistrado e de membro do Ministério Público, não tenha sido aposentado compulsoriamente por decisão sancionatória, que não tenha perdido o cargo por sentença ou que não tenha pedido exoneração ou aposentadoria voluntária na pendência de processo administrativo disciplinar, pelo prazo de 08 (oito) anos;",
+        "VIII — não tenha sido responsável por atos julgados irregulares por decisão definitiva do Tribunal de Contas da União, do Tribunal de Contas do Estado, do Distrito Federal ou de Município, ou ainda, por conselho de contas de Município;",
+        "IX — não tenha sido punido, em decisão da qual não caiba recurso administrativo, em processo disciplinar por ato lesivo ao patrimônio público de qualquer esfera de governo."
+      ];
+      return '<div class="decl-titulo">DECLARAÇÃO DE REQUISITOS CONSTITUCIONAIS</div>' +
+        '<div class="decl-sub">Incisos IV a VIII do § 3º do art. 14 da Constituição do Estado da Bahia</div>' +
+        "<p>Declaro, para os fins específicos de atender aos requisitos previstos nos incisos IV a VIII do § 3º do art. 14 da Constituição do Estado da Bahia, para contratação pelo Regime Especial de Direito Administrativo — REDA, no âmbito da Secretaria da Educação do Estado da Bahia, que eu, " +
+        dl(dados.nome, 300) + ", portador(a) do RG nº " + dl(dados.rg, 150) + " e do CPF nº " + dl(dados.cpf, 150) + ":</p>" +
+        incisos.map(function(t){ return '<div class="decl-inciso">(&nbsp;&nbsp;&nbsp;) ' + escapeHtml(t) + "</div>"; }).join("") +
+        localEData(dados);
+    }
+    if(chave === "acumulacao"){
+      return '<div class="decl-titulo">TERMO DE DECLARAÇÃO DE ACUMULAÇÃO</div>' +
+        "<p>Nos termos do art. 37, inciso XVI, e § 6º, ambos da Constituição da República Federativa do Brasil, eu, " +
+        dl(dados.nome, 300) + ", portador(a) do RG nº " + dl(dados.rg, 150) + " e do CPF nº " + dl(dados.cpf, 150) +
+        ", declaro, para os devidos fins, que:</p>" +
+        '<ul class="decl-opcoes">' +
+          "<li>(&nbsp;&nbsp;&nbsp;)&nbsp;&nbsp;não possuo vínculo público federal, estadual, distrital ou municipal;</li>" +
+          "<li>(&nbsp;&nbsp;&nbsp;)&nbsp;&nbsp;possuo outro vínculo público — nesse caso, especifico abaixo a esfera, a situação, o cargo e o requisito de escolaridade exigido para o seu provimento.</li>" +
+        "</ul>" +
+        "<p>Esfera: Federal (&nbsp;&nbsp;&nbsp;) &nbsp; Estadual (&nbsp;&nbsp;&nbsp;) &nbsp; Distrital (&nbsp;&nbsp;&nbsp;) &nbsp; Municipal (&nbsp;&nbsp;&nbsp;) &nbsp;&nbsp;&nbsp; Situação: ativo (&nbsp;&nbsp;&nbsp;) &nbsp; inativo/aposentado (&nbsp;&nbsp;&nbsp;)</p>" +
+        '<p>Cargo: <span class="decl-linha" style="min-width:420px;">&nbsp;</span></p>' +
+        "<p>Requisito de escolaridade: nível superior (&nbsp;&nbsp;&nbsp;) &nbsp;&nbsp; nível médio (&nbsp;&nbsp;&nbsp;)</p>" +
+        "<p>Em tempo, conforme disposto no art. 8º da Lei Estadual nº 12.209, de 20 de abril de 2011, manifesto ciência do dever de informar ao Setor de Recursos Humanos se houver nova assunção de outro cargo, emprego ou função pública, em qualquer esfera da Federação, bem como de que, uma vez verificada acumulação ilícita por cargos incompatíveis ou incompatibilidade de horário, não será admitida regularização funcional sem prévia instauração de processo administrativo disciplinar em que fique comprovada a sua boa-fé.</p>" +
+        "<p>Assumo total responsabilidade pela exatidão das declarações acima.</p>" +
+        localEData(dados);
+    }
+    return "";
+  }
+  function renderDeclaracaoHTML(chave, f){
+    var dados = dadosDeclaracao(f);
+    return '<div class="form-doc form-decl">' +
+      cabecalhoDecl() +
+      '<div class="fd-corpo">' + corpoDeclaracao(chave, dados) + "</div>" +
+      '<div class="fd-elastico"></div>' +
+      assinaturaDecl(dados) +
+      "</div>";
+  }
+  function nomeDeclaracao(chave){
+    var d = DECLARACOES.filter(function(x){ return x.chave === chave; })[0];
+    return d ? d.nome : chave;
+  }
+  function abrirModalDeclaracoes(lista){
+    lista = (lista || []).filter(Boolean);
+    if(!lista.length) return;
+    _declFichas = lista;
+    if(!Object.keys(_declSel).length) DECLARACOES.forEach(function(d){ _declSel[d.chave] = true; });
+    document.getElementById("declErro").style.display = "none";
+    var alvo = document.getElementById("declAlvo");
+    if(lista.length === 1){
+      var dd = dadosDeclaracao(lista[0]);
+      alvo.innerHTML = "Candidato: <b>" + escapeHtml(dd.nome || "—") + "</b>" + (dd.cpf ? " · CPF " + escapeHtml(dd.cpf) : "");
+      var faltam = [];
+      if(!dd.nome) faltam.push("nome");
+      if(!dd.rg) faltam.push("RG");
+      if(!dd.cpf) faltam.push("CPF");
+      if(!dd.endereco) faltam.push("endereço");
+      document.getElementById("declAvisoDados").innerHTML = faltam.length
+        ? "Os campos <b>" + faltam.join(", ") + "</b> ainda não constam no cadastro e sairão em branco, para preenchimento à mão. Eles vêm da Ficha de Cadastro do Servidor preenchida pelo candidato."
+        : "Todas as declarações sairão preenchidas com os dados do cadastro. O candidato apenas confere, assinala as opções cabíveis e assina.";
+    }else{
+      alvo.innerHTML = "<b>" + lista.length + " candidato(s)</b> selecionado(s).";
+      document.getElementById("declAvisoDados").innerHTML =
+        "Serão geradas " + lista.length + " vias de cada declaração marcada, uma folha por documento, na ordem dos candidatos.";
+    }
+    document.getElementById("declLista").innerHTML = DECLARACOES.map(function(d){
+      return '<label class="decl-item"><input type="checkbox" data-decl="' + d.chave + '"' +
+        (_declSel[d.chave] ? " checked" : "") + '>' +
+        '<span><span class="nm">' + escapeHtml(d.nome) + "</span>" +
+        '<span class="ds">' + escapeHtml(d.desc) + "</span></span></label>";
+    }).join("");
+    document.getElementById("modalDeclaracoesOverlay").classList.add("show");
+  }
+  function fecharModalDeclaracoes(){
+    document.getElementById("modalDeclaracoesOverlay").classList.remove("show");
+    _declFichas = [];
+  }
+  function marcarTodasDecl(ligado){
+    DECLARACOES.forEach(function(d){ _declSel[d.chave] = ligado; });
+    document.querySelectorAll("#declLista [data-decl]").forEach(function(cb){ cb.checked = ligado; });
+  }
+  document.getElementById("declLista").addEventListener("change", function(ev){
+    var cb = ev.target.closest("[data-decl]");
+    if(cb) _declSel[cb.getAttribute("data-decl")] = cb.checked;
+  });
+  document.getElementById("btnDeclTodas").addEventListener("click", function(){ marcarTodasDecl(true); });
+  document.getElementById("btnDeclNenhuma").addEventListener("click", function(){ marcarTodasDecl(false); });
+  document.getElementById("btnCancelarDecl").addEventListener("click", fecharModalDeclaracoes);
+  document.getElementById("btnFecharModalDecl").addEventListener("click", fecharModalDeclaracoes);
+  document.getElementById("modalDeclaracoesOverlay").addEventListener("click", function(e){
+    if(e.target === this) fecharModalDeclaracoes();
+  });
+  document.getElementById("btnImprimirDecl").addEventListener("click", function(){
+    var escolhidas = DECLARACOES.filter(function(d){ return _declSel[d.chave]; });
+    if(!escolhidas.length){
+      var e = document.getElementById("declErro");
+      e.textContent = "Marque pelo menos uma declaração.";
+      e.style.display = "block";
+      return;
+    }
+    var docs = [];
+    _declFichas.forEach(function(f){
+      escolhidas.forEach(function(d){ docs.push(renderDeclaracaoHTML(d.chave, f)); });
+    });
+    fecharModalDeclaracoes();
+    imprimirDocumentos(docs);
+  });
+  /* O bloco de atendimento imprime as declarações mesmo sem formulário enviado:
+     os dados disponíveis do candidato já saem preenchidos. */
+  function fichaOuCandidatoAtual(){
+    var f = fichaDoCandidato(state.candidato);
+    if(f) return f;
+    if(!state.candidato) return null;
+    var c = state.candidato;
+    return { id:"", candidato:{ nome:c.nome||"", cpf:c.cpf||"", insc:c.insc||"", mun:c.mun||"" }, ficha:{} };
+  }
+  document.getElementById("btnDeclaracoesFicha").addEventListener("click", function(){
+    abrirModalDeclaracoes([fichaOuCandidatoAtual()]);
+  });
 
   /* ================= Aba Relatórios (menu de relatórios prontos) ================= */
   function imprimirOficiosLote(lista){
