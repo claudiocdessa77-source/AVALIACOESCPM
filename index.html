@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Avaliação de Perfil Vocacional — Técnico de Nível Médio [build 2026-12-09-e]</title>
+<title>Avaliação de Perfil Vocacional — Técnico de Nível Médio [build 2026-12-10-b]</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
@@ -262,6 +262,9 @@
   .conv-det summary{ cursor:pointer; font-size:12.5px; font-weight:600; color:var(--blue); }
   .conv-det[open] summary{ margin-bottom:10px; }
   .conv-zero{ color:var(--text-muted); }
+  .form-preview{ border:1px solid var(--border); border-radius:var(--radius-sm); background:var(--surface);
+    padding:10px; overflow:auto; max-height:520px; }
+  .form-preview .form-doc, .form-preview .relatorio{ transform-origin:top left; }
   .dash-bar-row{ margin-bottom:11px; }
   .dash-bar-row:last-child{ margin-bottom:0; }
   .dash-bar-top{ display:flex; justify-content:space-between; font-size:12px; margin-bottom:4px; }
@@ -481,12 +484,19 @@
   /* ---------- Ofício de Encaminhamento ---------- */
   /* ---------- Módulo Protocolo: grade de documentos e documento impresso ---------- */
   /* ---------- Formulários do candidato (link por WhatsApp) ---------- */
+  .aviso-respostas{ background:var(--escola-soft); border:1px solid var(--escola); border-radius:var(--radius-sm);
+    padding:10px 13px; margin-bottom:14px; font-size:12.5px; color:var(--text); display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .aviso-respostas b{ color:var(--escola); }
+  .fp-correcao-barra{ position:sticky; top:0; z-index:5; background:var(--blue); color:#fff; padding:10px 16px;
+    font-size:13px; font-weight:600; display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+  .fp-correcao-barra button{ margin-left:auto; }
   .ficha-box{ border:1px solid var(--border); border-radius:var(--radius-sm); padding:14px 16px; margin-top:16px; background:var(--surface-2); }
   .ficha-box h3{ font-size:13.5px; margin:0 0 4px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
   .ficha-status{ display:inline-block; padding:2px 9px; border-radius:20px; font-size:11.5px; font-weight:700; }
   .ficha-status.pendente{ background:var(--hibrido-soft); color:var(--hibrido); }
   .ficha-status.concluida{ background:var(--escola-soft); color:var(--escola); }
   .ficha-status.sem{ background:var(--surface); color:var(--text-muted); }
+  .aviso-box{ font-size:12.5px; color:var(--text-muted); margin:6px 0; line-height:1.5; }
   .ficha-link{ font-family:var(--font-mono); font-size:11.5px; word-break:break-all; color:var(--text-muted); margin-top:6px; }
 
   /* ---------- Página pública dos formulários (celular) ---------- */
@@ -543,23 +553,30 @@
   .fp-obrigatorio{ color:var(--danger); }
 
   /* ---------- Impressão dos formulários preenchidos ---------- */
-  .form-doc{ font-family:'Tahoma', Geneva, Verdana, sans-serif; font-size:9pt; color:#111; line-height:1.3; }
-  .form-doc .fd-cab{ border:1px solid #111; padding:6px 8px; background:#EDEDED; }
-  .form-doc .fd-cab .l1{ font-weight:700; font-size:9.5pt; }
-  .form-doc .fd-cab .l2{ font-size:8pt; }
-  .form-doc .fd-titulo{ text-align:center; font-weight:700; font-size:11pt; letter-spacing:1px; margin:6px 0; }
+  .form-doc{ font-family:'Tahoma', Geneva, Verdana, sans-serif; font-size:10.5pt; color:#111; line-height:1.45; }
+  .form-doc .fd-cab{ border:1px solid #111; padding:7px 10px; background:#EDEDED; }
+  .form-doc .fd-cab .l1{ font-weight:700; font-size:11pt; }
+  .form-doc .fd-cab .l2{ font-size:9pt; }
+  .form-doc .fd-titulo{ text-align:center; font-weight:700; font-size:13pt; letter-spacing:1.5px; margin:9px 0 7px; }
   .form-doc table{ width:100%; border-collapse:collapse; margin-bottom:0; }
-  .form-doc table td{ border:0.6pt solid #111; padding:3px 5px; vertical-align:top; font-size:8.5pt; }
-  .form-doc td.rot{ font-size:7pt; font-weight:700; text-transform:uppercase; color:#222; white-space:nowrap; }
-  .form-doc td.val{ font-size:9pt; }
-  .form-doc .fd-secao{ background:#EDEDED; text-align:center; font-weight:700; font-size:8.5pt; text-transform:uppercase; }
-  .form-doc .fd-ass{ margin-top:26px; display:flex; gap:30px; }
-  .form-doc .fd-ass > div{ border-top:0.8pt solid #111; padding-top:3px; text-align:center; font-size:7.5pt; }
+  .form-doc table td{ border:0.6pt solid #111; padding:5px 7px; vertical-align:middle; font-size:10pt; }
+  .form-doc td.rot{ font-size:8pt; font-weight:700; text-transform:uppercase; color:#222; white-space:nowrap; }
+  .form-doc td.val{ font-size:10.5pt; }
+  .form-doc .fd-secao{ background:#EDEDED; text-align:center; font-weight:700; font-size:9.5pt; text-transform:uppercase; padding:5px; }
+  .form-doc .fd-ass{ margin-top:30px; display:flex; gap:34px; }
+  .form-doc .fd-ass > div{ border-top:0.8pt solid #111; padding-top:5px; text-align:center; font-size:9pt; }
   .form-doc .fd-ass .assinatura{ flex:2; }
   .form-doc .fd-ass .data{ flex:1; }
-  .form-doc .fd-bloco{ font-weight:700; font-size:9pt; margin:9px 0 4px; border-bottom:0.8pt solid #111; padding-bottom:2px; }
-  .form-doc .fd-item{ margin:0 0 3px; font-size:8.5pt; }
-  .form-doc .fd-nota{ font-size:7.5pt; color:#444; font-style:italic; margin-top:8px; }
+  .form-doc .fd-ass b{ display:block; font-size:9.5pt; }
+  .form-doc .fd-bloco{ font-weight:700; font-size:11pt; margin:14px 0 7px; border-bottom:0.8pt solid #111; padding-bottom:3px; }
+  .form-doc .fd-item{ margin:0 0 6px; font-size:10pt; }
+  .form-doc .fd-nota{ font-size:8.5pt; color:#444; font-style:italic; margin-top:10px; }
+  /* Mapeamento: muito texto corrido, por isso um pouco mais compacto que a ficha */
+  .form-doc.form-map{ font-size:9.5pt; line-height:1.3; }
+  .form-doc.form-map .fd-bloco{ font-size:10pt; margin:9px 0 5px; }
+  .form-doc.form-map .fd-item{ font-size:9pt; margin:0 0 3px; }
+  .form-doc.form-map .fd-ass{ margin-top:22px; }
+  .form-doc.form-map .fd-nota{ margin-top:8px; }
   .conv-situacao{ display:inline-block; padding:2px 9px; border-radius:20px; font-size:11.5px; font-weight:700; white-space:nowrap; }
   .conv-situacao.vigente{ background:var(--escola-soft); color:var(--escola); }
   .conv-situacao.vence{ background:var(--hibrido-soft); color:var(--hibrido); }
@@ -740,6 +757,7 @@
     <button class="tab-btn" data-tab="candidatos" type="button">Candidatos <span id="candCount"></span></button>
     <button class="tab-btn" data-tab="encaminhamento" type="button">Encaminhamento</button>
     <button class="tab-btn" data-tab="protocolo" type="button">Protocolo</button>
+    <button class="tab-btn" data-tab="formularios" type="button">Formulários <span id="formCount"></span></button>
     <button class="tab-btn" data-tab="relatorios" type="button">Relatórios</button>
     <button class="tab-btn" data-tab="recepcao" type="button">Recepção</button>
     <button class="tab-btn" data-tab="usuarios" type="button" id="tabBtnUsuarios" style="display:none">Usuários</button>
@@ -865,16 +883,21 @@
             <input type="tel" id="fichaTelefone" inputmode="numeric" placeholder="(71) 9 0000-0000" autocomplete="off">
           </div>
           <div class="field">
-            <label for="fichaValidade">Link válido até</label>
+            <label for="fichaValidade">Prazo máximo do link</label>
             <input type="date" id="fichaValidade">
+            <div class="pcd-base-legal" style="margin-top:4px;">O link encerra no envio definitivo do candidato; este prazo vale se ele não enviar.</div>
           </div>
         </div>
         <div class="field-erro" id="fichaErro" style="display:none;"></div>
+        <div class="aviso-box" id="fichaDiagnostico" style="display:none;"></div>
         <div class="btn-row">
           <button class="btn btn-primary btn-sm" type="button" id="btnEnviarFichaWhats">Gerar link e abrir o WhatsApp</button>
           <button class="btn btn-sm" type="button" id="btnCopiarLinkFicha" style="display:none;">Copiar link</button>
           <button class="btn btn-sm" type="button" id="btnImprimirFichaCad" style="display:none;">Imprimir Ficha de Cadastro</button>
           <button class="btn btn-sm" type="button" id="btnImprimirMapeamento" style="display:none;">Imprimir Mapeamento</button>
+          <button class="btn btn-sm" type="button" id="btnUsarRespostasFicha" style="display:none;">Preencher questionário com as respostas do candidato</button>
+          <button class="btn btn-sm" type="button" id="btnCorrigirFicha" style="display:none;">Corrigir formulários</button>
+          <button class="btn btn-sm" type="button" id="btnExcluirFicha" style="display:none;">Excluir formulários</button>
         </div>
         <div class="ficha-link" id="fichaLinkTexto" style="display:none;"></div>
       </div>
@@ -890,6 +913,10 @@
         <span class="card-step">2</span>
         <h2>Questionário</h2>
         <span class="hint">Marque de 1 a 5 conforme o preenchimento do candidato</span>
+      </div>
+      <div class="aviso-respostas" id="avisoRespostasCandidato" style="display:none;">
+        <span id="avisoRespostasTexto"></span>
+        <button class="link-btn" type="button" id="btnLimparRespostas" style="margin-left:auto;">Limpar respostas</button>
       </div>
       <div id="questionario"></div>
 
@@ -1174,6 +1201,80 @@
         <div class="report-toolbar no-print" style="justify-content:flex-start;">
           <button class="btn btn-primary" type="button" id="btnImprimirLoteProt" disabled>Imprimir selecionados (<span id="protSelCount">0</span>)</button>
         </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="tab-panel no-print" id="panel-formularios">
+
+    <div class="card">
+      <div class="card-head">
+        <h2>Formulários e Questionários do Candidato</h2>
+        <span class="hint">Ficha de Cadastro do Servidor, Mapeamento de Perfil Funcional e questionário respondido pelo candidato.</span>
+      </div>
+      <div class="dash-grid" id="formCards"></div>
+    </div>
+
+    <div class="card" id="formDetalheCard" style="display:none;">
+      <div class="card-head">
+        <h2 id="formDetalheTitulo">Formulários do candidato</h2>
+        <button class="link-btn" type="button" id="btnFecharDetalheForm">Fechar</button>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary btn-sm" type="button" id="btnDetImprimirTudo">Imprimir / salvar em PDF (os dois formulários)</button>
+        <button class="btn btn-sm" type="button" id="btnDetImprimirFicha">Imprimir Ficha de Cadastro</button>
+        <button class="btn btn-sm" type="button" id="btnDetImprimirMap">Imprimir Mapeamento</button>
+        <button class="btn btn-sm" type="button" id="btnDetImprimirQuest">Imprimir Questionário e resultado</button>
+      </div>
+      <div id="formDetalheCorpo"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>Formulários recebidos</h2>
+        <span class="hint" id="formResumoLista">—</span>
+      </div>
+      <div class="cand-filtros-grid">
+        <div class="field" style="margin-bottom:0;">
+          <label for="formBusca" style="font-size:11px;">Buscar</label>
+          <input type="text" id="formBusca" autocomplete="off" placeholder="Nome, CPF, inscrição ou WhatsApp…">
+        </div>
+        <div class="field" style="margin-bottom:0;">
+          <label for="formFiltroSit" style="font-size:11px;">Situação</label>
+          <select id="formFiltroSit">
+            <option value="todos">Todos</option>
+            <option value="concluidos">Preenchidos</option>
+            <option value="pendentes">Aguardando o candidato</option>
+            <option value="comquest">Com questionário respondido</option>
+            <option value="semquest">Sem questionário respondido</option>
+            <option value="travados">Travados (link encerrado)</option>
+          </select>
+        </div>
+        <div class="field" style="margin-bottom:0;">
+          <label for="formFiltroConv" style="font-size:11px;">Convocação</label>
+          <select id="formFiltroConv"><option value="">Todas</option></select>
+        </div>
+        <button class="link-btn" type="button" id="btnFormLimparFiltros" style="align-self:center;">Limpar filtros</button>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary btn-sm" type="button" id="btnFormImprimirSel">Imprimir / salvar selecionados</button>
+        <button class="btn btn-sm" type="button" id="btnFormImprimirQuestSel">Imprimir questionários selecionados</button>
+        <button class="btn btn-sm" type="button" id="btnFormExcel">Baixar planilha (Excel)</button>
+        <button class="btn btn-sm btn-danger" type="button" id="btnFormZerar" style="display:none;">Zerar selecionados</button>
+        <button class="btn btn-sm btn-danger" type="button" id="btnFormExcluir" style="display:none;">Excluir selecionados</button>
+      </div>
+      <div class="field-erro" id="formErro" style="display:none;"></div>
+      <div class="aviso-box" id="formAvisoAdm" style="display:none;"></div>
+      <div class="table-scroll">
+        <table class="hist" id="formTabela">
+          <thead><tr>
+            <th style="width:34px;"><input type="checkbox" id="formSelTudo" title="Selecionar todos"></th>
+            <th>Candidato</th><th>Convocação</th><th>CPF</th><th>WhatsApp</th>
+            <th>Enviado em</th><th>Situação</th><th>Questionário</th><th>Perfil</th><th>Revisões</th><th></th>
+          </tr></thead>
+          <tbody id="formBody"></tbody>
+        </table>
       </div>
     </div>
 
@@ -1826,6 +1927,10 @@
 
 <!-- ===================== PÁGINA PÚBLICA: formulários do candidato ===================== -->
 <div id="fichaPublica" style="display:none;">
+  <div class="fp-correcao-barra" id="fpCorrecaoBarra" style="display:none;">
+    <span id="fpCorrecaoTexto">Correção pela CPM</span>
+    <button class="btn btn-sm" type="button" id="btnFecharCorrecao">Fechar sem salvar</button>
+  </div>
   <div class="fp-wrap">
     <div class="fp-topo">
       <img id="fpBrasao" alt="Brasão do Estado da Bahia">
@@ -3523,6 +3628,9 @@
         }
       });
     });
+    /* Reconstruir o questionário não pode apagar o que já está respondido:
+       as marcas são reaplicadas a partir de state.respostas. */
+    marcarRespostasNaTela();
   }
 
   function respostasCompletas(){
@@ -3613,6 +3721,15 @@
     if(!temCpf(c)){ var cpfJa = cpfConhecido(c); if(cpfJa) c.cpf = cpfJa; }
     c.convocacao = convocacaoDe(cOriginal); // a avaliação guarda a convocação do candidato
     state.candidato = c;
+    /* Cada candidato começa com o questionário limpo: as notas do atendimento
+       anterior não podem permanecer marcadas. Na edição de uma avaliação já
+       salva, as respostas são recarregadas em seguida por
+       carregarAvaliacaoNoFormulario. */
+    state.respostas = {};
+    renderQuestionario();
+    atualizarProgresso();
+    var avisoResp = document.getElementById("avisoRespostasCandidato");
+    if(avisoResp) avisoResp.style.display = "none";
     setTimeout(atualizarBlocoFicha, 0);
     if(c.pne){
       setPcdUI(true, "", "", "Classificado(a) na lista de convocação com ranking PcD ("+c.pne+"). Confirme o tipo de deficiência abaixo.");
@@ -4507,6 +4624,8 @@
     sairModoEdicao();
     limparCandidato();
     state.respostas = {};
+    var avisoResp = document.getElementById("avisoRespostasCandidato");
+    if(avisoResp) avisoResp.style.display = "none";
     document.getElementById("dataAvaliacao").value = hojeISO();
     document.getElementById("candidatoBairro").value = "";
     renderQuestionario();
@@ -5241,6 +5360,7 @@
     var f = fichaDoCandidato(c);
     var selo = document.getElementById("fichaStatus");
     var concluida = f && f.status==="concluida";
+    var respFicha = respostasDaFicha(f);
     selo.className = "ficha-status " + (concluida ? "concluida" : (f ? "pendente" : "sem"));
     selo.textContent = concluida ? "preenchidos em "+fmtDataBR(f.concluidaEm)
                      : f ? "enviados em "+fmtDataBR(f.enviadoEm)+" — aguardando o candidato"
@@ -5249,9 +5369,39 @@
     document.getElementById("btnCopiarLinkFicha").style.display = f ? "" : "none";
     document.getElementById("btnImprimirFichaCad").style.display = concluida ? "" : "none";
     document.getElementById("btnImprimirMapeamento").style.display = concluida ? "" : "none";
+    /* O endereço do link não é exibido: fica disponível apenas pelo botão de copiar. */
     var linkEl = document.getElementById("fichaLinkTexto");
-    if(f){ linkEl.style.display = "block"; linkEl.textContent = linkDaFicha(f.id); }
-    else { linkEl.style.display = "none"; linkEl.textContent = ""; }
+    if(f){
+      linkEl.style.display = "block";
+      linkEl.textContent = concluida
+        ? "Link encerrado no envio" + (f.revisoes ? " (após 1 revisão do candidato)" : "") + "."
+        : "Link gerado e enviado por WhatsApp — endereço oculto por segurança.";
+    }else{ linkEl.style.display = "none"; linkEl.textContent = ""; }
+    /* Diagnóstico explícito do questionário: a CPM precisa saber por que ele
+       não veio marcado, em vez de supor que o candidato não respondeu. */
+    var diag = document.getElementById("fichaDiagnostico");
+    if(diag){
+      var msg = "";
+      if(state.fichasIndisponiveis){
+        msg = "Não foi possível ler os formulários no banco de dados (verifique as regras do Firestore para a coleção <b>fichas</b>). Enquanto isso, o questionário não será preenchido automaticamente.";
+      }else if(!f){
+        msg = "";
+      }else if(!respFicha){
+        msg = concluida
+          ? "O candidato enviou os formulários, mas <b>não respondeu as dez afirmações</b> do Mapeamento de Perfil Funcional — o questionário continua em branco. Use \"Corrigir formulários\" para preencher com ele."
+          : "O candidato ainda <b>não concluiu</b> o Mapeamento de Perfil Funcional: sem as dez notas, o questionário não pode ser preenchido automaticamente.";
+      }else if(!concluida){
+        msg = "As dez respostas do candidato já estão no banco, mas o <b>envio definitivo não foi registrado</b> (a gravação final falhou no celular dele). As respostas podem ser aproveitadas pelo botão abaixo.";
+      }
+      diag.innerHTML = msg;
+      diag.style.display = msg ? "block" : "none";
+    }
+    var btnUsar = document.getElementById("btnUsarRespostasFicha");
+    if(btnUsar) btnUsar.style.display = respFicha ? "" : "none";
+    document.getElementById("btnEnviarFichaWhats").style.display = (concluida && fichaTravada(f)) ? "none" : "";
+    document.getElementById("btnCorrigirFicha").style.display = (concluida && podeCorrigirFicha()) ? "" : "none";
+    document.getElementById("btnExcluirFicha").style.display = (f && souAdminOuLocal()) ? "" : "none";
+    if(respFicha) aplicarRespostasDoCandidato(f, false);
     if(f && f.telefone && !document.getElementById("fichaTelefone").value){
       document.getElementById("fichaTelefone").value = f.telefone;
     }
@@ -5259,6 +5409,7 @@
       var d = new Date(); d.setDate(d.getDate()+15);
       document.getElementById("fichaValidade").value = d.toISOString().slice(0,10);
     }
+    document.getElementById("fichaTelefone").disabled = !!(concluida && fichaTravada(f));
   }
   function enviarFichaWhatsApp(){
     var erroEl = document.getElementById("fichaErro");
@@ -5273,10 +5424,17 @@
       return;
     }
     var existente = fichaDoCandidato(c);
+    if(existente && fichaTravada(existente)){
+      erroEl.textContent = "Este candidato já enviou os formulários em definitivo. Use \"Corrigir formulários\" para ajustar os dados.";
+      erroEl.style.display = "block";
+      return;
+    }
     var ficha = existente || {
       id: tokenAleatorio(),
       status: "pendente",
       enviadoEm: hojeISO(),
+      revisoes: 0,
+      travada: false,
       criadoPor: quemSouEu(),
       ficha: {},
       mapeamento: {}
@@ -5331,9 +5489,128 @@
     var f = fichaDoCandidato(state.candidato);
     if(f) imprimirDocumentos([ renderMapeamentoHTML(f) ]);
   });
+  document.getElementById("btnUsarRespostasFicha").addEventListener("click", function(){
+    var f = fichaDoCandidato(state.candidato);
+    if(!f || !respostasDaFicha(f)) return;
+    var jaRespondido = Object.keys(state.respostas).some(function(k){ return state.respostas[k] != null; });
+    if(jaRespondido && !confirm("Substituir as notas já marcadas pelas respostas enviadas pelo candidato?")) return;
+    aplicarRespostasDoCandidato(f, true);
+  });
+  document.getElementById("btnCorrigirFicha").addEventListener("click", function(){
+    var f = fichaDoCandidato(state.candidato);
+    if(f) abrirCorrecaoFicha(f);
+  });
+  document.getElementById("btnExcluirFicha").addEventListener("click", function(){
+    var f = fichaDoCandidato(state.candidato);
+    if(!f) return;
+    if(!confirm("Excluir os formulários de "+((f.candidato||{}).nome||"")+"?\n\n"+
+                "A ficha de cadastro e o mapeamento preenchidos serão apagados e o link deixa de funcionar. "+
+                "Esta ação não pode ser desfeita.")) return;
+    if(firebaseAtivo && db){
+      db.collection("fichas").doc(f.id).delete().catch(function(err){
+        console.error("Firestore (excluir ficha):", err);
+        alert("Não foi possível excluir os formulários.");
+      });
+    }else{
+      state.fichas = (state.fichas||[]).filter(function(x){ return x.id!==f.id; });
+      storageSet("gpv_fichas", state.fichas);
+    }
+    limparRespostasQuestionario();
+    atualizarBlocoFicha();
+    atualizarRelatoriosSeAtiva();
+  });
+  function souAdminOuLocal(){ return !firebaseAtivo || souAdmin(); }
+
+  /* ---------------- Questionário preenchido pelas respostas do candidato ---------------- */
+  function marcarRespostasNaTela(){
+    Object.keys(state.respostas).forEach(function(q){
+      var v = state.respostas[q];
+      document.querySelectorAll('.escala[data-q="'+q+'"] button').forEach(function(b){
+        var on = parseInt(b.getAttribute("data-v"),10)===v;
+        b.classList.toggle("on", on);
+        b.setAttribute("aria-pressed", on?"true":"false");
+      });
+    });
+  }
+  /* O Mapeamento tem as mesmas dez afirmações do questionário: o que o candidato
+     respondeu já entra marcado aqui, para a CPM conferir e salvar. */
+  /* Respostas do candidato disponíveis na ficha: dez afirmações com nota.
+     Não se exige status "concluida" — se o envio definitivo falhou na gravação,
+     as respostas já estão no banco e devem ser aproveitadas pela CPM. */
+  function respostasDaFicha(f){
+    var apt = (f && f.mapeamento) ? (f.mapeamento.aptidoes || {}) : {};
+    var r = {};
+    var completo = PERGUNTAS.every(function(p){
+      var v = parseInt(apt[p.n], 10);
+      if(!(v > 0)) return false;
+      r[p.n] = v;
+      return true;
+    });
+    return completo ? r : null;
+  }
+  function aplicarRespostasDoCandidato(f, forcar){
+    if(!f) return false;
+    var respostas = respostasDaFicha(f);
+    if(!respostas) return false;
+    var jaRespondido = Object.keys(state.respostas).some(function(k){ return state.respostas[k] != null; });
+    if(jaRespondido && !forcar) { mostrarAvisoRespostas(f); return false; }
+    PERGUNTAS.forEach(function(p){ state.respostas[p.n] = respostas[p.n]; });
+    marcarRespostasNaTela();
+    atualizarProgresso();
+    atualizarRelatorio();
+    mostrarAvisoRespostas(f);
+    return true;
+  }
+  function mostrarAvisoRespostas(f){
+    var box = document.getElementById("avisoRespostasCandidato");
+    if(!box) return;
+    box.style.display = "flex";
+    document.getElementById("avisoRespostasTexto").innerHTML =
+      "<b>Questionário preenchido com as respostas do candidato</b> — enviadas em "+fmtDataBR(f.concluidaEm || f.atualizadoEm || f.enviadoEm)+
+      (f.status==="concluida" ? "" : " <b>(envio definitivo não registrado — confira com o candidato)</b>")+
+      ". Confira antes de salvar. O resultado do perfil fica só para a CPM: não aparece para o candidato nem no formulário impresso.";
+    document.getElementById("btnLimparRespostas").style.display = souAdminOuLocal() ? "" : "none";
+  }
+  function limparRespostasQuestionario(){
+    state.respostas = {};
+    renderQuestionario();
+    atualizarProgresso();
+    atualizarRelatorio();
+    var box = document.getElementById("avisoRespostasCandidato");
+    if(box) box.style.display = "none";
+  }
+  document.getElementById("btnLimparRespostas").addEventListener("click", function(){
+    if(!souAdminOuLocal()) return;
+    if(!confirm("Limpar todas as respostas marcadas neste questionário?")) return;
+    limparRespostasQuestionario();
+  });
   function imprimirDocumentos(lista){
     document.getElementById("printStage").innerHTML = lista.map(function(h){ return '<div class="print-page">'+h+'</div>'; }).join("");
+    ajustarFormulariosAPagina();
     setTimeout(function(){ window.print(); }, 60);
+  }
+  /* Cada formulário ocupa exatamente uma página A4: o conteúdo é medido na largura real
+     de impressão e ampliado (ou reduzido, quando o candidato preencheu muito) para caber. */
+  function ajustarFormulariosAPagina(){
+    var stage = document.getElementById("printStage");
+    var docs = stage.querySelectorAll(".print-page > .form-doc");
+    if(!docs.length) return;
+    var estiloAnterior = stage.getAttribute("style") || "";
+    stage.style.cssText = "display:block; position:absolute; left:-10000px; top:0; width:178mm;";
+    var sonda = document.createElement("div");
+    sonda.style.cssText = "height:267mm;";
+    stage.appendChild(sonda);
+    var disponivel = sonda.getBoundingClientRect().height;
+    stage.removeChild(sonda);
+    docs.forEach(function(doc){
+      doc.style.zoom = "";
+      var altura = doc.getBoundingClientRect().height;
+      if(!altura || !disponivel) return;
+      /* 96% da altura útil: margem de segurança para a impressora não jogar uma linha para a página seguinte */
+      var fator = Math.max(0.68, Math.min(1.15, (disponivel * 0.96) / altura));
+      if(fator < 0.99 || fator > 1.01) doc.style.zoom = fator.toFixed(3);
+    });
+    stage.setAttribute("style", estiloAnterior);
   }
   function imprimirFichasLote(lista){
     var paginas = [];
@@ -5349,6 +5626,9 @@
      ================================================================ */
   var _fichaPublica = null;
   var _fpPasso = 1;
+  var _fpModoCorrecao = false;   // true = a CPM está corrigindo pelo sistema, não o candidato
+  function fichaTravada(f){ return !!(f && f.travada); }
+  function podeCorrigirFicha(){ return !firebaseAtivo || !!state.usuarioAtual; }
   function campoFP(id, rotulo, opcoes){
     var o = opcoes || {};
     var valor = escapeHtml(o.valor || "");
@@ -5394,6 +5674,14 @@
       if(!dados){ mostrarErro("Este link não é válido ou foi cancelado. Procure a Coordenação de Provimento e Movimentação (CPM)."); return; }
       _fichaPublica = dados;
       _fichaPublica.id = token;
+      if(fichaTravada(dados)){
+        document.getElementById("fpSubtitulo").textContent = (dados.candidato||{}).nome || "";
+        document.getElementById("fpConteudo").innerHTML =
+          '<div class="fp-card fp-fim"><div class="marca">✓</div><h2>Formulários já enviados</h2>'+
+          '<p class="ajuda" style="margin-top:8px;">Seus formulários foram enviados em '+fmtDataBR(dados.concluidaEm)+
+          ' e este link foi encerrado. Qualquer correção será feita pela Coordenação de Provimento e Movimentação durante o seu atendimento.</p></div>';
+        return;
+      }
       if(dados.validaAte && hojeISO() > dados.validaAte){
         mostrarErro("Este link expirou em "+fmtDataBR(dados.validaAte)+". Entre em contato com a CPM para receber um novo.");
         return;
@@ -5425,12 +5713,17 @@
       '<div class="fp-passo '+(passo===3 ? "ok" : "")+'">3. Envio</div>'+
       '</div>';
     if(passo===3){
+      var travada = fichaTravada(_fichaPublica);
       el.innerHTML = '<div class="fp-card fp-fim"><div class="marca">✓</div>'+
         '<h2>Formulários enviados</h2>'+
         '<p class="ajuda" style="margin-top:8px;">Obrigado! Os dados chegaram à Coordenação de Provimento e Movimentação. '+
         'Os formulários serão impressos no seu atendimento para assinatura. Você pode fechar esta página.</p>'+
-        '<button class="btn btn-sm" type="button" id="fpRevisar" style="margin-top:14px;">Revisar o que preenchi</button></div>';
-      document.getElementById("fpRevisar").addEventListener("click", function(){ renderFichaPublicaPasso(1); });
+        (travada
+          ? '<p class="ajuda" style="margin-top:10px;"><strong>Este link foi encerrado.</strong> Se precisar corrigir algum dado, avise a CPM no seu atendimento.</p>'
+          : '<p class="ajuda" style="margin-top:10px;">Você ainda pode conferir e corrigir <strong>uma única vez</strong>. Depois de reenviar, o link é encerrado.</p>'+
+            '<button class="btn btn-sm" type="button" id="fpRevisar" style="margin-top:14px;">Revisar o que preenchi</button>')+
+        '</div>';
+      if(!travada) document.getElementById("fpRevisar").addEventListener("click", function(){ renderFichaPublicaPasso(1); });
       return;
     }
     el.innerHTML = passos + (passo===1 ? htmlFichaCadastro(concluida) : htmlMapeamento(concluida));
@@ -5449,13 +5742,13 @@
         campoFP("fpNomeMae","Nome da mãe",{valor:f.nomeMae||"", largo:true, obrigatorio:true})+
         campoFP("fpNascimento","Data de nascimento",{valor:f.nascimento||"", tipo:"date", obrigatorio:true})+
         selectFP("fpSexo","Sexo",["Masculino","Feminino"],f.sexo||"")+
-        selectFP("fpGrupo","Grupo sanguíneo",["A","B","AB","O"],f.grupoSanguineo||"")+
-        selectFP("fpRh","Fator RH",["Positivo","Negativo"],f.fatorRh||"")+
+        selectFP("fpGrupo","Grupo sanguíneo",["A","B","AB","O","Não sei"],f.grupoSanguineo||"")+
+        selectFP("fpRh","Fator RH",["Positivo","Negativo","Não sei"],f.fatorRh||"")+
         selectFP("fpEstadoCivil","Estado civil",["Solteiro(a)","Casado(a)","Divorciado(a)","Viúvo(a)","União estável"],f.estadoCivil||"")+
         campoFP("fpNacionalidade","Nacionalidade",{valor:f.nacionalidade||"Brasileira"})+
         campoFP("fpNaturalidade","Naturalidade (cidade de nascimento)",{valor:f.naturalidade||""})+
         campoFP("fpUf","U.F. de nascimento",{valor:f.uf||"", maxlength:"2"})+
-        campoFP("fpEtnia","Etnia / cor",{valor:f.etnia||""})+
+        selectFP("fpEtnia","Etnia / cor",["Branca","Preta","Parda","Amarela","Indígena","Não declarada"],f.etnia||"")+
       '</div>'+
     '</div>'+
     '<div class="fp-card">'+
@@ -5493,10 +5786,10 @@
       '<div class="fp-grid">'+
         campoFP("fpGrauInstrucao","Grau de instrução",{valor:f.grauInstrucao||"", largo:true})+
         campoFP("fpFormacao","Formação profissional",{valor:f.formacaoProfissional||c.formacao||"", largo:true})+
-        campoFP("fpBanco","Nº do banco",{valor:f.banco||"", inputmode:"numeric"})+
-        campoFP("fpAgencia","Agência",{valor:f.agencia||"", inputmode:"numeric"})+
+        campoFP("fpBanco","Nº do banco",{valor:f.banco||"001", inputmode:"numeric", maxlength:"3"})+
+        campoFP("fpAgencia","Agência",{valor:f.agencia||"", inputmode:"numeric", placeholder:"0000-0"})+
         campoFP("fpPosto","Posto (município ou bairro)",{valor:f.posto||""})+
-        campoFP("fpConta","Nº da conta",{valor:f.conta||"", inputmode:"numeric"})+
+        campoFP("fpConta","Nº da conta",{valor:f.conta||"", inputmode:"numeric", placeholder:"0000000-0"})+
       '</div>'+
       '<p class="ajuda" style="margin:14px 0 8px;">Carteira de Trabalho (preencha se não tiver número de PIS)</p>'+
       '<div class="fp-grid">'+
@@ -5599,6 +5892,9 @@
     if(passo===1){
       var inpCpf = document.getElementById("fpCpf");
       inpCpf.addEventListener("input", function(){ inpCpf.value = formatarCpfDigitando(inpCpf.value); });
+      /* Agência no padrão 0000-0 e conta no padrão 0000000-0, como usa a rede bancária. */
+      ligarMascaraTraco(document.getElementById("fpAgencia"), 4, 1);
+      ligarMascaraTraco(document.getElementById("fpConta"), 7, 1);
       document.getElementById("fpContinuar").addEventListener("click", function(){
         var faltando = [];
         [["fpNome","Nome completo"],["fpNomeMae","Nome da mãe"],["fpNascimento","Data de nascimento"],
@@ -5640,7 +5936,10 @@
         _fichaPublica.mapeamento = coletarMapeamento();
         renderFichaPublicaPasso(1);
       });
-      document.getElementById("fpEnviar").addEventListener("click", function(){
+      var btnEnviar = document.getElementById("fpEnviar");
+      if(_fpModoCorrecao) btnEnviar.textContent = "Salvar correção";
+      else if((_fichaPublica.revisoes||0) >= 1 || _fichaPublica.status==="concluida") btnEnviar.textContent = "Reenviar e encerrar";
+      btnEnviar.addEventListener("click", function(){
         var m = coletarMapeamento();
         var erroEl = document.getElementById("fpErro");
         var faltando = [];
@@ -5660,6 +5959,17 @@
         gravarFichaPublica(true, function(){ renderFichaPublicaPasso(3); });
       });
     }
+  }
+  /* Formata "0000-0": nDigitos antes do traço e nVerificador depois. */
+  function mascaraTraco(valor, nDigitos, nVerificador){
+    var d = digits(valor).slice(0, nDigitos + nVerificador);
+    if(d.length <= nDigitos) return d;
+    return d.slice(0, nDigitos) + "-" + d.slice(nDigitos);
+  }
+  function ligarMascaraTraco(inp, nDigitos, nVerificador){
+    if(!inp) return;
+    inp.value = mascaraTraco(inp.value, nDigitos, nVerificador);
+    inp.addEventListener("input", function(){ inp.value = mascaraTraco(inp.value, nDigitos, nVerificador); });
   }
   function coletarFichaCadastro(){
     function v(id){ var el = document.getElementById(id); return (el && typeof el.value === "string") ? el.value.trim() : ""; }
@@ -5707,19 +6017,42 @@
       mapeamento: _fichaPublica.mapeamento || {},
       atualizadoEm: hojeISO()
     };
-    if(concluir){ dados.status = "concluida"; dados.concluidaEm = hojeISO(); _fichaPublica.status = "concluida"; }
+    if(concluir){
+      dados.status = "concluida";
+      _fichaPublica.status = "concluida";
+      if(_fpModoCorrecao){
+        /* Correção feita pela CPM: não consome a revisão do candidato nem reabre o link. */
+        dados.concluidaEm = _fichaPublica.concluidaEm || hojeISO();
+        dados.travada = true;
+        dados.corrigidoPor = (quemSouEu()||{}).nome || "";
+        dados.corrigidoEm = hojeISO();
+      }else{
+        var jaEnviouAntes = !!_fichaPublica.concluidaEm;
+        dados.concluidaEm = hojeISO();
+        dados.revisoes = (_fichaPublica.revisoes||0) + (jaEnviouAntes ? 1 : 0);
+        dados.travada = dados.revisoes >= 1;   // uma revisão e o link é encerrado
+        _fichaPublica.revisoes = dados.revisoes;
+        _fichaPublica.travada = dados.travada;
+      }
+      _fichaPublica.concluidaEm = dados.concluidaEm;
+    }
     var btns = document.querySelectorAll(".fp-acoes .btn");
     btns.forEach(function(b){ b.disabled = true; });
     function liberar(){ btns.forEach(function(b){ b.disabled = false; }); }
     if(firebaseAtivo && db){
       db.collection("fichas").doc(_fichaPublica.id).update(dados).then(function(){
-        liberar(); if(aoTerminar) aoTerminar();
+        liberar();
+        if(_fpModoCorrecao && concluir) fecharCorrecaoFicha();
+        if(aoTerminar) aoTerminar();
       }).catch(function(err){
         console.error("Firestore (gravar formulário):", err);
         liberar();
         var erroEl = document.getElementById("fpErro");
         if(erroEl){
-          erroEl.textContent = "Não foi possível enviar agora. Verifique a conexão e tente novamente.";
+          var cod = (err && err.code) ? String(err.code) : "";
+          erroEl.textContent = (cod === "permission-denied")
+            ? "O envio foi recusado pelo sistema (permission-denied). Avise a CPM/SEC-BA: as regras de segurança do banco de dados estão desatualizadas. Suas respostas já ficaram registradas."
+            : "Não foi possível enviar agora. Verifique a conexão e tente novamente." + (cod ? " (código: "+cod+")" : "");
           erroEl.style.display = "block";
         }
       });
@@ -5729,9 +6062,40 @@
       storageSet("gpv_fichas", lista);
       state.fichas = lista;
       liberar();
+      if(_fpModoCorrecao && concluir) fecharCorrecaoFicha();
       if(aoTerminar) aoTerminar();
     }
   }
+
+  /* Correção dos formulários pela CPM, dentro do sistema, usando as mesmas telas. */
+  function abrirCorrecaoFicha(f){
+    _fichaPublica = JSON.parse(JSON.stringify(f));
+    _fpModoCorrecao = true;
+    document.getElementById("fichaPublica").style.display = "block";
+    document.getElementById("fichaPublica").style.position = "fixed";
+    document.getElementById("fichaPublica").style.inset = "0";
+    document.getElementById("fichaPublica").style.overflow = "auto";
+    document.getElementById("fichaPublica").style.background = "var(--bg)";
+    document.getElementById("fichaPublica").style.zIndex = "60";
+    document.getElementById("fpBrasao").src = BRASAO_BA_DATAURI;
+    document.getElementById("fpCorrecaoBarra").style.display = "flex";
+    document.getElementById("fpCorrecaoTexto").textContent =
+      "Correção pela CPM — "+((f.candidato||{}).nome||"")+". As alterações entram no lugar do que o candidato enviou.";
+    document.getElementById("fpSubtitulo").textContent = (f.candidato||{}).nome || "";
+    renderFichaPublicaPasso(1);
+  }
+  function fecharCorrecaoFicha(){
+    _fpModoCorrecao = false;
+    var el = document.getElementById("fichaPublica");
+    el.style.display = "none";
+    el.style.position = "";
+    el.style.inset = "";
+    el.style.zIndex = "";
+    document.getElementById("fpCorrecaoBarra").style.display = "none";
+    atualizarBlocoFicha();
+    atualizarRelatoriosSeAtiva();
+  }
+  document.getElementById("btnFecharCorrecao").addEventListener("click", fecharCorrecaoFicha);
 
   /* ================================================================
      Impressão dos formulários preenchidos
@@ -5810,7 +6174,7 @@
           ' &nbsp;<strong>['+(v||"—")+']</strong>'+(v ? ' <span style="color:#444;">'+escapeHtml(MAP_ESCALA[v-1])+'</span>' : '')+'</p>';
       }
     });
-    return '<div class="form-doc">'+
+    return '<div class="form-doc form-map">'+
       cabecalhoFormulario()+
       '<div class="fd-titulo">MAPEAMENTO DE PERFIL FUNCIONAL</div>'+
       '<p style="text-align:center; font-size:8.5pt; margin:0 0 8px;">Técnico de Nível Médio — '+rotuloConvocacao(convocacaoDe(c))+' convocação</p>'+
@@ -5851,6 +6215,392 @@
       '</div>'+
       '</div>';
   }
+
+  /* ================================================================
+     Módulo Formulários — consulta, impressão e zeramento
+     Todos os técnicos consultam, imprimem e salvam; apenas o
+     administrador zera ou exclui os formulários recebidos.
+     ================================================================ */
+  var _formSel = {};              // ids selecionados
+  var _formDetalheId = null;
+
+  /* Resultado do perfil calculado a partir das respostas enviadas pelo candidato. */
+  function registroDaFicha(f){
+    var r = respostasDaFicha(f);
+    if(!r) return null;
+    var E = 0, G = 0;
+    PERGUNTAS.forEach(function(p){
+      var v = r[p.n] || 0;
+      if(p.dim === "E") E += v; else G += v;
+    });
+    var chave = classificar(E, G);
+    var pcd = f.pcd || {};
+    return {
+      candidato: f.candidato || {},
+      data: f.concluidaEm || f.atualizadoEm || f.enviadoEm || hojeISO(),
+      bairro: (f.ficha && f.ficha.bairro) || "",
+      respostas: r,
+      E: E, G: G, diff: Math.abs(E - G),
+      chave: chave,
+      diagnostico: DIAGNOSTICOS[chave],
+      deficiencia: { possui: !!pcd.possui, tipo: pcd.tipo || "", especificacao: pcd.especificacao || "" }
+    };
+  }
+  function perfilDaFicha(f){
+    var reg = registroDaFicha(f);
+    return reg ? (DIAGNOSTICOS[reg.chave] ? DIAGNOSTICOS[reg.chave].perfil : reg.chave) : "";
+  }
+  function formulariosOrdenados(){
+    var l = fichasVisiveis().slice();
+    l.sort(function(a, b){
+      return (b.concluidaEm || b.atualizadoEm || b.enviadoEm || "").localeCompare(a.concluidaEm || a.atualizadoEm || a.enviadoEm || "");
+    });
+    return l;
+  }
+  function formulariosFiltrados(){
+    var busca = normaliza((document.getElementById("formBusca") || {}).value || "");
+    var sit = (document.getElementById("formFiltroSit") || {}).value || "todos";
+    var conv = (document.getElementById("formFiltroConv") || {}).value || "";
+    return formulariosOrdenados().filter(function(f){
+      var c = f.candidato || {};
+      var concluida = f.status === "concluida";
+      var temQuest = !!respostasDaFicha(f);
+      if(sit === "concluidos" && !concluida) return false;
+      if(sit === "pendentes" && concluida) return false;
+      if(sit === "comquest" && !temQuest) return false;
+      if(sit === "semquest" && temQuest) return false;
+      if(sit === "travados" && !fichaTravada(f)) return false;
+      if(conv && String(convocacaoDoRegistro(f)) !== String(conv)) return false;
+      if(busca){
+        var alvo = normaliza((c.nome || "") + " " + (c.insc || "") + " " + digits(c.cpf) + " " + digits(f.telefone) + " " + (c.mun || ""));
+        if(alvo.indexOf(busca) === -1) return false;
+      }
+      return true;
+    });
+  }
+  function fichaPorId(id){
+    return (state.fichas || []).filter(function(f){ return f.id === id; })[0] || null;
+  }
+  function formSelecionados(){
+    var vis = {};
+    formulariosFiltrados().forEach(function(f){ vis[f.id] = true; });
+    return Object.keys(_formSel).filter(function(id){ return _formSel[id] && vis[id]; })
+      .map(fichaPorId).filter(Boolean);
+  }
+  function renderFormularios(){
+    var body = document.getElementById("formBody");
+    if(!body) return;
+    var todas = formulariosOrdenados();
+    var concluidos = todas.filter(function(f){ return f.status === "concluida"; });
+    var comQuest = todas.filter(function(f){ return !!respostasDaFicha(f); });
+    var travados = todas.filter(function(f){ return fichaTravada(f); });
+
+    var contador = document.getElementById("formCount");
+    if(contador) contador.textContent = todas.length ? "(" + todas.length + ")" : "";
+
+    /* Cards clicáveis: cada número abre a lista que o compõe. */
+    var cards = document.getElementById("formCards");
+    if(cards){
+      cards.innerHTML =
+        '<div class="dash-card" style="--dc:var(--dc1)" data-form-filtro="todos"><div class="num">' + todas.length + '</div><div class="lbl">Formulários enviados</div></div>' +
+        '<div class="dash-card" style="--dc:var(--dc3)" data-form-filtro="concluidos"><div class="num">' + concluidos.length + ' <small>de ' + todas.length + '</small></div><div class="lbl">Preenchidos pelo candidato</div></div>' +
+        '<div class="dash-card" style="--dc:var(--dc8)" data-form-filtro="pendentes"><div class="num">' + (todas.length - concluidos.length) + '</div><div class="lbl">Aguardando o candidato</div></div>' +
+        '<div class="dash-card" style="--dc:var(--dc2)" data-form-filtro="comquest"><div class="num">' + comQuest.length + '</div><div class="lbl">Com questionário respondido</div></div>' +
+        '<div class="dash-card" style="--dc:var(--dc6)" data-form-filtro="travados"><div class="num">' + travados.length + '</div><div class="lbl">Links encerrados (travados)</div></div>';
+    }
+
+    /* Filtro de convocação alimentado pelas convocações presentes nos formulários. */
+    var selConv = document.getElementById("formFiltroConv");
+    if(selConv){
+      var atual = selConv.value;
+      var nums = [];
+      todas.forEach(function(f){
+        var n = convocacaoDoRegistro(f);
+        if(n && nums.indexOf(String(n)) === -1) nums.push(String(n));
+      });
+      nums.sort(function(a, b){ return parseInt(a, 10) - parseInt(b, 10); });
+      selConv.innerHTML = '<option value="">Todas</option>' + nums.map(function(n){
+        return '<option value="' + n + '">' + escapeHtml(rotuloConvocacao(n)) + '</option>';
+      }).join("");
+      selConv.value = atual;
+    }
+
+    var adm = souAdminOuLocal();
+    document.getElementById("btnFormZerar").style.display = adm ? "" : "none";
+    document.getElementById("btnFormExcluir").style.display = adm ? "" : "none";
+    var avisoAdm = document.getElementById("formAvisoAdm");
+    avisoAdm.style.display = "block";
+    avisoAdm.innerHTML = adm
+      ? "Como administrador, você pode <b>zerar</b> um formulário (apaga o que foi preenchido e reabre o link para o candidato responder de novo) ou <b>excluí-lo</b> definitivamente."
+      : "Consulta, impressão e download estão liberados para todos os técnicos. <b>Zerar</b> e <b>excluir</b> formulários são ações restritas ao administrador.";
+
+    var lista = formulariosFiltrados();
+    document.getElementById("formResumoLista").textContent =
+      lista.length + " de " + todas.length + " formulário(s) — " +
+      lista.filter(function(f){ return f.status === "concluida"; }).length + " preenchido(s)";
+
+    if(!lista.length){
+      body.innerHTML = '<tr><td colspan="11" class="conv-zero">Nenhum formulário encontrado com os filtros atuais.</td></tr>';
+    }else{
+      body.innerHTML = lista.map(function(f){
+        var c = f.candidato || {};
+        var concluida = f.status === "concluida";
+        var temQuest = !!respostasDaFicha(f);
+        var sit = concluida
+          ? '<span class="status-pill ok">✓ Preenchido</span>'
+          : '<span class="status-pill pend">— Aguardando</span>';
+        if(temQuest && !concluida) sit = '<span class="status-pill risco" title="As respostas estão no banco, mas o envio definitivo não foi registrado">! Envio incompleto</span>';
+        return '<tr data-form-id="' + escapeHtml(f.id) + '">' +
+          '<td><input type="checkbox" data-form-sel="' + escapeHtml(f.id) + '"' + (_formSel[f.id] ? " checked" : "") + '></td>' +
+          '<td>' + escapeHtml(c.nome || "—") + '<div class="sub">' + escapeHtml((c.mun || "—")) + '</div></td>' +
+          '<td>' + tagConvocacao(convocacaoDoRegistro(f)) + '</td>' +
+          '<td>' + (temCpf(c) ? maskCPF(c.cpf) : "—") + '</td>' +
+          '<td>' + escapeHtml(f.telefone || "—") + '</td>' +
+          '<td>' + fmtDataBR(f.enviadoEm) + '</td>' +
+          '<td>' + sit + (fichaTravada(f) ? ' <span class="status-pill pend" title="Link encerrado">🔒</span>' : '') + '</td>' +
+          '<td>' + (temQuest ? '<span class="status-pill ok">✓ Respondido</span>' : '<span class="status-pill pend">— Não</span>') + '</td>' +
+          '<td>' + escapeHtml(perfilDaFicha(f) || "—") + '</td>' +
+          '<td>' + (f.revisoes || 0) + '</td>' +
+          '<td class="row-actions">' +
+            '<button class="btn btn-sm" type="button" data-form-ver="' + escapeHtml(f.id) + '">Ver</button> ' +
+            '<button class="btn btn-sm" type="button" data-form-imp="' + escapeHtml(f.id) + '">Imprimir</button>' +
+          '</td>' +
+        '</tr>';
+      }).join("");
+    }
+    var selTudo = document.getElementById("formSelTudo");
+    if(selTudo) selTudo.checked = lista.length > 0 && lista.every(function(f){ return _formSel[f.id]; });
+    if(_formDetalheId) abrirDetalheFormulario(_formDetalheId, true);
+  }
+  function renderFormulariosSeAtiva(){
+    if(state.ativeTab === "formularios") renderFormularios();
+    var contador = document.getElementById("formCount");
+    if(contador){
+      var n = fichasVisiveis().length;
+      contador.textContent = n ? "(" + n + ")" : "";
+    }
+  }
+  function abrirDetalheFormulario(id, semScroll){
+    var f = fichaPorId(id);
+    var card = document.getElementById("formDetalheCard");
+    if(!f){ _formDetalheId = null; card.style.display = "none"; return; }
+    _formDetalheId = id;
+    var c = f.candidato || {};
+    card.style.display = "block";
+    document.getElementById("formDetalheTitulo").textContent = c.nome || "Formulários do candidato";
+    var temQuest = !!respostasDaFicha(f);
+    document.getElementById("btnDetImprimirQuest").style.display = temQuest ? "" : "none";
+    var reg = temQuest ? registroDaFicha(f) : null;
+    var corpo = document.getElementById("formDetalheCorpo");
+    var cab = '<div class="aviso-box" style="margin-bottom:10px;">' +
+      "Enviado em " + fmtDataBR(f.enviadoEm) +
+      (f.concluidaEm ? " · preenchido em " + fmtDataBR(f.concluidaEm) : " · ainda não preenchido") +
+      (f.revisoes ? " · " + f.revisoes + " revisão(ões) do candidato" : "") +
+      (fichaTravada(f) ? " · link encerrado" : " · link ativo") +
+      (f.corrigidoPor ? " · corrigido por " + escapeHtml(f.corrigidoPor.nome || "—") + " em " + fmtDataBR(f.corrigidoEm) : "") +
+      (f.zeradoPor ? " · zerado por " + escapeHtml(f.zeradoPor.nome || "—") + " em " + fmtDataBR(f.zeradoEm) : "") +
+      "</div>";
+    var quest = "";
+    if(reg){
+      quest = '<h3 style="font-size:14px; margin:18px 0 8px;">Questionário respondido pelo candidato</h3>' +
+        '<div class="form-preview">' + renderRelatorioHTML(prepararRegistro(reg)) + "</div>";
+    }else{
+      quest = '<div class="aviso-box" style="margin-top:14px;">O candidato ainda não respondeu as dez afirmações do Mapeamento de Perfil Funcional, por isso não há questionário nem resultado de perfil.</div>';
+    }
+    corpo.innerHTML = cab +
+      '<div class="form-preview">' + renderFichaCadastroHTML(f) + "</div>" +
+      '<div class="form-preview" style="margin-top:14px;">' + renderMapeamentoHTML(f) + "</div>" +
+      quest;
+    if(!semScroll) card.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  function imprimirQuestionariosLote(lista){
+    var regs = lista.map(registroDaFicha).filter(Boolean);
+    if(!regs.length){
+      mostrarErroFormularios("Nenhum dos formulários selecionados tem o questionário respondido.");
+      return;
+    }
+    imprimirRelatorios(regs);
+  }
+  function mostrarErroFormularios(msg){
+    var el = document.getElementById("formErro");
+    if(!el) return;
+    el.textContent = msg;
+    el.style.display = msg ? "block" : "none";
+    if(msg) setTimeout(function(){ el.style.display = "none"; }, 6000);
+  }
+  /* Zerar: apaga o que foi preenchido e devolve o link ao estado inicial,
+     para o candidato responder novamente. O histórico de quem zerou fica registrado. */
+  function zerarFormularios(lista, aoTerminar){
+    var pendentes = lista.length;
+    if(!pendentes){ if(aoTerminar) aoTerminar(); return; }
+    var falhas = 0;
+    lista.forEach(function(f){
+      var dados = {
+        ficha: {}, mapeamento: {}, status: "pendente",
+        concluidaEm: "", revisoes: 0, travada: false,
+        atualizadoEm: hojeISO(), zeradoPor: quemSouEu(), zeradoEm: hojeISO()
+      };
+      function fim(ok){
+        if(!ok) falhas++;
+        if(--pendentes === 0){
+          if(falhas) mostrarErroFormularios("Não foi possível zerar " + falhas + " formulário(s). Verifique a conexão e as permissões.");
+          if(aoTerminar) aoTerminar();
+        }
+      }
+      if(firebaseAtivo && db){
+        db.collection("fichas").doc(f.id).update(dados)
+          .then(function(){ fim(true); })
+          .catch(function(err){ console.error("Firestore (zerar formulário):", err); fim(false); });
+      }else{
+        var l = storageGet("gpv_fichas", []).map(function(x){ return x.id === f.id ? Object.assign({}, x, dados) : x; });
+        storageSet("gpv_fichas", l);
+        state.fichas = l;
+        fim(true);
+      }
+    });
+  }
+  function excluirFormularios(lista, aoTerminar){
+    var pendentes = lista.length;
+    if(!pendentes){ if(aoTerminar) aoTerminar(); return; }
+    var falhas = 0;
+    lista.forEach(function(f){
+      function fim(ok){
+        if(!ok) falhas++;
+        if(--pendentes === 0){
+          if(falhas) mostrarErroFormularios("Não foi possível excluir " + falhas + " formulário(s).");
+          if(aoTerminar) aoTerminar();
+        }
+      }
+      if(firebaseAtivo && db){
+        db.collection("fichas").doc(f.id).delete()
+          .then(function(){ fim(true); })
+          .catch(function(err){ console.error("Firestore (excluir formulário):", err); fim(false); });
+      }else{
+        var l = storageGet("gpv_fichas", []).filter(function(x){ return x.id !== f.id; });
+        storageSet("gpv_fichas", l);
+        state.fichas = l;
+        fim(true);
+      }
+    });
+  }
+  function baixarPlanilhaFormularios(){
+    var lista = formulariosFiltrados();
+    if(!lista.length){ mostrarErroFormularios("Não há formulários na listagem atual para exportar."); return; }
+    if(typeof XLSX === "undefined"){
+      mostrarErroFormularios("O componente de planilhas não carregou. Verifique a conexão com a internet e recarregue a página. Você pode usar \"Imprimir / salvar\" e escolher \"Salvar como PDF\".");
+      return;
+    }
+    var aoa = [["Candidato", "Convocação", "CPF", "Inscrição", "Município", "NTE", "WhatsApp",
+                "Enviado em", "Situação", "Preenchido em", "Revisões", "Link encerrado",
+                "Questionário respondido", "Perfil", "Escola", "Gestão"]];
+    lista.forEach(function(f){
+      var c = f.candidato || {};
+      var reg = registroDaFicha(f);
+      aoa.push([
+        c.nome || "", rotuloConvocacao(convocacaoDoRegistro(f)), temCpf(c) ? maskCPF(c.cpf) : "",
+        c.insc || "", c.mun || "", nteNumero(c.nte) || "", f.telefone || "",
+        fmtDataBR(f.enviadoEm), f.status === "concluida" ? "Preenchido" : (reg ? "Envio incompleto" : "Aguardando"),
+        f.concluidaEm ? fmtDataBR(f.concluidaEm) : "", f.revisoes || 0, fichaTravada(f) ? "Sim" : "Não",
+        reg ? "Sim" : "Não", reg ? (DIAGNOSTICOS[reg.chave] ? DIAGNOSTICOS[reg.chave].perfil : reg.chave) : "",
+        reg ? reg.E : "", reg ? reg.G : ""
+      ]);
+    });
+    var wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(aoa), "Formulários");
+    XLSX.writeFile(wb, "formularios_candidatos_" + hojeISO() + ".xlsx");
+  }
+
+  document.getElementById("formBusca").addEventListener("input", renderFormularios);
+  document.getElementById("formFiltroSit").addEventListener("change", renderFormularios);
+  document.getElementById("formFiltroConv").addEventListener("change", renderFormularios);
+  document.getElementById("btnFormLimparFiltros").addEventListener("click", function(){
+    document.getElementById("formBusca").value = "";
+    document.getElementById("formFiltroSit").value = "todos";
+    document.getElementById("formFiltroConv").value = "";
+    renderFormularios();
+  });
+  document.getElementById("formCards").addEventListener("click", function(ev){
+    var card = ev.target.closest("[data-form-filtro]");
+    if(!card) return;
+    document.getElementById("formFiltroSit").value = card.getAttribute("data-form-filtro");
+    renderFormularios();
+    document.getElementById("formTabela").scrollIntoView({ behavior: "smooth", block: "center" });
+  });
+  document.getElementById("formSelTudo").addEventListener("change", function(){
+    var marcar = this.checked;
+    formulariosFiltrados().forEach(function(f){ _formSel[f.id] = marcar; });
+    renderFormularios();
+  });
+  document.getElementById("formBody").addEventListener("change", function(ev){
+    var cb = ev.target.closest("[data-form-sel]");
+    if(!cb) return;
+    _formSel[cb.getAttribute("data-form-sel")] = cb.checked;
+    var selTudo = document.getElementById("formSelTudo");
+    var lista = formulariosFiltrados();
+    selTudo.checked = lista.length > 0 && lista.every(function(f){ return _formSel[f.id]; });
+  });
+  document.getElementById("formBody").addEventListener("click", function(ev){
+    var ver = ev.target.closest("[data-form-ver]");
+    if(ver){ abrirDetalheFormulario(ver.getAttribute("data-form-ver")); return; }
+    var imp = ev.target.closest("[data-form-imp]");
+    if(imp){
+      var f = fichaPorId(imp.getAttribute("data-form-imp"));
+      if(f) imprimirFichasLote([f]);
+    }
+  });
+  document.getElementById("btnFecharDetalheForm").addEventListener("click", function(){
+    _formDetalheId = null;
+    document.getElementById("formDetalheCard").style.display = "none";
+  });
+  document.getElementById("btnDetImprimirTudo").addEventListener("click", function(){
+    var f = fichaPorId(_formDetalheId); if(f) imprimirFichasLote([f]);
+  });
+  document.getElementById("btnDetImprimirFicha").addEventListener("click", function(){
+    var f = fichaPorId(_formDetalheId); if(f) imprimirDocumentos([renderFichaCadastroHTML(f)]);
+  });
+  document.getElementById("btnDetImprimirMap").addEventListener("click", function(){
+    var f = fichaPorId(_formDetalheId); if(f) imprimirDocumentos([renderMapeamentoHTML(f)]);
+  });
+  document.getElementById("btnDetImprimirQuest").addEventListener("click", function(){
+    var f = fichaPorId(_formDetalheId); if(f) imprimirQuestionariosLote([f]);
+  });
+  document.getElementById("btnFormImprimirSel").addEventListener("click", function(){
+    var sel = formSelecionados();
+    if(!sel.length){ mostrarErroFormularios("Selecione pelo menos um formulário na lista."); return; }
+    imprimirFichasLote(sel);
+  });
+  document.getElementById("btnFormImprimirQuestSel").addEventListener("click", function(){
+    var sel = formSelecionados();
+    if(!sel.length){ mostrarErroFormularios("Selecione pelo menos um formulário na lista."); return; }
+    imprimirQuestionariosLote(sel);
+  });
+  document.getElementById("btnFormExcel").addEventListener("click", baixarPlanilhaFormularios);
+  document.getElementById("btnFormZerar").addEventListener("click", function(){
+    if(!souAdminOuLocal()) return;
+    var sel = formSelecionados();
+    if(!sel.length){ mostrarErroFormularios("Selecione os formulários que deseja zerar."); return; }
+    if(!confirm("Zerar " + sel.length + " formulário(s)?\n\nTodo o conteúdo preenchido e as respostas do questionário serão apagados, e o link voltará a ficar ativo para o candidato responder novamente. Esta ação não pode ser desfeita.")) return;
+    zerarFormularios(sel, function(){
+      _formSel = {};
+      renderFormularios();
+      atualizarBlocoFicha();
+      atualizarRelatoriosSeAtiva();
+    });
+  });
+  document.getElementById("btnFormExcluir").addEventListener("click", function(){
+    if(!souAdminOuLocal()) return;
+    var sel = formSelecionados();
+    if(!sel.length){ mostrarErroFormularios("Selecione os formulários que deseja excluir."); return; }
+    if(!confirm("Excluir definitivamente " + sel.length + " formulário(s)?\n\nO registro sai do sistema e o link deixa de funcionar. Esta ação não pode ser desfeita.")) return;
+    excluirFormularios(sel, function(){
+      _formSel = {};
+      _formDetalheId = null;
+      document.getElementById("formDetalheCard").style.display = "none";
+      renderFormularios();
+      atualizarBlocoFicha();
+      atualizarRelatoriosSeAtiva();
+    });
+  });
 
   /* ================= Aba Relatórios (menu de relatórios prontos) ================= */
   function imprimirOficiosLote(lista){
@@ -9089,6 +9839,7 @@
     document.getElementById("panel-nova").classList.toggle("active", nome==="nova");
     document.getElementById("panel-candidatos").classList.toggle("active", nome==="candidatos");
     document.getElementById("panel-protocolo").classList.toggle("active", nome==="protocolo");
+    document.getElementById("panel-formularios").classList.toggle("active", nome==="formularios");
     document.getElementById("panel-relatorios").classList.toggle("active", nome==="relatorios");
     document.getElementById("panel-recepcao").classList.toggle("active", nome==="recepcao");
     document.getElementById("panel-encaminhamento").classList.toggle("active", nome==="encaminhamento");
@@ -9097,6 +9848,7 @@
     state.ativeTab = nome;
     if(nome==="dashboard"){ renderDashboardAtivo(); window.scrollTo({top:0, behavior:"instant"}); }
     if(nome==="candidatos") renderCandidatos();
+    if(nome==="formularios") renderFormularios();
     if(nome==="relatorios") voltarMenuRelatorios();
     if(nome==="recepcao"){ renderHorariosRecepcao(); renderAgendarRecepcao(); }
     if(nome==="encaminhamento"){ renderEncaminhamentos(); }
@@ -9625,9 +10377,14 @@
         state.fichas = snap.docs.map(function(doc){
           var x = doc.data(); x.id = doc.id; return x;
         });
+        state.fichasIndisponiveis = false;
         atualizarBlocoFicha();
         atualizarRelatoriosSeAtiva();
+        renderFormulariosSeAtiva();
       }, onErro);
+    }, null, function(){
+      state.fichasIndisponiveis = true;
+      atualizarBlocoFicha();
     });
     criarListenerResiliente("protocolos", function(onErro){
       return db.collection("protocolos").limit(1000).onSnapshot(function(snap){
