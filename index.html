@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Secretaria da Educação do Estado da Bahia</title>
-<meta name="gpv-build" content="2026-12-10-s">
+<meta name="gpv-build" content="2026-12-10-u">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="description" content="Formulários do candidato — Coordenação de Provimento e Movimentação.">
 <meta property="og:title" content="Secretaria da Educação do Estado da Bahia">
@@ -3910,7 +3910,9 @@
 
   function selecionarCandidato(cOriginal){
     // cópia: o CPF digitado aqui vale para esta avaliação e não altera a base de candidatos
-    var c = Object.assign({}, cOriginal);
+    /* Usa o registro mais completo do candidato: CPF, bairro e demais dados
+       cadastrais podem estar na carga da convocação e não no registro aberto. */
+    var c = Object.assign({}, enriquecerCandidato(cOriginal));
     if(!temCpf(c)){ var cpfJa = cpfConhecido(c); if(cpfJa) c.cpf = cpfJa; }
     c.convocacao = convocacaoDe(cOriginal); // a avaliação guarda a convocação do candidato
     state.candidato = c;
@@ -3921,6 +3923,9 @@
     state.respostas = {};
     _celConfirmado = false;
     document.getElementById("fichaTelefone").value = "";
+    /* O bairro já vem da planilha da convocação; o CPF entra pelo chip de identificação. */
+    var inpBairro = document.getElementById("candidatoBairro");
+    if(inpBairro) inpBairro.value = (c.cad || {}).bairro || "";
     renderQuestionario();
     atualizarProgresso();
     var avisoResp = document.getElementById("avisoRespostasCandidato");
@@ -4098,11 +4103,17 @@
     if(!c) return c;
     var temCad = c.cad && Object.keys(c.cad).length;
     if(temCad && temCpf(c)) return c;
-    var cpfC = digits(c.cpf), inscC = (c.insc || "").trim();
+    var cpfC = digits(c.cpf), inscC = (c.insc || "").trim(), nomeC = normaliza(c.nome);
     var irmaos = todosCandidatos().filter(function(x){
       if(x === c) return false;
       if(cpfC && digits(x.cpf) === cpfC) return true;
       if(inscC && (x.insc || "").trim() === inscC) return true;
+      /* Mesma pessoa cadastrada em convocações diferentes: o nome, somado ao
+         município quando ambos o têm, identifica o registro mais completo. */
+      if(nomeC && normaliza(x.nome) === nomeC){
+        var mA = normaliza(c.mun), mB = normaliza(x.mun);
+        if(!mA || !mB || mA === mB) return true;
+      }
       return false;
     });
     var rico = irmaos.filter(function(x){ return x.cad && Object.keys(x.cad).length; })[0];
@@ -4215,13 +4226,13 @@
             if(r.falhas>0){
               msg += " "+r.falhas+" falharam"+(r.primeiroErro && r.primeiroErro.code ? " ("+r.primeiroErro.code+")" : "")+".";
             }
-            document.getElementById("importStatus").textContent = msg;
+            document.getElementById("importStatus").textContent = msg + diagnosticoImportacao(importados);
           });
         }else{
           state.candidatosExtra = state.candidatosExtra.concat(importados);
           storageSet("gpv_candidatos_extra", state.candidatosExtra);
           atualizarContadorBase();
-          document.getElementById("importStatus").textContent = importados.length+" candidato(s) adicionado(s) (salvos neste navegador).";
+          document.getElementById("importStatus").textContent = importados.length+" candidato(s) adicionado(s) (salvos neste navegador)."+diagnosticoImportacao(importados);
         }
       }catch(err){
         document.getElementById("importStatus").textContent = "Não foi possível ler este arquivo.";
@@ -4231,6 +4242,20 @@
     e.target.value = "";
   });
 
+  /* Avisa quando a planilha veio sem as colunas que alimentam os formulários:
+     sem elas, o candidato teria de digitar tudo de novo. */
+  function diagnosticoImportacao(lista){
+    var semCpf = lista.filter(function(c){ return !temCpf(c); }).length;
+    var semCad = lista.filter(function(c){ return !(c.cad && Object.keys(c.cad).length); }).length;
+    var semTel = lista.filter(function(c){ return !((c.cad || {}).telefone); }).length;
+    var avisos = [];
+    if(semCpf) avisos.push(semCpf + " sem CPF");
+    if(semCad) avisos.push(semCad + " sem dados cadastrais");
+    else if(semTel) avisos.push(semTel + " sem celular");
+    if(!avisos.length) return " Todos com CPF e dados cadastrais completos.";
+    return " Atenção: " + avisos.join(", ") + ". Confira se a planilha é a oficial da convocação, " +
+           "com as colunas CPF, RG, filiação, endereço e telefone — sem elas o candidato precisará digitar tudo de novo.";
+  }
   function atualizarContadorBase(){
     var n = todosCandidatos().length;
     document.getElementById("baseCount").textContent = n+" candidatos na base";
