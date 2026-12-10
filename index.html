@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Avaliação de Perfil Vocacional — Técnico de Nível Médio [build 2026-12-10-g]</title>
+<title>Avaliação de Perfil Vocacional — Técnico de Nível Médio [build 2026-12-10-i]</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
@@ -5770,13 +5770,18 @@
     }
     carregarFichaPublica(token);
   }
+  var TOKEN_EXEMPLO = "exemplo0000000000000";
   function carregarFichaPublica(token){
     function mostrarErro(msg){
       document.getElementById("fpSubtitulo").textContent = "Link inválido";
       document.getElementById("fpConteudo").innerHTML = '<div class="fp-aviso erro">'+escapeHtml(msg)+'</div>';
     }
     function aposCarregar(dados){
-      if(!dados){ mostrarErro("Este link não é válido ou foi cancelado. Procure a Coordenação de Provimento e Movimentação (CPM)."); return; }
+      if(!dados){
+        mostrarErro("Este link não foi encontrado no sistema: ou os formulários foram excluídos pela CPM, ou o endereço foi digitado/copiado de forma incompleta. " +
+                    "Confira se abriu o link inteiro, exatamente como recebeu no WhatsApp, e procure a Coordenação de Provimento e Movimentação (CPM) para receber um novo.");
+        return;
+      }
       _fichaPublica = dados;
       _fichaPublica.id = token;
       if(fichaTravada(dados)){
@@ -5795,16 +5800,38 @@
       document.getElementById("fpSubtitulo").textContent = (c.nome||"") + (c.insc ? " · Insc. "+c.insc : "");
       renderFichaPublicaPasso(1);
     }
+    /* Link do botão de teste das Configurações: não corresponde a candidato algum. */
+    if(token === TOKEN_EXEMPLO){
+      document.getElementById("fpSubtitulo").textContent = "Mensagem de teste";
+      document.getElementById("fpConteudo").innerHTML =
+        '<div class="fp-aviso">Esta é uma <b>mensagem de teste</b> enviada pela Coordenação de Provimento e Movimentação para conferir o WhatsApp institucional. Não há formulário a preencher aqui.<br><br>' +
+        'O link verdadeiro é gerado durante o atendimento de cada candidato e abre a Ficha de Cadastro do Servidor e o Mapeamento de Perfil Funcional.</div>';
+      return;
+    }
     if(firebaseAtivo && db){
       db.collection("fichas").doc(token).get().then(function(doc){
         aposCarregar(doc.exists ? doc.data() : null);
       }).catch(function(err){
         console.error("Firestore (abrir formulário):", err);
-        mostrarErro("Não foi possível abrir o formulário agora. Verifique a conexão e tente novamente.");
+        var cod = (err && err.code) ? String(err.code) : "";
+        mostrarErro(cod === "permission-denied"
+          ? "O banco de dados recusou a abertura deste formulário (permission-denied). Avise a Coordenação de Provimento e Movimentação (CPM): as regras de segurança do Firestore precisam ser atualizadas."
+          : "Não foi possível abrir o formulário agora. Verifique a conexão e tente novamente.");
       });
     }else{
-      var lista = storageGet("gpv_fichas", []);
-      aposCarregar(lista.filter(function(f){ return f.id===token; })[0] || null);
+      /* Sem Firebase, só há o armazenamento local (modo offline de teste).
+         No celular do candidato ele está vazio: nesse caso o problema é de
+         conexão com o banco, e não um link inválido. */
+      var local = storageGet("gpv_fichas", []).filter(function(f){ return f.id === token; })[0];
+      if(local){ aposCarregar(local); return; }
+      document.getElementById("fpSubtitulo").textContent = "Sem conexão com o banco de dados";
+      document.getElementById("fpConteudo").innerHTML =
+        '<div class="fp-aviso erro">Não foi possível conectar ao banco de dados da Secretaria para abrir os seus formulários. ' +
+        'O link continua válido.<br><br>Verifique a sua conexão com a internet e toque em <b>Tentar novamente</b>. ' +
+        'Se o problema persistir, tente por outra rede (dados móveis ou outro Wi-Fi) ou avise a Coordenação de Provimento e Movimentação (CPM).</div>' +
+        '<div style="text-align:center; margin-top:16px;"><button class="btn btn-primary" type="button" id="fpTentarDeNovo">Tentar novamente</button></div>';
+      var btnRetry = document.getElementById("fpTentarDeNovo");
+      if(btnRetry) btnRetry.addEventListener("click", function(){ location.reload(); });
     }
   }
   function renderFichaPublicaPasso(passo){
@@ -6940,7 +6967,7 @@
       mensagem: document.getElementById("waMensagem").value || MENSAGEM_WHATS_PADRAO
     };
     var prazo = new Date(Date.now() + 15 * 86400000).toISOString().slice(0, 10);
-    prev.textContent = montarMensagemWhats("MARIA DA SILVA", linkDaFicha("exemplo0000000000000"), prazo);
+    prev.textContent = montarMensagemWhats("MARIA DA SILVA", linkDaFicha(TOKEN_EXEMPLO), prazo);
     state.configWhats = anterior;
   }
   function salvarConfigWhats(){
@@ -7009,7 +7036,9 @@
       modo: document.getElementById("waModo").value, setor: document.getElementById("waSetor").value.trim(),
       mensagem: document.getElementById("waMensagem").value
     };
-    abrirConversaWhats(num, montarMensagemWhats("TESTE DA CPM", linkDaFicha("exemplo0000000000000"), prazo));
+    abrirConversaWhats(num, montarMensagemWhats("TESTE DA CPM", linkDaFicha(TOKEN_EXEMPLO), prazo) +
+      "\n\n[Mensagem de teste da CPM. O link acima é apenas um exemplo e não abre formulário algum; " +
+      "o link verdadeiro é gerado no atendimento de cada candidato.]");
     state.configWhats = anterior;
   });
   ["waNumero","waNome","waSetor","waMensagem"].forEach(function(id){
