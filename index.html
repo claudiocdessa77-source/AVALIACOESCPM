@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Secretaria da Educação do Estado da Bahia</title>
-<meta name="gpv-build" content="2026-12-10-m">
+<meta name="gpv-build" content="2026-12-10-o">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="description" content="Formulários do candidato — Coordenação de Provimento e Movimentação.">
 <meta property="og:title" content="Secretaria da Educação do Estado da Bahia">
@@ -502,6 +502,11 @@
   .ficha-status.pendente{ background:var(--hibrido-soft); color:var(--hibrido); }
   .ficha-status.concluida{ background:var(--escola-soft); color:var(--escola); }
   .ficha-status.sem{ background:var(--surface); color:var(--text-muted); }
+  /* Todo texto digitado no sistema e nos formulários do candidato é registrado em
+     maiúsculas, como exige a documentação funcional. */
+  input[type="text"], input[type="tel"], input[type="search"], textarea, select{ text-transform:uppercase; }
+  input[type="email"], input[type="password"], input[data-sem-maiusculo],
+  textarea[data-sem-maiusculo], [data-sem-maiusculo] input, [data-sem-maiusculo] textarea{ text-transform:none; }
   .aviso-box{ font-size:12.5px; color:var(--text-muted); margin:6px 0; line-height:1.5; }
   .fp-rev-titulo{ font-size:13px; margin:0 0 10px; text-transform:uppercase; letter-spacing:.4px; }
   .fp-rev-linha{ display:flex; gap:12px; padding:7px 0; border-bottom:1px solid var(--border); font-size:13.5px; }
@@ -748,7 +753,7 @@
     <form id="formLogin" style="display:none">
       <div class="field">
         <label for="loginEmail">Login</label>
-        <input type="text" id="loginEmail" autocomplete="username" required>
+        <input data-sem-maiusculo type="text" id="loginEmail" autocomplete="username" required>
       </div>
       <div class="field">
         <label for="loginSenha">Senha</label>
@@ -1646,7 +1651,7 @@
       </div>
       <div class="row2">
         <div class="field"><label for="novoUsuNome">Nome completo *</label><input type="text" id="novoUsuNome"></div>
-        <div class="field"><label for="novoUsuLogin">Login *</label><input type="text" id="novoUsuLogin" autocomplete="off" placeholder="ex.: rebeca.oliveira"></div>
+        <div class="field"><label for="novoUsuLogin">Login *</label><input data-sem-maiusculo type="text" id="novoUsuLogin" autocomplete="off" placeholder="ex.: rebeca.oliveira"></div>
       </div>
       <div class="row2">
         <div class="field"><label for="novoUsuEmail">E-mail *</label><input type="email" id="novoUsuEmail" autocomplete="off"></div>
@@ -1950,6 +1955,11 @@
             <label for="waSetor">Setor / ramal informado ao candidato (opcional)</label>
             <input type="text" id="waSetor" placeholder="Ex.: CPM — 5º andar, SEC/BA" autocomplete="off">
           </div>
+        </div>
+        <div class="field">
+          <label for="waEndereco">Endereço público dos formulários (opcional)</label>
+          <input type="text" id="waEndereco" data-sem-maiusculo placeholder="https://formularios-sec.vercel.app/" autocomplete="off">
+          <div class="hint">Em branco, o link enviado ao candidato aponta para este mesmo endereço. Publicando uma cópia do sistema em um endereço separado e informando-o aqui, a mensagem do WhatsApp deixa de revelar o endereço administrativo.</div>
         </div>
         <div class="field">
           <label for="waMensagem">Mensagem padrão enviada ao candidato</label>
@@ -5465,7 +5475,7 @@
   var MAP_GRADUACOES = ["Ensino Médio Completo e/ou Curso Técnico","Bacharelado","Superior em Tecnologia","Licenciatura"];
 
   function tokenAleatorio(){
-    var bytes = new Uint8Array(16);
+    var bytes = new Uint8Array(8);
     if(window.crypto && window.crypto.getRandomValues) window.crypto.getRandomValues(bytes);
     else for(var i=0;i<bytes.length;i++) bytes[i] = Math.floor(Math.random()*256);
     return Array.prototype.map.call(bytes, function(b){ return ("0"+b.toString(36)).slice(-2); }).join("");
@@ -5491,7 +5501,17 @@
   function linkDaFicha(token){
     var base = location.origin + location.pathname;
     if(location.protocol === "file:") base = "https://avaliacoescpm.vercel.app/";
-    return base + "?ficha=" + token;
+    /* Endereço público separado, quando cadastrado: a mensagem ao candidato
+       não precisa revelar onde fica a área administrativa. */
+    var publico = (state.configWhats && state.configWhats.endereco || "").trim();
+    if(publico){
+      if(!/^https?:\/\//i.test(publico)) publico = "https://" + publico;
+      base = publico.replace(/[?#].*$/, "");
+      if(base.slice(-1) !== "/" && base.indexOf(".html") === -1) base += "/";
+    }
+    /* Endereço o mais curto possível: o WhatsApp não permite esconder a URL atrás
+       de um texto, então o que se pode reduzir é o seu tamanho. */
+    return base + "?f=" + token;
   }
   function telefoneWhats(valor){
     var d = digits(valor);
@@ -7052,8 +7072,8 @@
      ================================================================ */
   var MENSAGEM_WHATS_PADRAO =
     "Olá, {nome}! Aqui é da {remetente}, da Secretaria da Educação do Estado da Bahia.\n\n" +
-    "Para concluir o seu atendimento, preencha os dois formulários no link abaixo, pelo próprio celular:\n" +
-    "{link}\n\n" +
+    "Para concluir o seu atendimento, preencha os dois formulários pelo próprio celular.\n\n" +
+    "👉 CLIQUE AQUI:\n{link}\n\n" +
     "São a Ficha de Cadastro do Servidor e o Mapeamento de Perfil Funcional. Ao final você confere tudo antes de enviar; " +
     "depois do envio definitivo o link é encerrado.\n\n" +
     "Em caso de dúvida, responda a esta mesma conversa: este é o WhatsApp oficial da CPM ({numero}).";
@@ -7065,6 +7085,7 @@
       nome: c.nome || "Coordenação de Provimento e Movimentação (CPM)",
       modo: c.modo === "app" ? "app" : "web",
       setor: c.setor || "",
+      endereco: c.endereco || "",
       mensagem: c.mensagem || MENSAGEM_WHATS_PADRAO,
       salvoPor: c.salvoPor || null,
       salvoEm: c.salvoEm || ""
@@ -7110,9 +7131,10 @@
     document.getElementById("waNome").value = cfg.nome;
     document.getElementById("waModo").value = cfg.modo;
     document.getElementById("waSetor").value = cfg.setor;
+    document.getElementById("waEndereco").value = cfg.endereco;
     document.getElementById("waMensagem").value = cfg.mensagem;
     var adm = souAdminOuLocal();
-    ["waNumero","waNome","waModo","waSetor","waMensagem"].forEach(function(id){
+    ["waNumero","waNome","waModo","waSetor","waEndereco","waMensagem"].forEach(function(id){
       document.getElementById(id).disabled = !adm;
     });
     document.getElementById("btnSalvarWhats").style.display = adm ? "" : "none";
@@ -7134,6 +7156,7 @@
       nome: document.getElementById("waNome").value.trim() || "Coordenação de Provimento e Movimentação (CPM)",
       modo: document.getElementById("waModo").value,
       setor: document.getElementById("waSetor").value.trim(),
+      endereco: document.getElementById("waEndereco").value.trim(),
       mensagem: document.getElementById("waMensagem").value || MENSAGEM_WHATS_PADRAO
     };
     prev.textContent = montarMensagemWhats("MARIA DA SILVA", linkDaFicha(TOKEN_EXEMPLO));
@@ -7155,6 +7178,7 @@
       nome: document.getElementById("waNome").value.trim() || "Coordenação de Provimento e Movimentação (CPM)",
       modo: document.getElementById("waModo").value,
       setor: document.getElementById("waSetor").value.trim(),
+      endereco: document.getElementById("waEndereco").value.trim(),
       mensagem: document.getElementById("waMensagem").value || MENSAGEM_WHATS_PADRAO,
       salvoPor: quemSouEu(),
       salvoEm: hojeISO()
@@ -7202,6 +7226,7 @@
     state.configWhats = {
       numero: num, nome: document.getElementById("waNome").value.trim(),
       modo: document.getElementById("waModo").value, setor: document.getElementById("waSetor").value.trim(),
+      endereco: document.getElementById("waEndereco").value.trim(),
       mensagem: document.getElementById("waMensagem").value
     };
     abrirConversaWhats(num, montarMensagemWhats("TESTE DA CPM", linkDaFicha(TOKEN_EXEMPLO)) +
@@ -7209,7 +7234,7 @@
       "o link verdadeiro é gerado no atendimento de cada candidato.]");
     state.configWhats = anterior;
   });
-  ["waNumero","waNome","waSetor","waMensagem"].forEach(function(id){
+  ["waNumero","waNome","waSetor","waEndereco","waMensagem"].forEach(function(id){
     document.getElementById(id).addEventListener("input", atualizarPreviaWhats);
   });
   document.getElementById("waModo").addEventListener("change", atualizarPreviaWhats);
@@ -11540,7 +11565,26 @@
     if("scrollRestoration" in history) history.scrollRestoration = "manual";
     window.scrollTo(0,0);
     /* Link enviado ao candidato: a página abre direto nos formulários, sem login. */
-    var tokenFicha = (location.search.match(/[?&]ficha=([A-Za-z0-9_-]+)/) || [])[1];
+    /* Converte para maiúsculas tudo o que for digitado, preservando a posição do cursor.
+       Ficam de fora e-mail, senha e os campos marcados com data-sem-maiusculo (login). */
+    document.addEventListener("input", function(ev){
+      var el = ev.target;
+      if(!el || !el.tagName) return;
+      var tag = el.tagName.toLowerCase();
+      if(tag !== "input" && tag !== "textarea") return;
+      var tipo = (el.getAttribute("type") || "text").toLowerCase();
+      if(["password","email","date","number","time","color","file","checkbox","radio","range"].indexOf(tipo) >= 0) return;
+      if(el.hasAttribute("data-sem-maiusculo") || (el.closest && el.closest("[data-sem-maiusculo]"))) return;
+      var v = el.value;
+      if(typeof v !== "string") return;
+      var vu = v.toUpperCase();
+      if(v === vu) return;
+      var ini = el.selectionStart, fim = el.selectionEnd;
+      el.value = vu;
+      try{ el.setSelectionRange(ini, fim); }catch(e){}
+    }, true);
+
+    var tokenFicha = (location.search.match(/[?&](?:ficha|f)=([A-Za-z0-9_-]+)/) || [])[1];
     if(!tokenFicha){
       /* Recarga da página depois que o endereço foi limpo. */
       try{ tokenFicha = sessionStorage.getItem("gpv_ficha_token") || ""; }catch(e){ tokenFicha = ""; }
