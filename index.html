@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Avaliação de Perfil Vocacional — Técnico de Nível Médio [build 2026-12-10-f]</title>
+<title>Avaliação de Perfil Vocacional — Técnico de Nível Médio [build 2026-12-10-g]</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
@@ -6977,7 +6977,10 @@
         .then(depois)
         .catch(function(err){
           console.error("Firestore (config whatsapp):", err);
-          erroEl.textContent = "Não foi possível salvar: " + ((err && err.message) || "erro no Firebase") + ".";
+          var cod = (err && err.code) ? String(err.code) : "";
+          erroEl.textContent = (cod === "permission-denied")
+            ? "O banco de dados recusou a gravação (permission-denied). Falta a regra do documento config/whatsapp no Firestore, ou o seu usuário não está com perfil de administrador. Publique a versão mais recente do arquivo firestore.rules no console do Firebase e tente novamente."
+            : "Não foi possível salvar: " + ((err && err.message) || "erro no Firebase") + ".";
           erroEl.style.display = "block";
         });
     }else{
