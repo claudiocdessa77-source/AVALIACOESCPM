@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Secretaria da Educação do Estado da Bahia</title>
-<meta name="gpv-build" content="2026-12-10-u">
+<meta name="gpv-build" content="2026-12-10-v">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="description" content="Formulários do candidato — Coordenação de Provimento e Movimentação.">
 <meta property="og:title" content="Secretaria da Educação do Estado da Bahia">
@@ -1177,6 +1177,12 @@
           <input type="file" id="fileImportar" accept=".xlsx,.xls,.csv" style="display:none">
           <span class="count" id="importStatus"></span>
         </div>
+        <div class="import-row" style="margin-top:8px;">
+          <button class="btn btn-sm" type="button" id="btnAtualizarCadastro">Completar dados cadastrais pela planilha</button>
+          <input type="file" id="fileAtualizarCadastro" accept=".xlsx,.xls,.csv" style="display:none">
+          <span class="count" id="atualizarCadStatus"></span>
+        </div>
+        <p class="pcd-base-legal">Para candidatos que já estão na base: lê a planilha oficial e completa CPF, RG, filiação, endereço, bairro, telefone e demais dados cadastrais, sem duplicar candidatos nem refazer a convocação.</p>
       </div>
     </div>
 
@@ -4256,6 +4262,113 @@
     return " Atenção: " + avisos.join(", ") + ". Confira se a planilha é a oficial da convocação, " +
            "com as colunas CPF, RG, filiação, endereço e telefone — sem elas o candidato precisará digitar tudo de novo.";
   }
+  /* ================================================================
+     Completar dados cadastrais de quem já está na base
+     Quando a convocação foi carregada com uma planilha incompleta, os
+     candidatos existem mas sem CPF nem dados para os formulários. Esta
+     carga apenas completa os registros, pareando por inscrição, CPF ou
+     nome — nenhum candidato é criado ou duplicado.
+     ================================================================ */
+  function atualizarCadastroDaPlanilha(rows){
+    var porInsc = {}, porCpf = {}, porNome = {};
+    (state.candidatosExtra || []).forEach(function(c){
+      var i = (c.insc || "").trim();
+      var p = digits(c.cpf);
+      var n = normaliza(c.nome);
+      if(i) porInsc[i] = c;
+      if(p) porCpf[p] = c;
+      if(n && !porNome[n]) porNome[n] = c;
+    });
+    var atualizados = [], semPar = 0, jaCompletos = 0;
+    rows.forEach(function(r){
+      var keys = Object.keys(r);
+      function pick(nomes){
+        for(var i = 0; i < keys.length; i++){
+          var kn = normaliza(keys[i]);
+          for(var j = 0; j < nomes.length; j++){
+            if(kn.indexOf(nomes[j]) !== -1) return r[keys[i]];
+          }
+        }
+        return "";
+      }
+      var insc = String(pick(["inscricao", "nº da inscricao", "no da inscricao"]) || "").trim();
+      var cpf = String(pick(["cpf"]) || "").trim();
+      var nome = String(pick(["nome"]) || "").trim();
+      var alvo = (insc && porInsc[insc]) || (digits(cpf) && porCpf[digits(cpf)]) || (nome && porNome[normaliza(nome)]);
+      if(!alvo){ semPar++; return; }
+      var cad = cadastroDaPlanilha(pick);
+      var mudou = false;
+      var dados = {};
+      if(cad && JSON.stringify(alvo.cad || {}) !== JSON.stringify(cad)){ dados.cad = cad; mudou = true; }
+      if(cpf && digits(alvo.cpf) !== digits(cpf)){ dados.cpf = cpf; mudou = true; }
+      if(!mudou){ jaCompletos++; return; }
+      atualizados.push({ alvo: alvo, dados: dados });
+    });
+    return { atualizados: atualizados, semPar: semPar, jaCompletos: jaCompletos };
+  }
+  document.getElementById("btnAtualizarCadastro").addEventListener("click", function(){
+    document.getElementById("fileAtualizarCadastro").click();
+  });
+  document.getElementById("fileAtualizarCadastro").addEventListener("change", function(e){
+    var file = e.target.files[0];
+    if(!file) return;
+    var statusEl = document.getElementById("atualizarCadStatus");
+    statusEl.textContent = "Lendo a planilha…";
+    var reader = new FileReader();
+    reader.onload = function(evt){
+      try{
+        var wb = XLSX.read(evt.target.result, {type:"array"});
+        var ws = wb.Sheets[wb.SheetNames[0]];
+        var rows = XLSX.utils.sheet_to_json(ws, {defval:""});
+        var r = atualizarCadastroDaPlanilha(rows);
+        if(!r.atualizados.length){
+          statusEl.textContent = r.jaCompletos
+            ? r.jaCompletos + " candidato(s) já estavam completos; nada a atualizar." +
+              (r.semPar ? " " + r.semPar + " linha(s) da planilha não correspondem a candidatos da base." : "")
+            : "Nenhum candidato da base corresponde às linhas desta planilha. Confira se é a planilha da convocação já carregada.";
+          return;
+        }
+        statusEl.textContent = "Atualizando " + r.atualizados.length + " candidato(s)…";
+        if(firebaseAtivo && db){
+          var feitos = 0, falhas = 0, primeiroErro = null;
+          var promessas = r.atualizados.map(function(item){
+            if(!item.alvo.id){
+              /* Candidato da base embutida: entra como registro próprio já completo. */
+              var novo = Object.assign({}, item.alvo, item.dados);
+              delete novo.id;
+              return db.collection("candidatosExtra").add(novo)
+                .then(function(){ feitos++; })
+                .catch(function(err){ falhas++; primeiroErro = primeiroErro || err; });
+            }
+            return db.collection("candidatosExtra").doc(item.alvo.id).update(item.dados)
+              .then(function(){ feitos++; })
+              .catch(function(err){ falhas++; primeiroErro = primeiroErro || err; });
+          });
+          Promise.all(promessas).then(function(){
+            var msg = feitos + " candidato(s) atualizado(s).";
+            if(r.jaCompletos) msg += " " + r.jaCompletos + " já estavam completos.";
+            if(r.semPar) msg += " " + r.semPar + " linha(s) sem correspondência na base.";
+            if(falhas) msg += " " + falhas + " falharam" + (primeiroErro && primeiroErro.code ? " (" + primeiroErro.code + ")" : "") + ".";
+            statusEl.textContent = msg;
+          });
+        }else{
+          r.atualizados.forEach(function(item){ Object.assign(item.alvo, item.dados); });
+          storageSet("gpv_candidatos_extra", state.candidatosExtra);
+          var msg = r.atualizados.length + " candidato(s) atualizado(s) neste navegador.";
+          if(r.jaCompletos) msg += " " + r.jaCompletos + " já estavam completos.";
+          if(r.semPar) msg += " " + r.semPar + " linha(s) sem correspondência na base.";
+          statusEl.textContent = msg;
+          atualizarContadorBase();
+        }
+      }catch(err){
+        console.error("Atualizar cadastro:", err);
+        statusEl.textContent = "Não foi possível ler este arquivo.";
+      }
+    };
+    reader.readAsArrayBuffer(file);
+    e.target.value = "";
+  });
+
   function atualizarContadorBase(){
     var n = todosCandidatos().length;
     document.getElementById("baseCount").textContent = n+" candidatos na base";
