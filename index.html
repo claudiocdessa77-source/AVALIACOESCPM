@@ -3,7 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Avaliação de Perfil Vocacional — Técnico de Nível Médio [build 2026-12-10-k]</title>
+<title>Secretaria da Educação do Estado da Bahia</title>
+<meta name="gpv-build" content="2026-12-10-m">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="description" content="Formulários do candidato — Coordenação de Provimento e Movimentação.">
+<meta property="og:title" content="Secretaria da Educação do Estado da Bahia">
+<meta property="og:description" content="Formulários do candidato — Coordenação de Provimento e Movimentação.">
+<meta property="og:site_name" content="Secretaria da Educação do Estado da Bahia">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
@@ -497,6 +503,11 @@
   .ficha-status.concluida{ background:var(--escola-soft); color:var(--escola); }
   .ficha-status.sem{ background:var(--surface); color:var(--text-muted); }
   .aviso-box{ font-size:12.5px; color:var(--text-muted); margin:6px 0; line-height:1.5; }
+  .fp-rev-titulo{ font-size:13px; margin:0 0 10px; text-transform:uppercase; letter-spacing:.4px; }
+  .fp-rev-linha{ display:flex; gap:12px; padding:7px 0; border-bottom:1px solid var(--border); font-size:13.5px; }
+  .fp-rev-linha:last-child{ border-bottom:0; }
+  .fp-rev-linha .rot{ flex:0 0 42%; color:var(--text-muted); font-size:12.5px; }
+  .fp-rev-linha .val{ flex:1 1 auto; font-weight:600; word-break:break-word; }
   #waMensagem{ width:100%; box-sizing:border-box; resize:vertical; min-height:180px;
     font-family:var(--font-mono); font-size:12.5px; line-height:1.6; padding:10px 12px;
     border:1px solid var(--border); border-radius:var(--radius-sm); background:var(--surface);
@@ -935,16 +946,10 @@
       <div class="ficha-box" id="fichaBox" style="display:none;">
         <h3>Formulários do candidato <span class="ficha-status sem" id="fichaStatus">não enviados</span></h3>
         <p class="pcd-base-legal" style="margin:0 0 10px;">Envia ao candidato, pelo WhatsApp, um link com a Ficha de Cadastro do Servidor e o Mapeamento de Perfil Funcional para preencher no celular. Ao concluir, os dados voltam para o sistema e os dois formulários ficam prontos para impressão e assinatura.</p>
-        <div class="row2">
-          <div class="field">
-            <label for="fichaTelefone">WhatsApp do candidato</label>
-            <input type="tel" id="fichaTelefone" inputmode="numeric" placeholder="(71) 9 0000-0000" autocomplete="off">
-          </div>
-          <div class="field">
-            <label for="fichaValidade">Prazo máximo do link</label>
-            <input type="date" id="fichaValidade">
-            <div class="pcd-base-legal" style="margin-top:4px;">O link encerra no envio definitivo do candidato; este prazo vale se ele não enviar.</div>
-          </div>
+        <div class="field">
+          <label for="fichaTelefone">WhatsApp do candidato</label>
+          <input type="tel" id="fichaTelefone" inputmode="numeric" placeholder="(71) 9 0000-0000" autocomplete="off">
+          <div class="pcd-base-legal" style="margin-top:4px;">O link fica disponível até o candidato preencher, revisar e enviar; o envio definitivo o encerra.</div>
         </div>
         <div class="field-erro" id="fichaErro" style="display:none;"></div>
         <div class="aviso-box" id="fichaRemetente"></div>
@@ -1949,7 +1954,7 @@
         <div class="field">
           <label for="waMensagem">Mensagem padrão enviada ao candidato</label>
           <textarea id="waMensagem" rows="9"></textarea>
-          <div class="hint">Variáveis disponíveis: <b>{nome}</b> (candidato), <b>{link}</b> (endereço do formulário), <b>{prazo}</b> (data-limite), <b>{remetente}</b> (nome acima), <b>{numero}</b> (WhatsApp institucional), <b>{setor}</b>. O link é sempre incluído, mesmo que {link} seja retirado do texto.</div>
+          <div class="hint">Variáveis disponíveis: <b>{nome}</b> (candidato), <b>{link}</b> (endereço do formulário), <b>{prazo}</b> (momento do envio definitivo), <b>{remetente}</b> (nome acima), <b>{numero}</b> (WhatsApp institucional), <b>{setor}</b>. O link é sempre incluído, mesmo que {link} seja retirado do texto.</div>
         </div>
         <div class="aviso-box" id="waAvisoConta"></div>
         <div class="field-erro" id="waErro" style="display:none;"></div>
@@ -5536,7 +5541,7 @@
     if(f){
       linkEl.style.display = "block";
       linkEl.textContent = concluida
-        ? "Link encerrado no envio" + (f.revisoes ? " (após 1 revisão do candidato)" : "") + "."
+        ? "Link encerrado no envio definitivo do candidato."
         : "Link gerado e enviado por WhatsApp — endereço oculto por segurança.";
     }else{ linkEl.style.display = "none"; linkEl.textContent = ""; }
     /* Remetente padrão: a conta institucional cadastrada em Configurações. */
@@ -5578,10 +5583,6 @@
     if(f && f.telefone && !document.getElementById("fichaTelefone").value){
       document.getElementById("fichaTelefone").value = f.telefone;
     }
-    if(!document.getElementById("fichaValidade").value){
-      var d = new Date(); d.setDate(d.getDate()+15);
-      document.getElementById("fichaValidade").value = d.toISOString().slice(0,10);
-    }
     document.getElementById("fichaTelefone").disabled = !!(concluida && fichaTravada(f));
   }
   function enviarFichaWhatsApp(){
@@ -5613,7 +5614,6 @@
       mapeamento: {}
     };
     ficha.telefone = document.getElementById("fichaTelefone").value.trim();
-    ficha.validaAte = document.getElementById("fichaValidade").value || "";
     ficha.candidato = {
       nome: c.nome||"", cpf: c.cpf||"", insc: c.insc||"", mun: c.mun||"",
       nte: c.nte||"", convocacao: convocacaoDe(c), formacao: c.formacao||""
@@ -5631,7 +5631,7 @@
       }
       atualizarBlocoFicha();
       /* A mensagem e o remetente saem da conta institucional cadastrada em Configurações. */
-      abrirConversaWhats(ficha.telefone, montarMensagemWhats(c.nome, linkDaFicha(ficha.id), ficha.validaAte));
+      abrirConversaWhats(ficha.telefone, montarMensagemWhats(c.nome, linkDaFicha(ficha.id)));
     });
   }
   document.getElementById("btnEnviarFichaWhats").addEventListener("click", enviarFichaWhatsApp);
@@ -5845,6 +5845,10 @@
         firebaseAtivo = true;
       }catch(e){ console.error("Firebase (modo formulário):", e); }
     }
+    /* O candidato não precisa ver o endereço: o token sai da barra de endereços
+       e fica guardado só nesta aba, de modo que recarregar a página continue funcionando. */
+    try{ sessionStorage.setItem("gpv_ficha_token", token); }catch(e){}
+    try{ history.replaceState({}, "", location.pathname); }catch(e){}
     carregarFichaPublica(token);
   }
   var TOKEN_EXEMPLO = "exemplo0000000000000";
@@ -5867,10 +5871,6 @@
           '<div class="fp-card fp-fim"><div class="marca">✓</div><h2>Formulários já enviados</h2>'+
           '<p class="ajuda" style="margin-top:8px;">Seus formulários foram enviados em '+fmtDataBR(dados.concluidaEm)+
           ' e este link foi encerrado. Qualquer correção será feita pela Coordenação de Provimento e Movimentação durante o seu atendimento.</p></div>';
-        return;
-      }
-      if(dados.validaAte && hojeISO() > dados.validaAte){
-        mostrarErro("Este link expirou em "+fmtDataBR(dados.validaAte)+". Entre em contato com a CPM para receber um novo.");
         return;
       }
       var c = dados.candidato || {};
@@ -5919,24 +5919,98 @@
     var passos = '<div class="fp-passos">'+
       '<div class="fp-passo '+(passo===1 ? "ativo" : "ok")+'">1. Cadastro</div>'+
       '<div class="fp-passo '+(passo===2 ? "ativo" : (passo>2 ? "ok" : ""))+'">2. Perfil</div>'+
-      '<div class="fp-passo '+(passo===3 ? "ok" : "")+'">3. Envio</div>'+
+      '<div class="fp-passo '+(passo===3 ? "ativo" : (passo>3 ? "ok" : ""))+'">3. Revisão</div>'+
+      '<div class="fp-passo '+(passo===4 ? "ok" : "")+'">4. Envio</div>'+
       '</div>';
     if(passo===3){
-      var travada = fichaTravada(_fichaPublica);
+      /* Revisão: o candidato confere tudo o que preencheu antes do envio definitivo. */
+      el.innerHTML = passos +
+        '<div class="fp-aviso">Confira os dados abaixo com atenção. Se encontrar algum erro, toque em <b>Corrigir informações</b>. '+
+        'Depois de confirmar o envio, <b>este link será encerrado</b> e as correções passarão a ser feitas pela CPM no seu atendimento.</div>' +
+        htmlRevisaoFicha() +
+        '<div class="fp-acoes">'+
+          '<button class="btn" type="button" id="fpCorrigir">Corrigir informações</button>'+
+          '<button class="btn btn-primary" type="button" id="fpConfirmar">Está tudo certo — enviar</button>'+
+        '</div>'+
+        '<div class="field-erro" id="fpErro" style="display:none;"></div>';
+      document.getElementById("fpCorrigir").addEventListener("click", function(){ renderFichaPublicaPasso(1); });
+      document.getElementById("fpConfirmar").addEventListener("click", function(){
+        gravarFichaPublica(true, function(){ renderFichaPublicaPasso(4); });
+      });
+      return;
+    }
+    if(passo===4){
       el.innerHTML = '<div class="fp-card fp-fim"><div class="marca">✓</div>'+
         '<h2>Formulários enviados</h2>'+
         '<p class="ajuda" style="margin-top:8px;">Obrigado! Os dados chegaram à Coordenação de Provimento e Movimentação. '+
         'Os formulários serão impressos no seu atendimento para assinatura. Você pode fechar esta página.</p>'+
-        (travada
-          ? '<p class="ajuda" style="margin-top:10px;"><strong>Este link foi encerrado.</strong> Se precisar corrigir algum dado, avise a CPM no seu atendimento.</p>'
-          : '<p class="ajuda" style="margin-top:10px;">Você ainda pode conferir e corrigir <strong>uma única vez</strong>. Depois de reenviar, o link é encerrado.</p>'+
-            '<button class="btn btn-sm" type="button" id="fpRevisar" style="margin-top:14px;">Revisar o que preenchi</button>')+
+        '<p class="ajuda" style="margin-top:10px;"><strong>Este link foi encerrado.</strong> '+
+        'Se precisar corrigir algum dado, avise a CPM no seu atendimento.</p>'+
         '</div>';
-      if(!travada) document.getElementById("fpRevisar").addEventListener("click", function(){ renderFichaPublicaPasso(1); });
       return;
     }
     el.innerHTML = passos + (passo===1 ? htmlFichaCadastro(concluida) : htmlMapeamento(concluida));
     ligarEventosFichaPublica(passo);
+  }
+  /* Resumo do que o candidato preencheu, para conferência antes do envio.
+     O resultado do perfil não é exibido: ele é de uso exclusivo da CPM. */
+  function htmlRevisaoFicha(){
+    var f = _fichaPublica.ficha || {};
+    var m = _fichaPublica.mapeamento || {};
+    function linha(rot, val){
+      return '<div class="fp-rev-linha"><span class="rot">' + escapeHtml(rot) + "</span>" +
+                '<span class="val">' + (val ? escapeHtml(val) : "—") + "</span></div>";
+    }
+    function bloco(titulo, linhas){
+      return '<div class="fp-card"><h3 class="fp-rev-titulo">' + escapeHtml(titulo) + "</h3>" + linhas.join("") + "</div>";
+    }
+    var pessoais = bloco("Dados pessoais", [
+      linha("Nome completo", f.nome),
+      linha("Nome do pai", f.nomePai),
+      linha("Nome da mãe", f.nomeMae),
+      linha("Data de nascimento", f.nascimento ? fmtDataBR(f.nascimento) : ""),
+      linha("Sexo", f.sexo),
+      linha("Estado civil", f.estadoCivil),
+      linha("Grupo sanguíneo / fator RH", [f.grupoSanguineo, f.fatorRh].filter(Boolean).join(" ")),
+      linha("Nacionalidade", f.nacionalidade),
+      linha("Naturalidade / UF", [f.naturalidade, f.uf].filter(Boolean).join(" / ")),
+      linha("Etnia", f.etnia)
+    ]);
+    var docs = bloco("Documentação", [
+      linha("CPF", f.cpf),
+      linha("PIS / PASEP", f.pisPasep),
+      linha("RG", f.rg),
+      linha("Órgão expedidor / UF / emissão", [f.orgaoExpedidor, f.ufRg, f.emissaoRg ? fmtDataBR(f.emissaoRg) : ""].filter(Boolean).join(" · ")),
+      linha("Título de eleitor", f.tituloEleitor),
+      linha("Seção / zona / UF", [f.secao, f.zona, f.ufTitulo].filter(Boolean).join(" · ")),
+      linha("Certificado militar", f.certificadoMilitar),
+      linha("Carteira de trabalho", [f.ctpsNumero, f.ctpsSerie].filter(Boolean).join(" · "))
+    ]);
+    var endereco = bloco("Endereço e contato", [
+      linha("Endereço residencial", f.endereco),
+      linha("Bairro", f.bairro),
+      linha("Município / CEP", [f.municipio, f.cep].filter(Boolean).join(" · ")),
+      linha("Telefone", f.telefone),
+      linha("E-mail", f.email)
+    ]);
+    var banco = bloco("Instrução e dados bancários", [
+      linha("Grau de instrução", f.grauInstrucao),
+      linha("Formação profissional", f.formacaoProfissional),
+      linha("Banco / agência", [f.banco, f.agencia].filter(Boolean).join(" · ")),
+      linha("Conta", f.conta)
+    ]);
+    var exps = [];
+    FICHA_EXPERIENCIAS.forEach(function(e){
+      var it = (m.experiencias || {})[e.id];
+      if(it && it.marcada) exps.push(e.label + (it.anos ? " (" + it.anos + ")" : ""));
+    });
+    var perfil = bloco("Mapeamento de Perfil Funcional", [
+      linha("Nome", m.nome),
+      linha("Graduação / formação", m.graduacao),
+      linha("Experiências assinaladas", exps.length ? exps.join("; ") : "nenhuma"),
+      linha("Afirmações de aptidão", Object.keys(m.aptidoes || {}).length + " de " + MAP_AFIRMACOES.length + " respondidas")
+    ]);
+    return pessoais + docs + endereco + banco + perfil;
   }
   function htmlFichaCadastro(jaEnviada){
     var f = _fichaPublica.ficha || {};
@@ -6092,7 +6166,7 @@
     '<div class="field-erro" id="fpErro" style="display:none;"></div>'+
     '<div class="fp-acoes">'+
       '<button class="btn" type="button" id="fpVoltar">Voltar</button>'+
-      '<button class="btn btn-primary" type="button" id="fpEnviar">Enviar formulários</button>'+
+      '<button class="btn btn-primary" type="button" id="fpEnviar">Revisar e enviar</button>'+
     '</div>';
     return html;
   }
@@ -6146,7 +6220,6 @@
       });
       var btnEnviar = document.getElementById("fpEnviar");
       if(_fpModoCorrecao) btnEnviar.textContent = "Salvar correção";
-      else if((_fichaPublica.revisoes||0) >= 1 || _fichaPublica.status==="concluida") btnEnviar.textContent = "Reenviar e encerrar";
       btnEnviar.addEventListener("click", function(){
         var m = coletarMapeamento();
         var erroEl = document.getElementById("fpErro");
@@ -6164,7 +6237,12 @@
         }
         erroEl.style.display = "none";
         _fichaPublica.mapeamento = m;
-        gravarFichaPublica(true, function(){ renderFichaPublicaPasso(3); });
+        /* Guarda o preenchimento e leva à conferência; o envio definitivo é confirmado lá. */
+        if(_fpModoCorrecao){
+          gravarFichaPublica(true, function(){ renderFichaPublicaPasso(4); });
+        }else{
+          gravarFichaPublica(false, function(){ renderFichaPublicaPasso(3); });
+        }
       });
     }
   }
@@ -6235,12 +6313,10 @@
         dados.corrigidoPor = (quemSouEu()||{}).nome || "";
         dados.corrigidoEm = hojeISO();
       }else{
-        var jaEnviouAntes = !!_fichaPublica.concluidaEm;
+        /* O candidato já conferiu na tela de revisão: o envio definitivo encerra o link. */
         dados.concluidaEm = hojeISO();
-        dados.revisoes = (_fichaPublica.revisoes||0) + (jaEnviouAntes ? 1 : 0);
-        dados.travada = dados.revisoes >= 1;   // uma revisão e o link é encerrado
-        _fichaPublica.revisoes = dados.revisoes;
-        _fichaPublica.travada = dados.travada;
+        dados.travada = true;
+        _fichaPublica.travada = true;
       }
       _fichaPublica.concluidaEm = dados.concluidaEm;
     }
@@ -6978,7 +7054,8 @@
     "Olá, {nome}! Aqui é da {remetente}, da Secretaria da Educação do Estado da Bahia.\n\n" +
     "Para concluir o seu atendimento, preencha os dois formulários no link abaixo, pelo próprio celular:\n" +
     "{link}\n\n" +
-    "São a Ficha de Cadastro do Servidor e o Mapeamento de Perfil Funcional. O link fica disponível até {prazo}.\n\n" +
+    "São a Ficha de Cadastro do Servidor e o Mapeamento de Perfil Funcional. Ao final você confere tudo antes de enviar; " +
+    "depois do envio definitivo o link é encerrado.\n\n" +
     "Em caso de dúvida, responda a esta mesma conversa: este é o WhatsApp oficial da CPM ({numero}).";
 
   function configWhats(){
@@ -6993,12 +7070,12 @@
       salvoEm: c.salvoEm || ""
     };
   }
-  function montarMensagemWhats(nomeCandidato, link, prazoISO){
+  function montarMensagemWhats(nomeCandidato, link){
     var cfg = configWhats();
     var texto = cfg.mensagem
       .replace(/\{nome\}/g, nomeCandidato || "")
       .replace(/\{link\}/g, link || "")
-      .replace(/\{prazo\}/g, prazoISO ? fmtDataBR(prazoISO) : "o fim do prazo informado pela CPM")
+      .replace(/\{prazo\}/g, "o seu envio definitivo")
       .replace(/\{remetente\}/g, cfg.nome)
       .replace(/\{numero\}/g, cfg.numero ? formatarTelefoneBR(cfg.numero) : "informado no atendimento")
       .replace(/\{setor\}/g, cfg.setor);
@@ -7059,8 +7136,7 @@
       setor: document.getElementById("waSetor").value.trim(),
       mensagem: document.getElementById("waMensagem").value || MENSAGEM_WHATS_PADRAO
     };
-    var prazo = new Date(Date.now() + 15 * 86400000).toISOString().slice(0, 10);
-    prev.textContent = montarMensagemWhats("MARIA DA SILVA", linkDaFicha(TOKEN_EXEMPLO), prazo);
+    prev.textContent = montarMensagemWhats("MARIA DA SILVA", linkDaFicha(TOKEN_EXEMPLO));
     state.configWhats = anterior;
   }
   function salvarConfigWhats(){
@@ -7121,7 +7197,6 @@
       e.style.display = "block";
       return;
     }
-    var prazo = new Date(Date.now() + 15 * 86400000).toISOString().slice(0, 10);
     var anterior = state.configWhats;
     atualizarPreviaWhats();
     state.configWhats = {
@@ -7129,7 +7204,7 @@
       modo: document.getElementById("waModo").value, setor: document.getElementById("waSetor").value.trim(),
       mensagem: document.getElementById("waMensagem").value
     };
-    abrirConversaWhats(num, montarMensagemWhats("TESTE DA CPM", linkDaFicha(TOKEN_EXEMPLO), prazo) +
+    abrirConversaWhats(num, montarMensagemWhats("TESTE DA CPM", linkDaFicha(TOKEN_EXEMPLO)) +
       "\n\n[Mensagem de teste da CPM. O link acima é apenas um exemplo e não abre formulário algum; " +
       "o link verdadeiro é gerado no atendimento de cada candidato.]");
     state.configWhats = anterior;
@@ -11466,6 +11541,17 @@
     window.scrollTo(0,0);
     /* Link enviado ao candidato: a página abre direto nos formulários, sem login. */
     var tokenFicha = (location.search.match(/[?&]ficha=([A-Za-z0-9_-]+)/) || [])[1];
+    if(!tokenFicha){
+      /* Recarga da página depois que o endereço foi limpo. */
+      try{ tokenFicha = sessionStorage.getItem("gpv_ficha_token") || ""; }catch(e){ tokenFicha = ""; }
+    }
+    /* Título completo apenas dentro do sistema: a pré-visualização de links do
+       WhatsApp lê o HTML sem executar JavaScript e continua vendo o título neutro. */
+    if(!tokenFicha){
+      var mb = document.querySelector('meta[name="gpv-build"]');
+      document.title = "Avaliação de Perfil Vocacional — Técnico de Nível Médio" +
+        (mb ? " [build " + mb.getAttribute("content") + "]" : "");
+    }
     if(tokenFicha){ iniciarModoFichaPublica(tokenFicha); return; }
     document.getElementById("dataAvaliacao").value = hojeISO();
     document.getElementById("encData").value = hojeISO();
