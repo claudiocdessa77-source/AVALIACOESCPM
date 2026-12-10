@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Avaliação de Perfil Vocacional — Técnico de Nível Médio [build 2026-12-10-b]</title>
+<title>Avaliação de Perfil Vocacional — Técnico de Nível Médio [build 2026-12-10-d]</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
@@ -497,6 +497,10 @@
   .ficha-status.concluida{ background:var(--escola-soft); color:var(--escola); }
   .ficha-status.sem{ background:var(--surface); color:var(--text-muted); }
   .aviso-box{ font-size:12.5px; color:var(--text-muted); margin:6px 0; line-height:1.5; }
+  .exc-opcao{ display:flex; gap:10px; align-items:flex-start; padding:10px 12px; margin-bottom:8px;
+    border:1px solid var(--border); border-radius:var(--radius-sm); font-size:12.5px; line-height:1.45;
+    font-weight:400; cursor:pointer; }
+  .exc-opcao input{ margin-top:2px; flex:0 0 auto; }
   .ficha-link{ font-family:var(--font-mono); font-size:11.5px; word-break:break-all; color:var(--text-muted); margin-top:6px; }
 
   /* ---------- Página pública dos formulários (celular) ---------- */
@@ -559,14 +563,17 @@
   .form-doc .fd-cab .l2{ font-size:9pt; }
   .form-doc .fd-titulo{ text-align:center; font-weight:700; font-size:13pt; letter-spacing:1.5px; margin:9px 0 7px; }
   .form-doc table{ width:100%; border-collapse:collapse; margin-bottom:0; }
-  .form-doc table td{ border:0.6pt solid #111; padding:5px 7px; vertical-align:middle; font-size:10pt; }
+  .form-doc table td{ border:0.6pt solid #111; padding:4px 7px; vertical-align:middle; font-size:10pt; }
+  /* folga extra distribuída pelas linhas na impressão, para a ficha ocupar toda a folha A4 */
+  .form-doc table td{ padding-top:calc(4px + var(--fd-esticar, 0px)); padding-bottom:calc(4px + var(--fd-esticar, 0px)); }
   .form-doc td.rot{ font-size:8pt; font-weight:700; text-transform:uppercase; color:#222; white-space:nowrap; }
   .form-doc td.val{ font-size:10.5pt; }
   .form-doc .fd-secao{ background:#EDEDED; text-align:center; font-weight:700; font-size:9.5pt; text-transform:uppercase; padding:5px; }
   .form-doc .fd-ass{ margin-top:30px; display:flex; gap:34px; }
   .form-doc .fd-ass > div{ border-top:0.8pt solid #111; padding-top:5px; text-align:center; font-size:9pt; }
   .form-doc .fd-ass .assinatura{ flex:2; }
-  .form-doc .fd-ass .data{ flex:1; }
+  .form-doc .fd-ass .data{ flex:1; border-top:none; padding-top:5px; }
+  .form-doc .fd-espaco{ height:3.6em; }
   .form-doc .fd-ass b{ display:block; font-size:9.5pt; }
   .form-doc .fd-bloco{ font-weight:700; font-size:11pt; margin:14px 0 7px; border-bottom:0.8pt solid #111; padding-bottom:3px; }
   .form-doc .fd-item{ margin:0 0 6px; font-size:10pt; }
@@ -1849,6 +1856,7 @@
       </div>
     </div>
 
+
     <div class="subtab-panel" id="cfgsub-backup">
       <div class="card">
         <div class="card-head">
@@ -1921,6 +1929,27 @@
     <div class="btn-row" style="margin-top:8px; padding-top:12px; border-top:1px solid var(--border);">
       <button class="btn btn-sm" type="button" id="btnToggleAcessoUsuario">Desativar acesso</button>
       <button class="btn btn-danger btn-sm" type="button" id="btnExcluirUsuario">Excluir usuário</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay no-print" id="modalExcluirFormOverlay">
+  <div class="modal-relatorio" style="max-width:520px;" role="dialog" aria-modal="true" aria-labelledby="excFormTitulo">
+    <button class="modal-close" type="button" id="btnFecharModalExcluirForm" aria-label="Fechar">✕</button>
+    <h2 style="font-size:16px; margin-bottom:6px;" id="excFormTitulo">Excluir formulários</h2>
+    <p class="aviso-box" id="excFormAlvo" style="margin-top:0;"></p>
+    <div class="field">
+      <label>O que deseja excluir?</label>
+      <label class="exc-opcao"><input type="checkbox" id="excOpcFormulario" checked>
+        <span><b>Formulário</b> — Ficha de Cadastro do Servidor e os dados do Mapeamento de Perfil Funcional (dados pessoais, documentação, bancários, formação e trajetória profissional).</span></label>
+      <label class="exc-opcao"><input type="checkbox" id="excOpcQuestionario" checked>
+        <span><b>Questionário</b> — as dez afirmações de aptidão respondidas pelo candidato e o resultado de perfil calculado a partir delas.</span></label>
+    </div>
+    <div class="aviso-box" id="excFormConsequencia"></div>
+    <div class="field-erro" id="excFormErro" style="display:none;"></div>
+    <div class="btn-row" style="margin-top:14px;">
+      <button class="btn btn-danger btn-sm" type="button" id="btnConfirmarExcluirForm">Excluir</button>
+      <button class="btn btn-sm" type="button" id="btnCancelarExcluirForm">Cancelar</button>
     </div>
   </div>
 </div>
@@ -5502,22 +5531,8 @@
   });
   document.getElementById("btnExcluirFicha").addEventListener("click", function(){
     var f = fichaDoCandidato(state.candidato);
-    if(!f) return;
-    if(!confirm("Excluir os formulários de "+((f.candidato||{}).nome||"")+"?\n\n"+
-                "A ficha de cadastro e o mapeamento preenchidos serão apagados e o link deixa de funcionar. "+
-                "Esta ação não pode ser desfeita.")) return;
-    if(firebaseAtivo && db){
-      db.collection("fichas").doc(f.id).delete().catch(function(err){
-        console.error("Firestore (excluir ficha):", err);
-        alert("Não foi possível excluir os formulários.");
-      });
-    }else{
-      state.fichas = (state.fichas||[]).filter(function(x){ return x.id!==f.id; });
-      storageSet("gpv_fichas", state.fichas);
-    }
-    limparRespostasQuestionario();
-    atualizarBlocoFicha();
-    atualizarRelatoriosSeAtiva();
+    if(!f || !souAdminOuLocal()) return;
+    abrirModalExcluirFormularios([f], null);
   });
   function souAdminOuLocal(){ return !firebaseAtivo || souAdmin(); }
 
@@ -5604,10 +5619,28 @@
     stage.removeChild(sonda);
     docs.forEach(function(doc){
       doc.style.zoom = "";
+      doc.style.setProperty("--fd-esticar", "0px");
       var altura = doc.getBoundingClientRect().height;
       if(!altura || !disponivel) return;
-      /* 96% da altura útil: margem de segurança para a impressora não jogar uma linha para a página seguinte */
-      var fator = Math.max(0.68, Math.min(1.15, (disponivel * 0.96) / altura));
+      var alvo = disponivel * 0.985;
+      /* Ficha de cadastro: sobrando espaço, as linhas crescem até a folha ficar cheia,
+         em vez de deixar o rodapé vazio. O mapeamento é texto corrido e não estica. */
+      if(!doc.classList.contains("form-map") && altura < alvo){
+        var linhas = doc.querySelectorAll("table tr").length;
+        if(linhas){
+          for(var i = 0; i < 4 && altura < alvo; i++){
+            var atual = parseFloat(doc.style.getPropertyValue("--fd-esticar")) || 0;
+            var extra = atual + (alvo - altura) / (2 * linhas);
+            if(extra > 22) extra = 22;
+            doc.style.setProperty("--fd-esticar", extra.toFixed(2) + "px");
+            var nova = doc.getBoundingClientRect().height;
+            if(nova <= altura + 0.5){ altura = nova; break; }
+            altura = nova;
+          }
+        }
+      }
+      /* 98,5% da altura útil: margem de segurança para a impressora não jogar uma linha para a página seguinte */
+      var fator = Math.max(0.68, Math.min(1.15, alvo / altura));
       if(fator < 0.99 || fator > 1.01) doc.style.zoom = fator.toFixed(3);
     });
     stage.setAttribute("style", estiloAnterior);
@@ -5788,7 +5821,6 @@
         campoFP("fpFormacao","Formação profissional",{valor:f.formacaoProfissional||c.formacao||"", largo:true})+
         campoFP("fpBanco","Nº do banco",{valor:f.banco||"001", inputmode:"numeric", maxlength:"3"})+
         campoFP("fpAgencia","Agência",{valor:f.agencia||"", inputmode:"numeric", placeholder:"0000-0"})+
-        campoFP("fpPosto","Posto (município ou bairro)",{valor:f.posto||""})+
         campoFP("fpConta","Nº da conta",{valor:f.conta||"", inputmode:"numeric", placeholder:"0000000-0"})+
       '</div>'+
       '<p class="ajuda" style="margin:14px 0 8px;">Carteira de Trabalho (preencha se não tiver número de PIS)</p>'+
@@ -5982,7 +6014,7 @@
       zona:v("fpZona"), ufTitulo:v("fpUfTitulo"), certificadoMilitar:v("fpMilitar"), categoria:v("fpCategoria"),
       ministUf:v("fpMinistUf"), endereco:v("fpEndereco"), bairro:v("fpBairro"), municipio:v("fpMunicipio"),
       cep:v("fpCep"), telefone:v("fpTelefone"), email:v("fpEmail"), grauInstrucao:v("fpGrauInstrucao"),
-      formacaoProfissional:v("fpFormacao"), banco:v("fpBanco"), agencia:v("fpAgencia"), posto:v("fpPosto"),
+      formacaoProfissional:v("fpFormacao"), banco:v("fpBanco"), agencia:v("fpAgencia"),
       conta:v("fpConta"), ctpsNumero:v("fpCtpsNumero"), ctpsSerie:v("fpCtpsSerie"), ctpsData:v("fpCtpsData"), ctpsUf:v("fpCtpsUf")
     };
   }
@@ -6107,7 +6139,6 @@
       '<div class="l2">Superintendência de Recursos Humanos da Educação — SUDEPE</div>'+
       '<div class="l2">Diretoria de Administração e Recursos Humanos — DIREH</div>'+
       '<div class="l2">Coordenação de Provimento e Movimentação — CPM</div>'+
-      '<div class="l2">Coordenação de Planej. de Pessoal da Rede Escolar — CPP</div>'+
       '</div>';
   }
   function vOuTraco(x){ return x ? escapeHtml(x) : "—"; }
@@ -6125,7 +6156,7 @@
       '<div class="fd-titulo">CADASTRAMENTO DO SERVIDOR</div>'+
       '<table>'+
         '<tr><td class="rot">Solicitação nº</td><td class="val">'+vOuTraco(c.insc)+'</td>'+
-            '<td class="rot">Cadastro</td><td class="val">'+rotuloConvocacao(convocacaoDe(c))+' convocação — PSS/REDA</td></tr>'+
+            '<td class="rot">Cadastro</td><td class="val">'+rotuloConvocacao(convocacaoDe(c))+' convocação — ADM/REDA</td></tr>'+
       '</table>'+
       '<table><tr><td class="fd-secao" colspan="4">Dados pessoais</td></tr>'+
         linha([["Nome completo", vOuTraco(f.nome||c.nome), 3]])+
@@ -6150,10 +6181,11 @@
       '<table><tr><td class="fd-secao" colspan="4">Instrução e domicílio bancário</td></tr>'+
         linha([["Grau de instrução", vOuTraco(f.grauInstrucao), 3]])+
         linha([["Formação profissional", vOuTraco(f.formacaoProfissional||c.formacao), 3]])+
-        linha([["Banco / Agência", vOuTraco([f.banco, f.agencia].filter(Boolean).join(" · "))],["Posto / Conta", vOuTraco([f.posto, f.conta].filter(Boolean).join(" · "))]])+
+        linha([["Banco / Agência", vOuTraco([f.banco, f.agencia].filter(Boolean).join(" · "))],["Conta", vOuTraco(f.conta)]])+
         linha([["Carteira de Trabalho (nº / série)", vOuTraco([f.ctpsNumero, f.ctpsSerie].filter(Boolean).join(" · "))],["Expedição / UF", vOuTraco([f.ctpsData ? fmtDataBR(f.ctpsData) : "", f.ctpsUf].filter(Boolean).join(" · "))]])+
       '</table>'+
       '<p class="fd-nota">Preenchido pelo(a) candidato(a) em '+(reg.concluidaEm ? fmtDataBR(reg.concluidaEm) : "—")+', por formulário eletrônico enviado pela CPM. Confira os dados antes de assinar.</p>'+
+      '<div class="fd-espaco"></div>'+
       '<div class="fd-ass">'+
         '<div class="assinatura"><b>Assinatura do(a) servidor(a)</b> '+escapeHtml(f.nome||c.nome||"")+'</div>'+
         '<div class="data">Data: ______/______/__________</div>'+
@@ -6591,14 +6623,159 @@
     if(!souAdminOuLocal()) return;
     var sel = formSelecionados();
     if(!sel.length){ mostrarErroFormularios("Selecione os formulários que deseja excluir."); return; }
-    if(!confirm("Excluir definitivamente " + sel.length + " formulário(s)?\n\nO registro sai do sistema e o link deixa de funcionar. Esta ação não pode ser desfeita.")) return;
-    excluirFormularios(sel, function(){
+    abrirModalExcluirFormularios(sel, function(){
       _formSel = {};
-      _formDetalheId = null;
-      document.getElementById("formDetalheCard").style.display = "none";
+      if(_formDetalheId && !fichaPorId(_formDetalheId)){
+        _formDetalheId = null;
+        document.getElementById("formDetalheCard").style.display = "none";
+      }
       renderFormularios();
+    });
+  });
+
+  /* ================================================================
+     Exclusão seletiva: o administrador escolhe se apaga o formulário
+     (ficha e dados do mapeamento), o questionário (as dez aptidões
+     respondidas) ou os dois. Apagando os dois, o registro sai do
+     sistema; apagando uma parte, o link volta a ficar ativo para o
+     candidato completar o que falta.
+     ================================================================ */
+  var _excFormLista = [];
+  var _excFormDepois = null;
+
+  function abrirModalExcluirFormularios(lista, aoTerminar){
+    if(!souAdminOuLocal() || !lista || !lista.length) return;
+    _excFormLista = lista;
+    _excFormDepois = aoTerminar || null;
+    document.getElementById("excOpcFormulario").checked = true;
+    document.getElementById("excOpcQuestionario").checked = true;
+    document.getElementById("excFormErro").style.display = "none";
+    var alvo = document.getElementById("excFormAlvo");
+    if(lista.length === 1){
+      var c = lista[0].candidato || {};
+      alvo.innerHTML = "Candidato: <b>" + escapeHtml(c.nome || "—") + "</b>" +
+        (temCpf(c) ? " · CPF " + maskCPF(c.cpf) : "") +
+        " · " + escapeHtml(rotuloConvocacao(convocacaoDoRegistro(lista[0]))) + " convocação.";
+    }else{
+      alvo.innerHTML = "<b>" + lista.length + " formulário(s)</b> selecionado(s).";
+    }
+    atualizarConsequenciaExclusao();
+    document.getElementById("modalExcluirFormOverlay").classList.add("show");
+  }
+  function fecharModalExcluirFormularios(){
+    document.getElementById("modalExcluirFormOverlay").classList.remove("show");
+    _excFormLista = [];
+    _excFormDepois = null;
+  }
+  function atualizarConsequenciaExclusao(){
+    var fm = document.getElementById("excOpcFormulario").checked;
+    var qt = document.getElementById("excOpcQuestionario").checked;
+    var box = document.getElementById("excFormConsequencia");
+    var btn = document.getElementById("btnConfirmarExcluirForm");
+    var txt;
+    if(fm && qt){
+      txt = "O registro será <b>excluído por completo</b>: a Ficha de Cadastro, o Mapeamento e as respostas do questionário saem do sistema e o link deixa de funcionar. As marcações do candidato no questionário serão desmarcadas na tela de avaliação.";
+      btn.textContent = "Excluir tudo";
+    }else if(fm){
+      txt = "Serão apagados os dados da Ficha de Cadastro e do Mapeamento. <b>As respostas do questionário serão mantidas</b> e o link voltará a ficar ativo para o candidato preencher novamente.";
+      btn.textContent = "Excluir o formulário";
+    }else if(qt){
+      txt = "Serão apagadas <b>apenas as dez respostas de aptidão</b> e o resultado de perfil. A Ficha de Cadastro e os demais dados do Mapeamento permanecem, as marcações do candidato serão desmarcadas na tela de avaliação e o link voltará a ficar ativo para ele responder de novo.";
+      btn.textContent = "Excluir o questionário";
+    }else{
+      txt = "Marque pelo menos uma das opções acima.";
+      btn.textContent = "Excluir";
+    }
+    box.innerHTML = txt;
+    btn.disabled = !(fm || qt);
+  }
+  /* Limpa o questionário na tela quando o candidato em atendimento é um dos afetados. */
+  function atendimentoAfetado(lista){
+    var atual = state.candidato ? fichaDoCandidato(state.candidato) : null;
+    if(!atual) return false;
+    return lista.some(function(f){ return f.id === atual.id; });
+  }
+  function desmarcarQuestionarioDoAtendimento(){
+    state.respostas = {};
+    renderQuestionario();
+    atualizarProgresso();
+    atualizarRelatorio();
+    var box = document.getElementById("avisoRespostasCandidato");
+    if(box) box.style.display = "none";
+  }
+  function aplicarExclusaoSeletiva(lista, apagarFormulario, apagarQuestionario, aoTerminar){
+    if(apagarFormulario && apagarQuestionario){
+      excluirFormularios(lista, aoTerminar);
+      return;
+    }
+    var pendentes = lista.length, falhas = 0;
+    lista.forEach(function(f){
+      var mapAtual = f.mapeamento || {};
+      var novoMap;
+      if(apagarFormulario){
+        /* mantém só as aptidões respondidas pelo candidato */
+        novoMap = {};
+        if(mapAtual.aptidoes) novoMap.aptidoes = mapAtual.aptidoes;
+      }else{
+        novoMap = Object.assign({}, mapAtual);
+        novoMap.aptidoes = {};
+      }
+      var dados = {
+        mapeamento: novoMap,
+        status: "pendente",
+        concluidaEm: "",
+        travada: false,
+        atualizadoEm: hojeISO(),
+        excluidoPor: quemSouEu(),
+        excluidoEm: hojeISO(),
+        excluidoPartes: apagarFormulario ? "formulario" : "questionario"
+      };
+      if(apagarFormulario) dados.ficha = {};
+      function fim(ok){
+        if(!ok) falhas++;
+        if(--pendentes === 0){
+          if(falhas) mostrarErroFormularios("Não foi possível excluir em " + falhas + " formulário(s). Verifique a conexão e as permissões.");
+          if(aoTerminar) aoTerminar();
+        }
+      }
+      if(firebaseAtivo && db){
+        db.collection("fichas").doc(f.id).update(dados)
+          .then(function(){ fim(true); })
+          .catch(function(err){ console.error("Firestore (excluir parte do formulário):", err); fim(false); });
+      }else{
+        var l = storageGet("gpv_fichas", []).map(function(x){ return x.id === f.id ? Object.assign({}, x, dados) : x; });
+        storageSet("gpv_fichas", l);
+        state.fichas = l;
+        fim(true);
+      }
+    });
+  }
+  document.getElementById("excOpcFormulario").addEventListener("change", atualizarConsequenciaExclusao);
+  document.getElementById("excOpcQuestionario").addEventListener("change", atualizarConsequenciaExclusao);
+  document.getElementById("btnCancelarExcluirForm").addEventListener("click", fecharModalExcluirFormularios);
+  document.getElementById("btnFecharModalExcluirForm").addEventListener("click", fecharModalExcluirFormularios);
+  document.getElementById("modalExcluirFormOverlay").addEventListener("click", function(e){
+    if(e.target === this) fecharModalExcluirFormularios();
+  });
+  document.getElementById("btnConfirmarExcluirForm").addEventListener("click", function(){
+    var fm = document.getElementById("excOpcFormulario").checked;
+    var qt = document.getElementById("excOpcQuestionario").checked;
+    if(!fm && !qt) return;
+    var lista = _excFormLista.slice();
+    var depois = _excFormDepois;
+    if(!lista.length) return;
+    this.disabled = true;
+    /* A checagem é feita antes de apagar: excluindo o registro inteiro,
+       depois já não haveria formulário para parear com o atendimento. */
+    var afetaAtendimento = qt && atendimentoAfetado(lista);
+    aplicarExclusaoSeletiva(lista, fm, qt, function(){
+      if(afetaAtendimento) desmarcarQuestionarioDoAtendimento();
+      fecharModalExcluirFormularios();
+      document.getElementById("btnConfirmarExcluirForm").disabled = false;
+      renderFormulariosSeAtiva();
       atualizarBlocoFicha();
       atualizarRelatoriosSeAtiva();
+      if(depois) depois();
     });
   });
 
