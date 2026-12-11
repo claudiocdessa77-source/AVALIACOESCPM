@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Secretaria da Educação do Estado da Bahia</title>
-<meta name="gpv-build" content="2026-12-10-y">
+<meta name="gpv-build" content="2026-12-11-a">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="description" content="Formulários do candidato — Coordenação de Provimento e Movimentação.">
 <meta property="og:title" content="Secretaria da Educação do Estado da Bahia">
@@ -656,6 +656,10 @@
   .decl-item input{ margin-top:2px; flex:0 0 auto; }
   .decl-item .nm{ font-weight:600; }
   .decl-item .ds{ color:var(--text-muted); font-size:11.5px; display:block; margin-top:2px; }
+  .decl-item.indisponivel{ opacity:.55; }
+  .decl-grupo{ font-size:11px; text-transform:uppercase; letter-spacing:.4px; color:var(--text-muted);
+    margin:12px 0 6px; font-weight:700; }
+  .decl-grupo:first-child{ margin-top:0; }
   .form-doc .fd-ass b{ display:block; font-size:9.5pt; }
   .form-doc .fd-bloco{ font-weight:700; font-size:11pt; margin:14px 0 7px; border-bottom:0.8pt solid #111; padding-bottom:3px; }
   .form-doc .fd-item{ margin:0 0 6px; font-size:10pt; }
@@ -994,7 +998,7 @@
           <button class="btn btn-sm" type="button" id="btnCopiarLinkFicha" style="display:none;">Copiar link</button>
           <button class="btn btn-sm" type="button" id="btnImprimirFichaCad" style="display:none;">Imprimir Ficha de Cadastro</button>
           <button class="btn btn-sm" type="button" id="btnImprimirMapeamento" style="display:none;">Imprimir Mapeamento</button>
-          <button class="btn btn-sm" type="button" id="btnDeclaracoesFicha">Declarações</button>
+          <button class="btn btn-sm" type="button" id="btnDeclaracoesFicha">Imprimir documentos</button>
           <button class="btn btn-sm" type="button" id="btnUsarRespostasFicha" style="display:none;">Preencher questionário com as respostas do candidato</button>
           <button class="btn btn-sm" type="button" id="btnCorrigirFicha" style="display:none;">Corrigir formulários</button>
           <button class="btn btn-sm" type="button" id="btnExcluirFicha" style="display:none;">Excluir formulários</button>
@@ -1328,11 +1332,7 @@
         <button class="link-btn" type="button" id="btnFecharDetalheForm">Fechar</button>
       </div>
       <div class="btn-row">
-        <button class="btn btn-sm" type="button" id="btnDetDeclaracoes">Declarações</button>
-        <button class="btn btn-primary btn-sm" type="button" id="btnDetImprimirTudo">Imprimir / salvar em PDF (os dois formulários)</button>
-        <button class="btn btn-sm" type="button" id="btnDetImprimirFicha">Imprimir Ficha de Cadastro</button>
-        <button class="btn btn-sm" type="button" id="btnDetImprimirMap">Imprimir Mapeamento</button>
-        <button class="btn btn-sm" type="button" id="btnDetImprimirQuest">Imprimir Questionário e resultado</button>
+        <button class="btn btn-primary btn-sm" type="button" id="btnDetImprimirTudo">Imprimir / salvar em PDF</button>
       </div>
       <div id="formDetalheCorpo"></div>
     </div>
@@ -1366,8 +1366,6 @@
       </div>
       <div class="btn-row">
         <button class="btn btn-primary btn-sm" type="button" id="btnFormImprimirSel">Imprimir / salvar selecionados</button>
-        <button class="btn btn-sm" type="button" id="btnFormImprimirQuestSel">Imprimir questionários selecionados</button>
-        <button class="btn btn-sm" type="button" id="btnFormDeclSel">Declarações dos selecionados</button>
         <button class="btn btn-sm" type="button" id="btnFormExcel">Baixar planilha (Excel)</button>
         <button class="btn btn-sm btn-danger" type="button" id="btnFormZerar" style="display:none;">Zerar selecionados</button>
         <button class="btn btn-sm btn-danger" type="button" id="btnFormExcluir" style="display:none;">Excluir selecionados</button>
@@ -2096,17 +2094,17 @@
 </div>
 
 <div class="modal-overlay no-print" id="modalDeclaracoesOverlay">
-  <div class="modal-relatorio" style="max-width:620px;" role="dialog" aria-modal="true" aria-labelledby="declTitulo">
+  <div class="modal-relatorio" style="max-width:660px;" role="dialog" aria-modal="true" aria-labelledby="declTitulo">
     <button class="modal-close" type="button" id="btnFecharModalDecl" aria-label="Fechar">✕</button>
-    <h2 style="font-size:16px; margin-bottom:6px;" id="declTitulo">Declarações do candidato</h2>
+    <h2 style="font-size:16px; margin-bottom:6px;" id="declTitulo">Imprimir documentos do candidato</h2>
     <p class="aviso-box" id="declAlvo" style="margin-top:0;"></p>
-    <div class="field">
-      <label>Selecione as declarações a imprimir</label>
-      <div id="declLista"></div>
+    <div class="btn-row" style="margin:4px 0 10px;">
+      <button class="link-btn" type="button" id="btnDeclTodas">Marcar todos</button>
+      <button class="link-btn" type="button" id="btnDeclNenhuma">Desmarcar todos</button>
+      <span class="hint" id="declResumoSel"></span>
     </div>
-    <div class="btn-row" style="margin-bottom:10px;">
-      <button class="link-btn" type="button" id="btnDeclTodas">Marcar todas</button>
-      <button class="link-btn" type="button" id="btnDeclNenhuma">Desmarcar todas</button>
+    <div class="field" style="margin-bottom:0;">
+      <div id="declLista"></div>
     </div>
     <div class="aviso-box" id="declAvisoDados"></div>
     <div class="field-erro" id="declErro" style="display:none;"></div>
@@ -7176,8 +7174,7 @@
           '<td>' + (f.revisoes || 0) + '</td>' +
           '<td class="row-actions">' +
             '<button class="btn btn-sm" type="button" data-form-ver="' + escapeHtml(f.id) + '">Ver</button> ' +
-            '<button class="btn btn-sm" type="button" data-form-imp="' + escapeHtml(f.id) + '">Imprimir</button> ' +
-            '<button class="btn btn-sm" type="button" data-form-decl="' + escapeHtml(f.id) + '">Declarações</button>' +
+            '<button class="btn btn-sm" type="button" data-form-imp="' + escapeHtml(f.id) + '">Imprimir</button>' +
           '</td>' +
         '</tr>';
       }).join("");
@@ -7203,7 +7200,6 @@
     card.style.display = "block";
     document.getElementById("formDetalheTitulo").textContent = c.nome || "Formulários do candidato";
     var temQuest = !!respostasDaFicha(f);
-    document.getElementById("btnDetImprimirQuest").style.display = temQuest ? "" : "none";
     var reg = temQuest ? registroDaFicha(f) : null;
     var corpo = document.getElementById("formDetalheCorpo");
     var cab = '<div class="aviso-box" style="margin-bottom:10px;">' +
@@ -7359,13 +7355,7 @@
     var imp = ev.target.closest("[data-form-imp]");
     if(imp){
       var f = fichaPorId(imp.getAttribute("data-form-imp"));
-      if(f) imprimirFichasLote([f]);
-      return;
-    }
-    var dec = ev.target.closest("[data-form-decl]");
-    if(dec){
-      var fd = fichaPorId(dec.getAttribute("data-form-decl"));
-      if(fd) abrirModalDeclaracoes([fd]);
+      if(f) abrirModalDeclaracoes([f]);
     }
   });
   document.getElementById("btnFecharDetalheForm").addEventListener("click", function(){
@@ -7373,37 +7363,15 @@
     document.getElementById("formDetalheCard").style.display = "none";
   });
   document.getElementById("btnDetImprimirTudo").addEventListener("click", function(){
-    var f = fichaPorId(_formDetalheId); if(f) imprimirFichasLote([f]);
-  });
-  document.getElementById("btnDetImprimirFicha").addEventListener("click", function(){
-    var f = fichaPorId(_formDetalheId); if(f) imprimirDocumentos([renderFichaCadastroHTML(f)]);
-  });
-  document.getElementById("btnDetImprimirMap").addEventListener("click", function(){
-    var f = fichaPorId(_formDetalheId); if(f) imprimirDocumentos([renderMapeamentoHTML(f)]);
-  });
-  document.getElementById("btnDetImprimirQuest").addEventListener("click", function(){
-    var f = fichaPorId(_formDetalheId); if(f) imprimirQuestionariosLote([f]);
+    var f = fichaPorId(_formDetalheId); if(f) abrirModalDeclaracoes([f]);
   });
   document.getElementById("btnFormImprimirSel").addEventListener("click", function(){
     var sel = formSelecionados();
     if(!sel.length){ mostrarErroFormularios("Selecione pelo menos um formulário na lista."); return; }
-    imprimirFichasLote(sel);
-  });
-  document.getElementById("btnFormImprimirQuestSel").addEventListener("click", function(){
-    var sel = formSelecionados();
-    if(!sel.length){ mostrarErroFormularios("Selecione pelo menos um formulário na lista."); return; }
-    imprimirQuestionariosLote(sel);
-  });
-  document.getElementById("btnFormExcel").addEventListener("click", baixarPlanilhaFormularios);
-  document.getElementById("btnFormDeclSel").addEventListener("click", function(){
-    var sel = formSelecionados();
-    if(!sel.length){ mostrarErroFormularios("Selecione os candidatos cujas declarações deseja imprimir."); return; }
     abrirModalDeclaracoes(sel);
   });
-  document.getElementById("btnDetDeclaracoes").addEventListener("click", function(){
-    var f = fichaPorId(_formDetalheId);
-    if(f) abrirModalDeclaracoes([f]);
-  });
+  document.getElementById("btnFormExcel").addEventListener("click", baixarPlanilhaFormularios);
+
   document.getElementById("btnFormZerar").addEventListener("click", function(){
     if(!souAdminOuLocal()) return;
     var sel = formSelecionados();
@@ -7768,6 +7736,30 @@
     { chave:"acumulacao", nome:"Termo de Declaração de Acumulação de Cargos",
       desc:"Art. 37, XVI e § 6º, da Constituição Federal." }
   ];
+  /* Tudo o que pode ser impresso do candidato, em um só lugar. */
+  var DOCUMENTOS_IMPRESSAO = [
+    { chave:"ficha", grupo:"Formulários", nome:"Ficha de Cadastro do Servidor",
+      desc:"Dados pessoais, documentação, endereço, instrução e dados bancários.",
+      render:function(f){ return renderFichaCadastroHTML(f); } },
+    { chave:"mapeamento", grupo:"Formulários", nome:"Mapeamento de Perfil Funcional",
+      desc:"Formação, trajetória profissional e as dez afirmações respondidas.",
+      render:function(f){ return renderMapeamentoHTML(f); } },
+    { chave:"questionario", grupo:"Formulários", nome:"Questionário e resultado do perfil",
+      desc:"Notas das dez afirmações e o perfil apurado — uso interno da CPM.",
+      exige:function(f){ return !!respostasDaFicha(f); },
+      semDados:"o candidato ainda não respondeu as dez afirmações",
+      render:function(f){ var reg = registroDaFicha(f); return reg ? renderRelatorioHTML(prepararRegistro(reg)) : ""; } }
+  ].concat(DECLARACOES.map(function(d){
+    return { chave:d.chave, grupo:"Declarações e anexos", nome:d.nome, desc:d.desc,
+             render:function(f){ return renderDeclaracaoHTML(d.chave, f); } };
+  }));
+  function documentoPorChave(chave){
+    return DOCUMENTOS_IMPRESSAO.filter(function(d){ return d.chave === chave; })[0];
+  }
+  function documentoDisponivel(d, lista){
+    if(!d.exige) return true;
+    return lista.some(function(f){ return d.exige(f); });
+  }
   var _declSel = {};
   var _declFichas = [];
 
@@ -7921,7 +7913,8 @@
     lista = (lista || []).filter(Boolean);
     if(!lista.length) return;
     _declFichas = lista;
-    if(!Object.keys(_declSel).length) DECLARACOES.forEach(function(d){ _declSel[d.chave] = true; });
+    /* Todos marcados por padrão; a escolha do atendimento anterior é mantida. */
+    if(!Object.keys(_declSel).length) DOCUMENTOS_IMPRESSAO.forEach(function(d){ _declSel[d.chave] = true; });
     document.getElementById("declErro").style.display = "none";
     var alvo = document.getElementById("declAlvo");
     if(lista.length === 1){
@@ -7940,25 +7933,46 @@
       document.getElementById("declAvisoDados").innerHTML =
         "Serão geradas " + lista.length + " vias de cada declaração marcada, uma folha por documento, na ordem dos candidatos.";
     }
-    document.getElementById("declLista").innerHTML = DECLARACOES.map(function(d){
-      return '<label class="decl-item"><input type="checkbox" data-decl="' + d.chave + '"' +
-        (_declSel[d.chave] ? " checked" : "") + '>' +
+    var grupoAtual = "";
+    document.getElementById("declLista").innerHTML = DOCUMENTOS_IMPRESSAO.map(function(d){
+      var cab = "";
+      if(d.grupo !== grupoAtual){ grupoAtual = d.grupo; cab = '<div class="decl-grupo">' + escapeHtml(d.grupo) + "</div>"; }
+      var ok = documentoDisponivel(d, lista);
+      if(!ok) _declSel[d.chave] = false;
+      return cab + '<label class="decl-item' + (ok ? "" : " indisponivel") + '">' +
+        '<input type="checkbox" data-decl="' + d.chave + '"' +
+        (_declSel[d.chave] && ok ? " checked" : "") + (ok ? "" : " disabled") + ">" +
         '<span><span class="nm">' + escapeHtml(d.nome) + "</span>" +
-        '<span class="ds">' + escapeHtml(d.desc) + "</span></span></label>";
+        '<span class="ds">' + escapeHtml(ok ? d.desc : d.desc + " — indisponível: " + (d.semDados || "sem dados")) +
+        "</span></span></label>";
     }).join("");
+    atualizarResumoSelecao();
     document.getElementById("modalDeclaracoesOverlay").classList.add("show");
+  }
+  function atualizarResumoSelecao(){
+    var el = document.getElementById("declResumoSel");
+    if(!el) return;
+    var n = DOCUMENTOS_IMPRESSAO.filter(function(d){ return _declSel[d.chave]; }).length;
+    var vias = _declFichas.length || 1;
+    el.textContent = n
+      ? n + " documento(s) marcado(s)" + (vias > 1 ? " × " + vias + " candidatos = " + (n * vias) + " folhas" : " — " + n + " folha(s)")
+      : "nenhum documento marcado";
   }
   function fecharModalDeclaracoes(){
     document.getElementById("modalDeclaracoesOverlay").classList.remove("show");
     _declFichas = [];
   }
   function marcarTodasDecl(ligado){
-    DECLARACOES.forEach(function(d){ _declSel[d.chave] = ligado; });
-    document.querySelectorAll("#declLista [data-decl]").forEach(function(cb){ cb.checked = ligado; });
+    document.querySelectorAll("#declLista [data-decl]").forEach(function(cb){
+      if(cb.disabled) return;
+      cb.checked = ligado;
+      _declSel[cb.getAttribute("data-decl")] = ligado;
+    });
+    atualizarResumoSelecao();
   }
   document.getElementById("declLista").addEventListener("change", function(ev){
     var cb = ev.target.closest("[data-decl]");
-    if(cb) _declSel[cb.getAttribute("data-decl")] = cb.checked;
+    if(cb){ _declSel[cb.getAttribute("data-decl")] = cb.checked; atualizarResumoSelecao(); }
   });
   document.getElementById("btnDeclTodas").addEventListener("click", function(){ marcarTodasDecl(true); });
   document.getElementById("btnDeclNenhuma").addEventListener("click", function(){ marcarTodasDecl(false); });
@@ -7968,17 +7982,29 @@
     if(e.target === this) fecharModalDeclaracoes();
   });
   document.getElementById("btnImprimirDecl").addEventListener("click", function(){
-    var escolhidas = DECLARACOES.filter(function(d){ return _declSel[d.chave]; });
-    if(!escolhidas.length){
+    var escolhidos = DOCUMENTOS_IMPRESSAO.filter(function(d){ return _declSel[d.chave]; });
+    if(!escolhidos.length){
       var e = document.getElementById("declErro");
-      e.textContent = "Marque pelo menos uma declaração.";
+      e.textContent = "Marque pelo menos um documento.";
       e.style.display = "block";
       return;
     }
     var docs = [];
+    /* Um candidato por vez, na ordem dos documentos: ficha, mapeamento,
+       questionário e as declarações. */
     _declFichas.forEach(function(f){
-      escolhidas.forEach(function(d){ docs.push(renderDeclaracaoHTML(d.chave, f)); });
+      escolhidos.forEach(function(d){
+        if(d.exige && !d.exige(f)) return;
+        var html = d.render(f);
+        if(html) docs.push(html);
+      });
     });
+    if(!docs.length){
+      var e2 = document.getElementById("declErro");
+      e2.textContent = "Nenhum dos documentos marcados pôde ser gerado com os dados disponíveis.";
+      e2.style.display = "block";
+      return;
+    }
     fecharModalDeclaracoes();
     imprimirDocumentos(docs);
   });
