@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Secretaria da Educação do Estado da Bahia</title>
-<meta name="gpv-build" content="2026-12-11-a">
+<meta name="gpv-build" content="2026-12-11-b">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="description" content="Formulários do candidato — Coordenação de Provimento e Movimentação.">
 <meta property="og:title" content="Secretaria da Educação do Estado da Bahia">
@@ -518,7 +518,13 @@
     border:1px solid var(--border); border-radius:var(--radius-sm); background:var(--surface-2); }
   .ficha-cad-resumo .rot{ display:block; font-size:11px; color:var(--text-muted); text-transform:uppercase;
     letter-spacing:.3px; }
-  .ficha-cad-resumo .val{ display:block; font-size:14px; font-weight:600; }
+  .ficha-cad-resumo .val{ display:inline-block; font-size:14px; font-weight:600; }
+  .ficha-cad-resumo .link-btn{ margin-left:10px; font-size:11.5px; }
+  .ficha-cad-resumo .cel-edicao{ flex:1 1 100%; display:flex; flex-wrap:wrap; gap:8px; align-items:center;
+    padding-top:10px; margin-top:4px; border-top:1px solid var(--border); }
+  .ficha-cad-resumo .cel-edicao label{ font-size:11px; color:var(--text-muted); text-transform:uppercase;
+    letter-spacing:.3px; }
+  .ficha-cad-resumo .cel-edicao input{ width:190px; }
   .aviso-box{ font-size:12.5px; color:var(--text-muted); margin:6px 0; line-height:1.5; }
   .fp-rev-titulo{ font-size:13px; margin:0 0 10px; text-transform:uppercase; letter-spacing:.4px; }
   .fp-rev-linha{ display:flex; gap:12px; padding:7px 0; border-bottom:1px solid var(--border); font-size:13.5px; }
@@ -976,7 +982,17 @@
         <p class="pcd-base-legal" style="margin:0 0 10px;">Envia ao candidato, pelo WhatsApp, um link com a Ficha de Cadastro do Servidor e o Mapeamento de Perfil Funcional para preencher no celular. Ao concluir, os dados voltam para o sistema e os dois formulários ficam prontos para impressão e assinatura.</p>
         <div class="ficha-cad-resumo" id="fichaCadResumo" style="display:none;">
           <div><span class="rot">CPF</span><span class="val" id="fichaCpfCad">—</span></div>
-          <div><span class="rot">Celular do cadastro</span><span class="val" id="fichaCelCad">—</span></div>
+          <div>
+            <span class="rot">Celular do cadastro</span>
+            <span class="val" id="fichaCelCad">—</span>
+            <button class="link-btn" type="button" id="btnEditarCel">alterar</button>
+          </div>
+          <div class="cel-edicao" id="fichaCelEdicao" style="display:none;">
+            <label for="fichaCelNovo">Novo celular</label>
+            <input type="tel" id="fichaCelNovo" inputmode="numeric" placeholder="(71) 9 0000-0000" autocomplete="off">
+            <button class="btn btn-sm btn-primary" type="button" id="btnSalvarCel">Salvar</button>
+            <button class="btn btn-sm" type="button" id="btnCancelarCel">Cancelar</button>
+          </div>
         </div>
         <div class="field" id="fichaPerguntaWhats" style="display:none;">
           <label>Este celular é WhatsApp?</label>
@@ -5935,11 +5951,13 @@
        entra como WhatsApp — ela só confirma, ou informa outro número. */
     var cEnriq = enriquecerCandidato(c);
     var cadC = (cEnriq && cEnriq.cad) || {};
-    var celCad = cadC.telefone || "";
+    var celCad = cadC.telefone ? formatarTelefoneBR(cadC.telefone) : "";
     var resumo = document.getElementById("fichaCadResumo");
     if(resumo){
       document.getElementById("fichaCpfCad").textContent = temCpf(cEnriq) ? maskCPF(cEnriq.cpf) : "não consta";
       document.getElementById("fichaCelCad").textContent = celCad || "não consta";
+      var btnEd = document.getElementById("btnEditarCel");
+      if(btnEd) btnEd.textContent = celCad ? "alterar" : "informar";
       resumo.style.display = "flex";
     }
     var inpTel = document.getElementById("fichaTelefone");
@@ -5956,13 +5974,126 @@
     if(campoWhats) campoWhats.style.display = mostrarPergunta ? "none" : "";
     document.getElementById("fichaTelefone").disabled = !!(concluida && fichaTravada(f));
   }
+  /* Atualização do celular do candidato — liberada a todos os técnicos.
+     O número corrigido vale para o cadastro, para o formulário já gerado e
+     para o envio do link, de modo que não reste número desatualizado no sistema. */
+  function salvarCelularCandidato(novo, aoTerminar){
+    var c = enriquecerCandidato(state.candidato);
+    if(!c){ if(aoTerminar) aoTerminar(false); return; }
+    var fmt = formatarTelefoneBR(novo);
+    var cadNovo = Object.assign({}, c.cad || {}, { telefone: fmt });
+    var pendentes = 1, falhou = false;
+    function passo(ok){
+      if(!ok) falhou = true;
+      if(--pendentes === 0){
+        /* Reflete na tela sem esperar o listener do Firebase. */
+        if(state.candidato){
+          state.candidato.cad = Object.assign({}, state.candidato.cad || {}, { telefone: fmt });
+        }
+        document.getElementById("fichaTelefone").value = fmt;
+        _celConfirmado = true;
+        atualizarBlocoFicha();
+        renderFormulariosSeAtiva();
+        if(aoTerminar) aoTerminar(!falhou);
+      }
+    }
+    /* 1) cadastro do candidato */
+    if(firebaseAtivo && db){
+      if(c.id){
+        db.collection("candidatosExtra").doc(c.id).update({ cad: cadNovo })
+          .then(function(){ passo(true); })
+          .catch(function(err){ console.error("Firestore (celular):", err); passo(false); });
+      }else{
+        /* Candidato da base embutida: passa a ter registro próprio, já com o número novo. */
+        var novoReg = Object.assign({}, c, { cad: cadNovo });
+        delete novoReg.id;
+        db.collection("candidatosExtra").add(novoReg)
+          .then(function(){ passo(true); })
+          .catch(function(err){ console.error("Firestore (celular, novo registro):", err); passo(false); });
+      }
+    }else{
+      var lista = storageGet("gpv_candidatos_extra", []);
+      var achou = false;
+      lista = lista.map(function(x){
+        if((c.id && x.id === c.id) || (!c.id && (x.insc || "") === (c.insc || "") && (x.nome || "") === (c.nome || ""))){
+          achou = true;
+          return Object.assign({}, x, { cad: cadNovo });
+        }
+        return x;
+      });
+      if(!achou) lista.push(Object.assign({}, c, { cad: cadNovo }));
+      storageSet("gpv_candidatos_extra", lista);
+      state.candidatosExtra = lista;
+      passo(true);
+    }
+    /* 2) formulário já gerado para este candidato */
+    var f = fichaDoCandidato(state.candidato);
+    if(f){
+      pendentes++;
+      var dadosF = { telefone: fmt, atualizadoEm: hojeISO() };
+      if(f.ficha && typeof f.ficha === "object"){
+        dadosF.ficha = Object.assign({}, f.ficha, { telefone: fmt });
+      }
+      if(firebaseAtivo && db){
+        db.collection("fichas").doc(f.id).update(dadosF)
+          .then(function(){ passo(true); })
+          .catch(function(err){ console.error("Firestore (celular na ficha):", err); passo(false); });
+      }else{
+        var lf = storageGet("gpv_fichas", []).map(function(x){ return x.id === f.id ? Object.assign({}, x, dadosF) : x; });
+        storageSet("gpv_fichas", lf);
+        state.fichas = lf;
+        passo(true);
+      }
+    }
+  }
+  function abrirEdicaoCelular(){
+    var cad = (enriquecerCandidato(state.candidato) || {}).cad || {};
+    document.getElementById("fichaCelNovo").value =
+      formatarTelefoneBR(cad.telefone || document.getElementById("fichaTelefone").value || "");
+    document.getElementById("fichaCelEdicao").style.display = "flex";
+    document.getElementById("btnEditarCel").style.display = "none";
+    document.getElementById("fichaCelNovo").focus();
+  }
+  function fecharEdicaoCelular(){
+    document.getElementById("fichaCelEdicao").style.display = "none";
+    document.getElementById("btnEditarCel").style.display = "";
+  }
+  (function(){
+    var inpCel = document.getElementById("fichaCelNovo");
+    if(inpCel) inpCel.addEventListener("input", function(){ inpCel.value = formatarTelefoneBR(inpCel.value); });
+  })();
+  document.getElementById("btnEditarCel").addEventListener("click", abrirEdicaoCelular);
+  document.getElementById("btnCancelarCel").addEventListener("click", fecharEdicaoCelular);
+  document.getElementById("btnSalvarCel").addEventListener("click", function(){
+    var erroEl = document.getElementById("fichaErro");
+    var novo = digits(document.getElementById("fichaCelNovo").value);
+    if(novo.length === 13 && novo.indexOf("55") === 0) novo = novo.slice(2);
+    if(novo.length !== 10 && novo.length !== 11){
+      erroEl.textContent = "Informe o celular com DDD (10 ou 11 dígitos).";
+      erroEl.style.display = "block";
+      return;
+    }
+    erroEl.style.display = "none";
+    var btn = this;
+    btn.disabled = true;
+    salvarCelularCandidato(novo, function(ok){
+      btn.disabled = false;
+      fecharEdicaoCelular();
+      if(!ok){
+        erroEl.textContent = "Não foi possível salvar o novo celular. Verifique a conexão e tente novamente.";
+        erroEl.style.display = "block";
+      }
+    });
+  });
+
   /* Enquanto a recepcionista não responde se o celular do cadastro é WhatsApp,
      o campo de envio fica oculto para evitar disparo no número errado. */
   var _celConfirmado = false;
   document.getElementById("btnCelSim").addEventListener("click", function(){
     _celConfirmado = true;
     var cad = (enriquecerCandidato(state.candidato) || {}).cad || {};
-    document.getElementById("fichaTelefone").value = cad.telefone || document.getElementById("fichaTelefone").value;
+    document.getElementById("fichaTelefone").value =
+      formatarTelefoneBR(cad.telefone || document.getElementById("fichaTelefone").value);
     atualizarBlocoFicha();
   });
   document.getElementById("btnCelNao").addEventListener("click", function(){
@@ -6660,7 +6791,7 @@
       var inpCpf = document.getElementById("fpCpf");
       if(inpCpf) inpCpf.addEventListener("input", function(){ inpCpf.value = formatarCpfDigitando(inpCpf.value); });
       /* Agência no padrão 0000-0 e conta no padrão 0000000-0, como usa a rede bancária. */
-      ligarMascaraTraco(document.getElementById("fpAgencia"), 4, 1);
+        ligarMascaraTraco(document.getElementById("fpAgencia"), 4, 1);
       ligarMascaraTraco(document.getElementById("fpConta"), 7, 1);
       document.getElementById("fpContinuar").addEventListener("click", function(){
         var faltando = [];
