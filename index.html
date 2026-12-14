@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Secretaria da Educação do Estado da Bahia</title>
-<meta name="gpv-build" content="2026-12-11-b">
+<meta name="gpv-build" content="2026-12-14-a">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="description" content="Formulários do candidato — Coordenação de Provimento e Movimentação.">
 <meta property="og:title" content="Secretaria da Educação do Estado da Bahia">
@@ -237,6 +237,12 @@
   .vagas-badge.neutro{ background:var(--blue-soft); color:var(--blue); }
 
   /* ---- Dashboard ---- */
+  .dash-conv{ margin-bottom:26px; }
+  .dash-conv-head{ display:flex; flex-wrap:wrap; align-items:center; gap:10px 14px; margin-bottom:10px; }
+  .dash-conv-head h3{ margin:0; font-size:15px; }
+  .dash-conv .dash-grid{ margin-bottom:0; }
+  .dash-vazio{ padding:18px; border:1px dashed var(--border); border-radius:var(--radius-sm);
+    color:var(--text-muted); font-size:13px; margin-bottom:20px; }
   .dash-grid{ display:grid; grid-template-columns:repeat(auto-fit, minmax(170px,1fr)); gap:14px; margin-bottom:20px; }
   .dash-card{ background:var(--surface); border:1px solid var(--border); border-left:5px solid var(--dc); border-radius:var(--radius-sm); padding:16px 18px; cursor:pointer; transition:border-color .15s, transform .1s; }
   .dash-card:hover{ border-color:var(--dc); transform:translateY(-1px); }
@@ -11696,6 +11702,53 @@
       '<div class="dash-progress-track"><div style="width:'+pct+'%; background:'+corFeito+'"></div><div style="width:'+(100-pct)+'%; background:var(--bg)"></div></div>'+
       '</div>';
   }
+  /* Frente do painel: por convocação, apenas os cinco números que a CPM acompanha.
+     Todo número é clicável e abre o relatório daquela convocação. */
+  function numerosDaConvocacao(n){
+    var cands = candidatosAtivosDaConvocacao(n);
+    var avaliados = cands.filter(function(c){ return !!avaliacaoMaisRecente(c); }).length;
+    var naoCompareceu = cands.filter(function(c){ return !!candidatoNaoCompareceuAvaliacao(c); }).length;
+    var encs = (state.encaminhamentos || []).filter(function(h){ return convocacaoDoRegistro(h) === n; });
+    var confirmados = encs.filter(function(h){ return situacaoEncaminhamento(h) === "confirmado"; }).length;
+    return {
+      convocados: cands.length,
+      avaliados: avaliados,
+      naoCompareceu: naoCompareceu,
+      encNaoConfirmados: encs.length - confirmados,
+      encConfirmados: confirmados,
+      encTotal: encs.length
+    };
+  }
+  function htmlDashboardPorConvocacao(){
+    var convs = convocacoesExistentes();
+    if(!convs.length){
+      return '<div class="dash-vazio">Nenhuma convocação cadastrada. Importe a planilha em <b>Candidatos › Adicionar Candidatos</b>.</div>';
+    }
+    return convs.map(function(n){
+      var d = numerosDaConvocacao(n);
+      var sit = situacaoConvocacao(n);
+      var detalhe = textoDatasConvocacao(n);
+      function card(cor, valor, total, rotulo, tipo){
+        return '<div class="dash-card" style="--dc:var(--' + cor + ')" data-dash-conv="' + n + '" data-dash-tipo="' + tipo + '">' +
+          '<div class="num">' + valor + (total !== null ? ' <small>de ' + total + '</small>' : '') + '</div>' +
+          '<div class="lbl">' + rotulo + '</div></div>';
+      }
+      return '<section class="dash-conv">' +
+        '<div class="dash-conv-head">' +
+          '<h3>' + escapeHtml(rotuloConvocacao(n)) + ' convocação</h3>' +
+          (sit ? '<span class="conv-situacao ' + escapeHtml(sit.chave || "") + '">' + escapeHtml(sit.texto || "") + "</span>" : "") +
+          (detalhe ? '<span class="hint">' + escapeHtml(detalhe) + "</span>" : "") +
+        "</div>" +
+        '<div class="dash-grid">' +
+          card("dc1", d.convocados, null, "Convocados", "candidatos") +
+          card("dc2", d.avaliados, d.convocados, "Avaliados", "avaliados") +
+          card("dc8", d.naoCompareceu, null, "Não compareceu", "naocompareceuavaliacao") +
+          card("dc7", d.encNaoConfirmados, d.encTotal, "Encaminhados e não confirmados", "encaminhados") +
+          card("dc3", d.encConfirmados, d.encTotal, "Encaminhados confirmados", "confirmados") +
+        "</div>" +
+      "</section>";
+    }).join("");
+  }
   function renderDashboard(){
     var el = document.getElementById("dashboardConteudo");
     if(!el) return;
@@ -11749,17 +11802,7 @@
     var naoCompareceuTotal = todosCandidatos().filter(function(c){ return !!candidatoNaoCompareceuAvaliacao(c); }).length;
 
     el.innerHTML =
-      '<div class="dash-grid">'+
-        '<div class="dash-card" style="--dc:var(--dc1)" data-dash-nav="candidatos"><div class="num">'+candidatosTotal+'</div><div class="lbl">Candidatos na base</div></div>'+
-        '<div class="dash-card" style="--dc:var(--dc2)" data-dash-nav="avaliados"><div class="num">'+avaliadosTotal+' <small>de '+candidatosTotal+'</small></div><div class="lbl">Avaliados</div></div>'+
-        '<div class="dash-card" style="--dc:var(--dc4)" data-dash-nav="candidatos-pcd"><div class="num">'+pcdTotal+'</div><div class="lbl">PcD identificados</div></div>'+
-        '<div class="dash-card" style="--dc:var(--dc8)" data-dash-nav="naocompareceuavaliacao"><div class="num">'+naoCompareceuTotal+'</div><div class="lbl">Não Compareceu (Avaliação)</div></div>'+
-        '<div class="dash-card" style="--dc:var(--dc7)" data-dash-nav="encaminhados"><div class="num">'+encNaoConfirmados+' <small>de '+encTotal+'</small></div><div class="lbl">Encaminhados e não confirmados</div></div>'+
-        '<div class="dash-card" style="--dc:var(--dc3)" data-dash-nav="confirmados"><div class="num">'+encConfirmados+' <small>de '+encTotal+'</small></div><div class="lbl">Encaminhados confirmados</div></div>'+
-        '<div class="dash-card" style="--dc:var(--dc6)" data-dash-nav="vagas"><div class="num">'+redaVinculados+' <small>de '+redaTotal+'</small></div><div class="lbl">REDA vinculados</div></div>'+
-        '<div class="dash-card" style="--dc:var(--dc5)" data-dash-nav="vagas"><div class="num">'+unidadesComVaga+'</div><div class="lbl">Vagas Disponíveis</div><div class="rmc-sub" style="margin-top:2px;">Unidades com REDA ainda não usado</div></div>'+
-        '<div class="dash-card" style="--dc:var(--dc9)" data-dash-nav="vagas"><div class="num">'+totalVagas+'</div><div class="lbl">Total de vagas disponíveis</div><div class="rmc-sub" style="margin-top:2px;">Soma das vagas de '+unidadesComVaga+(unidadesComVaga===1 ? ' unidade' : ' unidades')+'</div></div>'+
-      '</div>'+
+      htmlDashboardPorConvocacao()+
       '<div class="dash-charts">'+
         '<div class="dash-chart-card"><h3>Distribuição de perfil</h3>'+
           svgDonut([
@@ -11782,6 +11825,19 @@
       '</div>';
     el.querySelectorAll("[data-dash-nav]").forEach(function(card){
       card.addEventListener("click", function(){ navegarDoCardDashboard(card.getAttribute("data-dash-nav")); });
+    });
+    /* Cada número da convocação abre o relatório correspondente, já filtrado. */
+    el.querySelectorAll("[data-dash-conv]").forEach(function(card){
+      card.addEventListener("click", function(){
+        var n = parseInt(card.getAttribute("data-dash-conv"), 10);
+        var tipo = card.getAttribute("data-dash-tipo");
+        if(tipo === "candidatos"){
+          irParaCandidatosFiltrado({ candFiltroConvocacao: n });
+          return;
+        }
+        ativarAba("relatorios");
+        abrirRelatorioDaConvocacao(tipo, n, null);
+      });
     });
   }
   var IDS_FILTRO_CAND = ["candFiltroConvocacao","candFiltroNte","candFiltroMun","candFiltroModalidade","candFiltroFormacao","candFiltroAvaliacao","candFiltroPcd","candFiltroSituacao"];
