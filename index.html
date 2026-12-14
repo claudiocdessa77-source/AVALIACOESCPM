@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Secretaria da Educação do Estado da Bahia</title>
-<meta name="gpv-build" content="2026-12-14-d">
+<meta name="gpv-build" content="2026-12-14-e">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="description" content="Formulários do candidato — Coordenação de Provimento e Movimentação.">
 <meta property="og:title" content="Secretaria da Educação do Estado da Bahia">
@@ -471,6 +471,8 @@
   .badge.escola{ background:var(--escola-soft); color:var(--escola); }
   .badge.gestao{ background:var(--gestao-soft); color:var(--gestao); }
   .badge.hibrido{ background:var(--hibrido-soft); color:var(--hibrido); }
+  .sel-conv-reg{ background:var(--card); color:var(--text); border:1px solid var(--border);
+    border-radius:var(--radius-sm); padding:2px 6px; font-size:12px; cursor:pointer; }
   .conv-tag{ display:inline-block; padding:2px 9px; border-radius:20px; font-size:12px; font-weight:700; background:var(--blue-soft); color:var(--blue); white-space:nowrap; }
   .hist-empty{ padding:28px 10px; text-align:center; color:var(--text-muted); font-size:13.5px; }
   .hist-actions{ display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:10px; }
@@ -746,6 +748,9 @@
      ajusta o formulário à folha A4 precisa enxergar exatamente o que será impresso. */
   #printStage .oficio-page{ font-family:'Tahoma', Geneva, Verdana, sans-serif !important; color:#111 !important; }
   #printStage .form-doc{ font-family:'Tahoma', Geneva, Verdana, sans-serif !important; color:#111 !important; }
+  /* O seletor de convocação vira texto puro no papel. */
+  #printStage .sel-conv-reg{ -webkit-appearance:none; appearance:none; border:none; background:transparent;
+    color:#111 !important; padding:0; font:inherit; }
   @media print{
     @page{ size:A4; margin:15mm 16mm; }
     html, body{ background:#fff !important; height:auto !important; }
@@ -8232,7 +8237,7 @@
         var nRe = reavaliacoesDe(h);
         return '<td>'+fmtDataBR(h.data)+'</td>'+
           '<td>'+escapeHtml(h.candidato.nome)+(nRe ? ' <span class="badge pend" title="Este candidato tem '+nRe+' avalia\u00e7\u00e3o(\u00f5es) anterior(es) registrada(s); o relat\u00f3rio mostra a mais recente.">+'+nRe+' reaval.</span>' : '')+'</td>'+
-          '<td>'+tagConvocacao(convocacaoDoRegistro(h))+'</td>'+
+          '<td>'+selectConvocacaoRegistro(h)+'</td>'+
           '<td>'+escapeHtml((h.candidato&&h.candidato.mun)||"—")+'</td>'+
           '<td>'+escapeHtml((h.candidato&&h.candidato.nte)||"—")+'</td>'+
           '<td><span class="badge '+h.chave+'">'+diag.perfil+'</span></td>';
@@ -8593,6 +8598,39 @@
     return _estadoOrdenacaoRel[tipo];
   }
 
+  /* Convocacao de um registro de avaliacao: pode ser corrigida na propria lista, porque
+     registros antigos foram gravados antes de a base da convocacao ser importada. */
+  function selectConvocacaoRegistro(h){
+    var atual = convocacaoDoRegistro(h);
+    var opcoes = convocacoesExistentes();
+    if(opcoes.indexOf(atual) === -1) opcoes = opcoes.concat([atual]).sort(function(a,b){ return a-b; });
+    return '<select class="sel-conv-reg" data-reg="'+escapeHtml(h.id||"")+'" title="Corrigir a convocacao deste registro">'+
+      opcoes.map(function(n){
+        return '<option value="'+n+'"'+(n===atual?' selected':'')+'>'+rotuloConvocacao(n)+'</option>';
+      }).join("")+'</select>';
+  }
+  function corrigirConvocacaoRegistro(id, n){
+    var reg = (state.historico||[]).filter(function(h){ return h.id === id; })[0];
+    if(!reg) return;
+    var cand = Object.assign({}, reg.candidato || {}, {convocacao: n});
+    if(firebaseAtivo && db){
+      db.collection("avaliacoes").doc(id).update({ "candidato.convocacao": n }).catch(function(err){
+        console.error("Firestore (corrigir convocacao):", err);
+        alert("Nao foi possivel corrigir a convocacao deste registro.");
+      });
+    }else{
+      reg.candidato = cand;
+      storageSet("gpv_historico", state.historico);
+      atualizarRelatoriosSeAtiva();
+      renderCandidatos();
+    }
+    reg.candidato = cand;
+  }
+  document.addEventListener("change", function(ev){
+    var sel = ev.target && ev.target.closest && ev.target.closest(".sel-conv-reg");
+    if(!sel) return;
+    corrigirConvocacaoRegistro(sel.dataset.reg, parseInt(sel.value, 10));
+  });
   function atualizarRelatoriosSeAtiva(){
     if(state.ativeTab!=="relatorios") return;
     if(state.relatorioAtivo) renderRelatorioDetalhe();
