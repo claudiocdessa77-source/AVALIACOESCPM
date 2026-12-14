@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Secretaria da Educação do Estado da Bahia</title>
-<meta name="gpv-build" content="2026-12-14-e">
+<meta name="gpv-build" content="2026-12-14-f">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="description" content="Formulários do candidato — Coordenação de Provimento e Movimentação.">
 <meta property="og:title" content="Secretaria da Educação do Estado da Bahia">
@@ -3792,26 +3792,64 @@
     if(inscH) return "insc_" + inscH;
     return "nome_" + normaliza(hc.nome || "");
   }
-  function avaliacoesUnicasPorCandidato(lista){
-    var mapa = {}, ordem = [];
+  /* Agrupa os registros por pessoa: a chave resolve a maioria e, quando o CPF so existe de um
+     lado (base carregada sem CPF), o pareamento por nome/inscricao une os dois registros. */
+  function agruparRegistrosPorPessoa(lista){
+    var porChave = {}, grupos = [];
     (lista || []).forEach(function(h){
       var k = chaveRegistroAvaliacao(h);
-      if(!mapa[k]){ mapa[k] = { reg:h, n:1 }; ordem.push(k); return; }
-      mapa[k].n++;
-      if((h.data || "").localeCompare(mapa[k].reg.data || "") > 0) mapa[k].reg = h;
+      var g = porChave[k];
+      if(!g){
+        for(var i = 0; i < grupos.length; i++){
+          if(mesmaPessoa(h.candidato || {}, grupos[i].reg.candidato)){ g = grupos[i]; break; }
+        }
+      }
+      if(!g){
+        g = { reg:h, n:0, chaves:[] };
+        grupos.push(g);
+      }
+      if(g.chaves.indexOf(k) === -1){ g.chaves.push(k); porChave[k] = g; }
+      g.n++;
+      if((h.data || "").localeCompare(g.reg.data || "") > 0) g.reg = h;
     });
+    return grupos;
+  }
+  function avaliacoesUnicasPorCandidato(lista){
+    var grupos = agruparRegistrosPorPessoa(lista);
     REAVALIACOES = new Map();
-    return ordem.map(function(k){
-      var it = mapa[k];
-      REAVALIACOES.set(it.reg, it.n - 1);
-      return it.reg;
+    return grupos.map(function(g){
+      REAVALIACOES.set(g.reg, g.n - 1);
+      return g.reg;
     });
   }
   function reavaliacoesDe(h){ return REAVALIACOES.get(h) || 0; }
+  /* O candidato que respondeu as dez afirmacoes pelo link ja esta avaliado, mesmo que o tecnico
+     ainda nao tenha concluido o atendimento. Essa lista une as avaliacoes salvas aos questionarios
+     respondidos, para painel, relatorios e modulo Formularios mostrarem sempre o mesmo conjunto. */
+  var _cacheAvalFichas = { selo:null, lista:null };
+  function avaliacoesEFichas(){
+    /* Cache leve: a lista e consultada uma vez por candidato nas telas grandes. */
+    var selo = (state.historico||[]).length + "/" + (state.fichas||[]).length + "/" + (state._seloConv||0);
+    if(_cacheAvalFichas.selo === selo) return _cacheAvalFichas.lista;
+    var lista = (historicoVisivel() || []).slice();
+    (fichasVisiveis() || []).forEach(function(f){
+      var reg = registroDaFicha(f);
+      if(!reg) return;
+      reg = Object.assign({}, reg, {
+        id: "ficha_" + (f.id || ""),
+        origemFicha: true,
+        data: String(reg.data || "").slice(0, 10)
+      });
+      var jaTem = lista.some(function(h){ return mesmaPessoa(reg.candidato || {}, h.candidato); });
+      if(jaTem) return;
+      lista.push(reg);
+    });
+    lista.sort(function(a, b){ return (b.data || "").localeCompare(a.data || ""); });
+    _cacheAvalFichas = { selo:selo, lista:lista };
+    return lista;
+  }
   function contarCandidatosDistintos(lista){
-    var vistos = {};
-    (lista || []).forEach(function(h){ vistos[chaveRegistroAvaliacao(h)] = 1; });
-    return Object.keys(vistos).length;
+    return agruparRegistrosPorPessoa(lista).length;
   }
   var SITUACOES_ENCAMINHAMENTO = {
     pendente:      { label:"Pendente",        classe:"pend",   icone:"—" },
@@ -4475,6 +4513,8 @@
     }
     return false;
   }
+  /* Aqui entram so as avaliacoes salvas: o atendimento precisa continuar oferecendo "Avaliar"
+     a quem respondeu o questionario mas ainda nao teve o atendimento concluido. */
   function registrosDoCandidato(c){
     var achados = (state.historico||[]).filter(function(h){ return mesmaPessoa(c, h.candidato); });
     achados.sort(function(a,b){ return (b.data||"").localeCompare(a.data||""); });
@@ -8221,7 +8261,7 @@
   var RELATORIOS_CONFIG = {
     avaliados: {
       titulo: "Relatório de Avaliados",
-      getDados: function(){ return avaliacoesUnicasPorCandidato(historicoVisivel()); },
+      getDados: function(){ return avaliacoesUnicasPorCandidato(avaliacoesEFichas()); },
       colunas: [{l:"Data",c:"data"},{l:"Candidato",c:"nome"},{l:"Convocação",c:"convocacao"},{l:"Município",c:"mun"},{l:"NTE",c:"nte"},{l:"Perfil",c:"perfil"}],
       getValor: function(h, campo){
         if(campo==="data") return h.data;
@@ -8610,6 +8650,24 @@
       }).join("")+'</select>';
   }
   function corrigirConvocacaoRegistro(id, n){
+    if(String(id).indexOf("ficha_") === 0){
+      var idFicha = String(id).slice(6);
+      var f = (state.fichas||[]).filter(function(x){ return x.id === idFicha; })[0];
+      if(!f) return;
+      f.candidato = Object.assign({}, f.candidato || {}, {convocacao: n});
+      if(firebaseAtivo && db){
+        db.collection("fichas").doc(idFicha).update({ "candidato.convocacao": n }).catch(function(err){
+          console.error("Firestore (corrigir convocacao da ficha):", err);
+          alert("Nao foi possivel corrigir a convocacao deste registro.");
+        });
+      }else{
+        storageSet("gpv_fichas", state.fichas);
+      }
+      state._seloConv = (state._seloConv||0) + 1;
+      atualizarRelatoriosSeAtiva();
+      renderCandidatos();
+      return;
+    }
     var reg = (state.historico||[]).filter(function(h){ return h.id === id; })[0];
     if(!reg) return;
     var cand = Object.assign({}, reg.candidato || {}, {convocacao: n});
@@ -8620,11 +8678,13 @@
       });
     }else{
       reg.candidato = cand;
+      state._seloConv = (state._seloConv||0) + 1;
       storageSet("gpv_historico", state.historico);
       atualizarRelatoriosSeAtiva();
       renderCandidatos();
     }
     reg.candidato = cand;
+    state._seloConv = (state._seloConv||0) + 1;
   }
   document.addEventListener("change", function(ev){
     var sel = ev.target && ev.target.closest && ev.target.closest(".sel-conv-reg");
@@ -11794,7 +11854,7 @@
     var cands = candidatosAtivosDaConvocacao(n);
     /* Conta os candidatos distintos com avaliacao registrada na convocacao, pelos proprios
        registros, para o painel bater com o modulo Formularios e com o relatorio de avaliados. */
-    var avaliados = contarCandidatosDistintos((state.historico||[]).filter(function(h){
+    var avaliados = contarCandidatosDistintos(avaliacoesEFichas().filter(function(h){
       return convocacaoDoRegistro(h) === n;
     }));
     var naoCompareceu = cands.filter(function(c){ return !!candidatoNaoCompareceuAvaliacao(c); }).length;
