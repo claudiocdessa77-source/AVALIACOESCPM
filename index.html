@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Secretaria da Educação do Estado da Bahia</title>
-<meta name="gpv-build" content="2026-12-14-b">
+<meta name="gpv-build" content="2026-12-14-c">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="description" content="Formulários do candidato — Coordenação de Provimento e Movimentação.">
 <meta property="og:title" content="Secretaria da Educação do Estado da Bahia">
@@ -3794,6 +3794,11 @@
     });
   }
   function reavaliacoesDe(h){ return REAVALIACOES.get(h) || 0; }
+  function contarCandidatosDistintos(lista){
+    var vistos = {};
+    (lista || []).forEach(function(h){ vistos[chaveRegistroAvaliacao(h)] = 1; });
+    return Object.keys(vistos).length;
+  }
   var SITUACOES_ENCAMINHAMENTO = {
     pendente:      { label:"Pendente",        classe:"pend",   icone:"—" },
     confirmado:    { label:"Encaminhado",     classe:"ok",     icone:"✓" },
@@ -4440,14 +4445,24 @@
   }
 
   /* ================= Aba Candidatos ================= */
+  /* Parea o candidato da base com o candidato gravado num registro (avaliacao, encaminhamento).
+     A carga da base nem sempre traz CPF e o CPF so e digitado na recepcao; por isso o pareamento
+     aceita CPF, inscricao ou nome (com municipio compativel), como no restante do sistema. */
+  function mesmaPessoa(c, hc){
+    hc = hc || {};
+    var cpfC = digits(c.cpf), cpfH = digits(hc.cpf);
+    if(cpfC && cpfH) return cpfC === cpfH;
+    var inscC = (c.insc||"").trim(), inscH = (hc.insc||"").trim();
+    if(inscC && inscH && inscC === inscH) return true;
+    var nomeC = normaliza(c.nome||""), nomeH = normaliza(hc.nome||"");
+    if(nomeC && nomeC === nomeH){
+      var mA = normaliza(c.mun||""), mB = normaliza(hc.mun||"");
+      if(!mA || !mB || mA === mB) return true;
+    }
+    return false;
+  }
   function registrosDoCandidato(c){
-    var cpfC = digits(c.cpf), inscC = (c.insc||"").trim();
-    var achados = (state.historico||[]).filter(function(h){
-      var hc = h.candidato||{};
-      if(cpfC && digits(hc.cpf)===cpfC) return true;
-      if(!cpfC && inscC && (hc.insc||"").trim()===inscC) return true;
-      return false;
-    });
+    var achados = (state.historico||[]).filter(function(h){ return mesmaPessoa(c, h.candidato); });
     achados.sort(function(a,b){ return (b.data||"").localeCompare(a.data||""); });
     return achados;
   }
@@ -4503,13 +4518,7 @@
     return {avaliado:true, data:r[0].data, total:r.length, por:r[0].criadoPor};
   }
   function registrosEncaminhamentoDoCandidato(c){
-    var cpfC = digits(c.cpf), inscC = (c.insc||"").trim();
-    var achados = (state.encaminhamentos||[]).filter(function(h){
-      var hc = h.candidato||{};
-      if(cpfC && digits(hc.cpf)===cpfC) return true;
-      if(!cpfC && inscC && (hc.insc||"").trim()===inscC) return true;
-      return false;
-    });
+    var achados = (state.encaminhamentos||[]).filter(function(h){ return mesmaPessoa(c, h.candidato); });
     achados.sort(function(a,b){ return (b.data||"").localeCompare(a.data||""); });
     return achados;
   }
@@ -11736,7 +11745,11 @@
      Todo número é clicável e abre o relatório daquela convocação. */
   function numerosDaConvocacao(n){
     var cands = candidatosAtivosDaConvocacao(n);
-    var avaliados = cands.filter(function(c){ return !!avaliacaoMaisRecente(c); }).length;
+    /* Conta os candidatos distintos com avaliacao registrada na convocacao, pelos proprios
+       registros, para o painel bater com o modulo Formularios e com o relatorio de avaliados. */
+    var avaliados = contarCandidatosDistintos((state.historico||[]).filter(function(h){
+      return convocacaoDoRegistro(h) === n;
+    }));
     var naoCompareceu = cands.filter(function(c){ return !!candidatoNaoCompareceuAvaliacao(c); }).length;
     var encs = (state.encaminhamentos || []).filter(function(h){ return convocacaoDoRegistro(h) === n; });
     var confirmados = encs.filter(function(h){ return situacaoEncaminhamento(h) === "confirmado"; }).length;
