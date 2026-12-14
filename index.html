@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Secretaria da Educação do Estado da Bahia</title>
-<meta name="gpv-build" content="2026-12-14-c">
+<meta name="gpv-build" content="2026-12-14-d">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="description" content="Formulários do candidato — Coordenação de Provimento e Movimentação.">
 <meta property="og:title" content="Secretaria da Educação do Estado da Bahia">
@@ -3576,19 +3576,25 @@
     return n > 0 ? n : 0;
   }
   /* Índice inscrição/CPF → convocação da base viva (embutida + adicionados); refeito só quando a base muda. */
-  var _indiceConv = { ref:null, tam:-1, porInsc:{}, porCpf:{} };
+  var _indiceConv = { ref:null, tam:-1, porInsc:{}, porCpf:{}, porNome:{} };
   function indiceConvocacoes(){
     var extra = state.candidatosExtra || [];
     if(_indiceConv.ref === extra && _indiceConv.tam === extra.length) return _indiceConv;
-    var porInsc = {}, porCpf = {};
+    var porInsc = {}, porCpf = {}, porNome = {};
     CANDIDATOS_BASE.concat(extra).forEach(function(c){
       var n = convocacaoGravada(c) || 1;
       var insc = String(c.insc || "").trim();
       var cpf = digits(c.cpf);
       if(insc) porInsc[insc] = n;
       if(cpf) porCpf[cpf] = n;
+      /* O nome só resolve quando é inequívoco: homônimos em convocações diferentes ficam de fora. */
+      var nome = normaliza(c.nome || "");
+      if(nome){
+        if(porNome[nome] === undefined) porNome[nome] = n;
+        else if(porNome[nome] !== n) porNome[nome] = 0;
+      }
     });
-    _indiceConv = { ref:extra, tam:extra.length, porInsc:porInsc, porCpf:porCpf };
+    _indiceConv = { ref:extra, tam:extra.length, porInsc:porInsc, porCpf:porCpf, porNome:porNome };
     return _indiceConv;
   }
   /* Convocação de um candidato OU do snapshot gravado numa avaliação/encaminhamento: a gravada no registro;
@@ -3602,6 +3608,9 @@
       if(insc && idx.porInsc[insc]) return idx.porInsc[insc];
       var cpf = digits(c.cpf);
       if(cpf && idx.porCpf[cpf]) return idx.porCpf[cpf];
+      /* Registro antigo ou gravado antes do CPF entrar na base: identifica pelo nome. */
+      var nome = normaliza(c.nome || "");
+      if(nome && idx.porNome[nome]) return idx.porNome[nome];
     }
     return 1;
   }
