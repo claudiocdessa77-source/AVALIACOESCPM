@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Secretaria da Educação do Estado da Bahia</title>
-<meta name="gpv-build" content="2026-12-14-h">
+<meta name="gpv-build" content="2026-12-14-i">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="description" content="Formulários do candidato — Coordenação de Provimento e Movimentação.">
 <meta property="og:title" content="Secretaria da Educação do Estado da Bahia">
@@ -3574,6 +3574,13 @@
   }
   function storageSet(key, value){
     try{ window.localStorage.setItem(key, JSON.stringify(value)); }catch(e){ /* silencioso */ }
+    invalidarCachesDeDados();
+  }
+  /* Os caches derivam da base e dos registros; qualquer gravacao os invalida. */
+  function invalidarCachesDeDados(){
+    if(typeof _cacheBaseUnica !== "undefined" && _cacheBaseUnica) _cacheBaseUnica.ref = null;
+    if(typeof _cacheAvalFichas !== "undefined" && _cacheAvalFichas) _cacheAvalFichas.selo = null;
+    if(typeof _indiceConv !== "undefined" && _indiceConv) _indiceConv.ref = null;
   }
   function uid(){ return "av_"+Date.now()+"_"+Math.floor(Math.random()*1000); }
   function escapeHtml(s){
@@ -3741,8 +3748,47 @@
       "Convocações já cadastradas: " + convocacoesExistentes().map(rotuloConvocacao).join(", ") +
       ". Para incluir em uma nova convocação, informe " + proximaConvocacaoSugerida() + ".";
   }
+  /* A base embutida e os candidatos importados/cadastrados podem conter a MESMA pessoa: ao completar
+     dados pela planilha, um candidato da base embutida vira registro proprio em candidatosExtra.
+     Aqui a base e unificada: o registro proprio prevalece e o embutido correspondente sai da conta. */
+  var _cacheBaseUnica = { ref:null, tam:-1, lista:null };
+  function chaveBaseCandidato(c){
+    var insc = String(c && c.insc || "").trim();
+    if(insc) return "i_" + insc;
+    var cpf = digits(c && c.cpf);
+    if(cpf) return "c_" + cpf;
+    return "n_" + normaliza((c && c.nome) || "") + "|" + normaliza((c && c.mun) || "");
+  }
+  function completudeCandidato(c){
+    if(!c) return -1;
+    var p = 0;
+    if(c.id) p += 2;
+    if(digits(c.cpf)) p += 3;
+    if(c.cad && Object.keys(c.cad).length) p += 2;
+    if(String(c.nota||"").trim() || String(c.classificacao||"").trim()) p += 1;
+    if(String(c.formacao||"").trim()) p += 1;
+    return p;
+  }
+  function baseUnificada(){
+    var extra = state.candidatosExtra || [];
+    if(_cacheBaseUnica.ref === extra && _cacheBaseUnica.tam === extra.length) return _cacheBaseUnica.lista;
+    var porChave = {}, lista = [];
+    CANDIDATOS_BASE.concat(extra).forEach(function(c){
+      var k = chaveBaseCandidato(c);
+      if(porChave[k] === undefined){
+        porChave[k] = lista.length;
+        lista.push(c);
+        return;
+      }
+      /* Ja existe: fica o registro mais completo; em empate, o importado/cadastrado (que vem depois). */
+      var atual = lista[porChave[k]];
+      if(completudeCandidato(c) >= completudeCandidato(atual)) lista[porChave[k]] = c;
+    });
+    _cacheBaseUnica = { ref:extra, tam:extra.length, lista:lista };
+    return lista;
+  }
   function todosCandidatos(){
-    var base = CANDIDATOS_BASE.concat(state.candidatosExtra);
+    var base = baseUnificada();
     /* Convocação excluída ou base original descartada: os candidatos saem de buscas,
        listas, relatórios e painéis. */
     if(Object.keys(state.convocacoesInfo || {}).some(function(k){
@@ -3756,7 +3802,7 @@
   }
   /* Candidatos de uma convocação, lendo as bases direto (serve inclusive para as excluídas). */
   function candidatosDaConvocacao(n){
-    return CANDIDATOS_BASE.concat(state.candidatosExtra).filter(function(c){ return convocacaoDe(c) === n; });
+    return baseUnificada().filter(function(c){ return convocacaoDe(c) === n; });
   }
   /* Só os que estão valendo hoje — ignora base descartada e convocação excluída. */
   function candidatosAtivosDaConvocacao(n){
@@ -4977,7 +5023,11 @@
       if(cpf){ _foraDaLista.cpf[cpf] = 1; return; }
       _foraDaLista.nome[normaliza(c.nome||"")] = 1;
     });
-    return { total:total, base:base.length, fora:fora.length, faltando:faltando, escopo:(fConv>0?rotuloConvocacao(fConv)+" convoca\u00e7\u00e3o":"toda a base") };
+    var brutos = CANDIDATOS_BASE.concat(state.candidatosExtra||[]).filter(function(c){
+      return !(fConv > 0) || convocacaoDe(c) === fConv;
+    }).length;
+    return { total:total, base:base.length, fora:fora.length, faltando:faltando,
+             repetidos: Math.max(0, brutos - base.length), escopo:(fConv>0?rotuloConvocacao(fConv)+" convoca\u00e7\u00e3o":"toda a base") };
   }
   document.getElementById("btnConferirLista").addEventListener("click", function(){
     document.getElementById("inputConferirLista").click();
@@ -4998,7 +5048,8 @@
         var rows = XLSX.utils.sheet_to_json(ws, {defval:""});
         var r = conferirComListaOficial(rows);
         texto.textContent = "Lista oficial: "+r.total+" convocado(s). Base do sistema ("+r.escopo+"): "+r.base+
-          ". Fora da lista: "+r.fora+". Na lista e ausentes da base: "+r.faltando+".";
+          ". Fora da lista: "+r.fora+". Na lista e ausentes da base: "+r.faltando+"." +
+          (r.repetidos ? " "+r.repetidos+" registro(s) repetido(s) foram unificados automaticamente." : "");
         var opt = document.getElementById("optForaLista");
         if(opt) opt.style.display = r.fora ? "" : "none";
         document.getElementById("btnConfVerFora").style.display = r.fora ? "" : "none";
