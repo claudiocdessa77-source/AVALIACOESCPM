@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Secretaria da Educação do Estado da Bahia</title>
-<meta name="gpv-build" content="2026-12-14-f">
+<meta name="gpv-build" content="2026-12-14-g">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="description" content="Formulários do candidato — Coordenação de Provimento e Movimentação.">
 <meta property="og:title" content="Secretaria da Educação do Estado da Bahia">
@@ -1158,6 +1158,14 @@
               <option value="">Todos</option>
               <option value="sim">Sim</option>
               <option value="nao">Não</option>
+            </select>
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label for="candFiltroOrigem" style="font-size:11px;">Origem</label>
+            <select id="candFiltroOrigem">
+              <option value="">Todas</option>
+              <option value="lista">Lista oficial (com nota e classificação)</option>
+              <option value="manual">Cadastrado no sistema</option>
             </select>
           </div>
           <div class="field" style="margin-bottom:0;">
@@ -4566,6 +4574,12 @@
     if(valores.indexOf(atual) === -1) atual = "";
     sel.value = atual;
   }
+  /* Candidato que veio da lista oficial da convocação: a importação grava nota e classificação.
+     Quem foi cadastrado à mão no atendimento não tem esses campos. */
+  function candidatoDaListaOficial(c){
+    if(!c) return false;
+    return !!(String(c.nota||"").trim() || String(c.classificacao||"").trim());
+  }
   function avaliadoInfo(c){
     var r = registrosDoCandidato(c);
     if(r.length===0) return {avaliado:false};
@@ -4613,6 +4627,7 @@
     selConv.value = fConv;
     var fAvaliacao = document.getElementById("candFiltroAvaliacao").value;
     var fPcd = document.getElementById("candFiltroPcd").value;
+    var fOrigem = (document.getElementById("candFiltroOrigem")||{}).value || "";
     var fSituacao = document.getElementById("candFiltroSituacao").value;
 
     var lista = todos.filter(function(c){
@@ -4634,6 +4649,11 @@
         if(fAvaliacao==="avaliado" && !av) return false;
         if(fAvaliacao==="pendente" && (av || marcado)) return false;
         if(fAvaliacao==="naoCompareceu" && !marcado) return false;
+      }
+      if(fOrigem){
+        var daLista = candidatoDaListaOficial(c);
+        if(fOrigem==="lista" && !daLista) return false;
+        if(fOrigem==="manual" && daLista) return false;
       }
       if(fPcd){
         var temPcd = avaliadoInfo(c).avaliado && (avaliacaoMaisRecente(c)||{}).deficiencia && (avaliacaoMaisRecente(c)||{}).deficiencia.possui;
@@ -4795,12 +4815,12 @@
   }
   document.getElementById("candBusca").addEventListener("input", function(){ state.candPagina = 1; renderCandidatos(); });
   document.getElementById("candPorPagina").addEventListener("change", function(){ state.candPagina = 1; renderCandidatos(); });
-  ["candFiltroConvocacao","candFiltroNte","candFiltroMun","candFiltroModalidade","candFiltroFormacao","candFiltroAvaliacao","candFiltroPcd","candFiltroSituacao"].forEach(function(id){
+  ["candFiltroConvocacao","candFiltroNte","candFiltroMun","candFiltroModalidade","candFiltroFormacao","candFiltroAvaliacao","candFiltroPcd","candFiltroOrigem","candFiltroSituacao"].forEach(function(id){
     document.getElementById(id).addEventListener("change", function(){ state.candPagina = 1; renderCandidatos(); });
   });
   document.getElementById("btnLimparFiltrosCand").addEventListener("click", function(){
     document.getElementById("candBusca").value = "";
-    ["candFiltroConvocacao","candFiltroNte","candFiltroMun","candFiltroModalidade","candFiltroFormacao","candFiltroAvaliacao","candFiltroPcd","candFiltroSituacao"].forEach(function(id){
+    ["candFiltroConvocacao","candFiltroNte","candFiltroMun","candFiltroModalidade","candFiltroFormacao","candFiltroAvaliacao","candFiltroPcd","candFiltroOrigem","candFiltroSituacao"].forEach(function(id){
       document.getElementById(id).value = "";
     });
     state.candPagina = 1;
@@ -11990,7 +12010,7 @@
       });
     });
   }
-  var IDS_FILTRO_CAND = ["candFiltroConvocacao","candFiltroNte","candFiltroMun","candFiltroModalidade","candFiltroFormacao","candFiltroAvaliacao","candFiltroPcd","candFiltroSituacao"];
+  var IDS_FILTRO_CAND = ["candFiltroConvocacao","candFiltroNte","candFiltroMun","candFiltroModalidade","candFiltroFormacao","candFiltroAvaliacao","candFiltroPcd","candFiltroOrigem","candFiltroSituacao"];
   /* Abre a Base de Candidatos já filtrada (usado pelos números do painel de Convocações). */
   function irParaCandidatosFiltrado(filtros){
     ativarAba("candidatos");
