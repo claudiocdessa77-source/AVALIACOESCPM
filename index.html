@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Secretaria da Educação do Estado da Bahia</title>
-<meta name="gpv-build" content="2026-12-14-g">
+<meta name="gpv-build" content="2026-12-14-h">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="description" content="Formulários do candidato — Coordenação de Provimento e Movimentação.">
 <meta property="og:title" content="Secretaria da Educação do Estado da Bahia">
@@ -1099,6 +1099,15 @@
           <span class="row-actions">
             <button class="btn btn-sm" type="button" id="btnAtualizarAgora" title="Forçar releitura dos dados">↻ Atualizar agora</button>
             <button class="btn btn-sm" type="button" id="btnVerificarDup">Verificar duplicados</button>
+            <button class="btn btn-sm" type="button" id="btnConferirLista" title="Comparar a base com a planilha da convocação publicada">Conferir com a lista oficial</button>
+            <input type="file" id="inputConferirLista" accept=".xlsx,.xls,.csv" style="display:none;">
+          </span>
+        </div>
+        <div id="confBanner" class="banner" style="display:none; margin-bottom:10px;">
+          <span id="confBannerTexto"></span>
+          <span class="row-actions">
+            <button class="btn btn-sm" type="button" id="btnConfVerFora">Ver quem está fora</button>
+            <button class="btn btn-sm" type="button" id="btnConfFechar">Fechar</button>
           </span>
         </div>
         <div class="row2" style="align-items:flex-end; max-width:520px;">
@@ -1166,6 +1175,7 @@
               <option value="">Todas</option>
               <option value="lista">Lista oficial (com nota e classificação)</option>
               <option value="manual">Cadastrado no sistema</option>
+              <option value="foraLista" id="optForaLista" style="display:none;">Fora da lista conferida</option>
             </select>
           </div>
           <div class="field" style="margin-bottom:0;">
@@ -4651,9 +4661,13 @@
         if(fAvaliacao==="naoCompareceu" && !marcado) return false;
       }
       if(fOrigem){
-        var daLista = candidatoDaListaOficial(c);
-        if(fOrigem==="lista" && !daLista) return false;
-        if(fOrigem==="manual" && daLista) return false;
+        if(fOrigem==="foraLista"){
+          if(!candidatoForaDaLista(c)) return false;
+        }else{
+          var daLista = candidatoDaListaOficial(c);
+          if(fOrigem==="lista" && !daLista) return false;
+          if(fOrigem==="manual" && daLista) return false;
+        }
       }
       if(fPcd){
         var temPcd = avaliadoInfo(c).avaliado && (avaliacaoMaisRecente(c)||{}).deficiencia && (avaliacaoMaisRecente(c)||{}).deficiencia.possui;
@@ -4913,6 +4927,95 @@
     });
     return grupos;
   }
+  /* ---- Conferencia da base com a lista oficial da convocacao (planilha publicada) ---- */
+  var _foraDaLista = null;
+  function candidatoForaDaLista(c){
+    if(!_foraDaLista) return false;
+    var insc = String(c.insc || "").trim();
+    var cpf = digits(c.cpf);
+    if(insc && _foraDaLista.insc[insc]) return true;
+    if(!insc && cpf && _foraDaLista.cpf[cpf]) return true;
+    if(!insc && !cpf && _foraDaLista.nome[normaliza(c.nome||"")]) return true;
+    return false;
+  }
+  function conferirComListaOficial(rows){
+    var oficiais = { insc:{}, cpf:{}, nome:{} }, total = 0;
+    (rows || []).forEach(function(r){
+      var vals = {};
+      Object.keys(r).forEach(function(k){ vals[normaliza(k)] = r[k]; });
+      var insc = "", cpf = "", nome = "";
+      Object.keys(vals).forEach(function(k){
+        if(!insc && k.indexOf("inscri") !== -1) insc = digits(vals[k]);
+        if(!cpf && k.indexOf("cpf") !== -1) cpf = digits(vals[k]);
+        if(!nome && k.indexOf("nome") !== -1) nome = normaliza(vals[k]);
+      });
+      if(!insc && !cpf && !nome) return;
+      total++;
+      if(insc) oficiais.insc[insc] = 1;
+      if(cpf) oficiais.cpf[cpf] = 1;
+      if(nome) oficiais.nome[nome] = 1;
+    });
+    var fConv = parseInt((document.getElementById("candFiltroConvocacao")||{}).value, 10);
+    var base = (fConv > 0 ? candidatosAtivosDaConvocacao(fConv) : todosCandidatos().filter(function(c){ return !candidatoOculto(c); }));
+    var fora = base.filter(function(c){
+      var insc = String(c.insc||"").trim(), cpf = digits(c.cpf), nome = normaliza(c.nome||"");
+      if(insc) return !oficiais.insc[insc];
+      if(cpf) return !oficiais.cpf[cpf];
+      return !oficiais.nome[nome];
+    });
+    var vistos = {};
+    base.forEach(function(c){
+      var insc = String(c.insc||"").trim();
+      if(insc) vistos[insc] = 1;
+    });
+    var faltando = Object.keys(oficiais.insc).filter(function(i){ return !vistos[i]; }).length;
+    _foraDaLista = { insc:{}, cpf:{}, nome:{} };
+    fora.forEach(function(c){
+      var insc = String(c.insc||"").trim();
+      if(insc){ _foraDaLista.insc[insc] = 1; return; }
+      var cpf = digits(c.cpf);
+      if(cpf){ _foraDaLista.cpf[cpf] = 1; return; }
+      _foraDaLista.nome[normaliza(c.nome||"")] = 1;
+    });
+    return { total:total, base:base.length, fora:fora.length, faltando:faltando, escopo:(fConv>0?rotuloConvocacao(fConv)+" convoca\u00e7\u00e3o":"toda a base") };
+  }
+  document.getElementById("btnConferirLista").addEventListener("click", function(){
+    document.getElementById("inputConferirLista").click();
+  });
+  document.getElementById("inputConferirLista").addEventListener("change", function(ev){
+    var file = ev.target.files && ev.target.files[0];
+    ev.target.value = "";
+    if(!file) return;
+    var banner = document.getElementById("confBanner");
+    var texto = document.getElementById("confBannerTexto");
+    texto.textContent = "Lendo a planilha\u2026";
+    banner.style.display = "flex";
+    var reader = new FileReader();
+    reader.onload = function(e){
+      try{
+        var wb = XLSX.read(e.target.result, {type:"array"});
+        var ws = wb.Sheets[wb.SheetNames[0]];
+        var rows = XLSX.utils.sheet_to_json(ws, {defval:""});
+        var r = conferirComListaOficial(rows);
+        texto.textContent = "Lista oficial: "+r.total+" convocado(s). Base do sistema ("+r.escopo+"): "+r.base+
+          ". Fora da lista: "+r.fora+". Na lista e ausentes da base: "+r.faltando+".";
+        var opt = document.getElementById("optForaLista");
+        if(opt) opt.style.display = r.fora ? "" : "none";
+        document.getElementById("btnConfVerFora").style.display = r.fora ? "" : "none";
+      }catch(err){
+        console.error("Conferir lista:", err);
+        texto.textContent = "N\u00e3o foi poss\u00edvel ler esta planilha.";
+      }
+    };
+    reader.readAsArrayBuffer(file);
+  });
+  document.getElementById("btnConfVerFora").addEventListener("click", function(){
+    var sel = document.getElementById("candFiltroOrigem");
+    if(sel){ sel.value = "foraLista"; sel.dispatchEvent(new Event("change", {bubbles:true})); }
+  });
+  document.getElementById("btnConfFechar").addEventListener("click", function(){
+    document.getElementById("confBanner").style.display = "none";
+  });
   document.getElementById("btnVerificarDup").addEventListener("click", function(){
     var grupos = detectarDuplicados();
     var banner = document.getElementById("dupBanner");
