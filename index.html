@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Secretaria da Educação do Estado da Bahia</title>
-<meta name="gpv-build" content="2026-12-15-b">
+<meta name="gpv-build" content="2026-12-15-c">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="description" content="Formulários do candidato — Coordenação de Provimento e Movimentação.">
 <meta property="og:title" content="Secretaria da Educação do Estado da Bahia">
@@ -6900,7 +6900,7 @@
         campoFP("fpFormacao","Formação profissional",{valor:f.formacaoProfissional||c.formacao||"", largo:true})+
         campoFP("fpBanco","Nº do banco",{valor:f.banco||"001", inputmode:"numeric", maxlength:"3"})+
         campoFP("fpAgencia","Agência",{valor:f.agencia||"", inputmode:"numeric", placeholder:"0000-0"})+
-        campoFP("fpConta","Nº da conta",{valor:completarContaBancaria(f.conta||""), inputmode:"numeric", placeholder:"000000000-0"})+
+        campoFP("fpConta","Nº da conta",{valor:completarContaBancaria(f.conta||""), placeholder:"000000000-0 ou 000000000-X", maxlength:"11"})+
       '</div>'+
       '<p class="ajuda" style="margin:14px 0 8px;">Carteira de Trabalho</p>'+
       '<div class="fp-grid">'+
@@ -6996,7 +6996,7 @@
       '<div class="fp-grid">'+
         campoFP("fpBanco","Nº do banco",{valor:f.banco||"001", inputmode:"numeric", maxlength:"3"})+
         campoFP("fpAgencia","Agência",{valor:f.agencia||"", inputmode:"numeric", placeholder:"0000-0"})+
-        campoFP("fpConta","Nº da conta",{valor:completarContaBancaria(f.conta||""), inputmode:"numeric", placeholder:"000000000-0"})+
+        campoFP("fpConta","Nº da conta",{valor:completarContaBancaria(f.conta||""), placeholder:"000000000-0 ou 000000000-X", maxlength:"11"})+
       '</div>'+
     '</div>'+
     '<div class="fp-card">'+
@@ -7205,22 +7205,28 @@
   }
   /* Conta corrente: 10 dígitos, sendo o último sempre o dígito verificador.
      O que faltar à esquerda do número da conta é completado com zero. */
+  /* O dígito da conta pode ser a letra X (padrão do Banco do Brasil); nenhuma outra letra
+     é aceita, e o X só vale na última posição. */
+  function limparContaBancaria(valor){
+    var txt = String(valor == null ? "" : valor).toUpperCase().replace(/[^0-9X]/g, "");
+    var temX = txt.slice(-1) === "X";
+    var nums = txt.replace(/X/g, "");
+    if(temX) return nums.slice(0, 9) + "X";
+    return nums.slice(0, 10);
+  }
   function completarContaBancaria(valor){
-    var d = digits(valor);
-    if(!d) return "";
-    if(d.length > 10) d = d.slice(d.length - 10);
-    var dv = d.slice(-1);
-    var principal = d.slice(0, -1);
+    var v = limparContaBancaria(valor);
+    if(!v) return "";
+    var dv = v.slice(-1);
+    var principal = v.slice(0, -1);
+    if(principal.length > 9) principal = principal.slice(principal.length - 9);
     while(principal.length < 9) principal = "0" + principal;
     return principal + "-" + dv;
   }
   function ligarContaBancaria(inp){
     if(!inp) return;
     inp.value = completarContaBancaria(inp.value);
-    inp.addEventListener("input", function(){
-      var d = digits(inp.value);
-      inp.value = d.slice(0, 10);
-    });
+    inp.addEventListener("input", function(){ inp.value = limparContaBancaria(inp.value); });
     inp.addEventListener("blur", function(){ inp.value = completarContaBancaria(inp.value); });
   }
   function completarMascaraTraco(valor, nDigitos, nVerificador){
