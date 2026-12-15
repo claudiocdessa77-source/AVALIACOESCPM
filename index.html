@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Secretaria da Educação do Estado da Bahia</title>
-<meta name="gpv-build" content="2026-12-14-j">
+<meta name="gpv-build" content="2026-12-15-b">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="description" content="Formulários do candidato — Coordenação de Provimento e Movimentação.">
 <meta property="og:title" content="Secretaria da Educação do Estado da Bahia">
@@ -4251,8 +4251,9 @@
       nascimento: dataPlanilhaISO(pick(["data de nascimento"])),
       sexo: limpo(pick(["sexo"])),
       estadoCivil: limpo(pick(["estado civil"])),
-      nacionalidade: limpo(pick(["nacionalidade"])),
-      naturalidade: limpo(pick(["naturalidade"])),
+      nacionalidade: nacionalidadeCorrigida(limpo(pick(["nacionalidade"]))),
+      /* A naturalidade da planilha está incorreta: o candidato informa a sua. */
+      naturalidade: "",
       uf: limpo(pick(["estado de nascimento"])),
       etnia: limpo(pick(["raca", "etnia"])),
       cpf: limpo(pick(["cpf"])),
@@ -4323,8 +4324,8 @@
       nascimento: cad.nascimento || "",
       sexo: opcaoCompativel(cad.sexo, ["Masculino", "Feminino"]),
       estadoCivil: opcaoCompativel(cad.estadoCivil, ["Solteiro(a)", "Casado(a)", "Divorciado(a)", "Viúvo(a)", "União estável"]),
-      nacionalidade: cad.nacionalidade || "",
-      naturalidade: cad.naturalidade || "",
+      nacionalidade: nacionalidadeCorrigida(cad.nacionalidade || ""),
+      naturalidade: "",
       uf: cad.uf || "",
       etnia: opcaoCompativel(cad.etnia, ["Branca", "Preta", "Parda", "Amarela", "Indígena", "Não declarada"]),
       cpf: cad.cpf || (c && c.cpf) || "",
@@ -6773,7 +6774,7 @@
       linha("Sexo", f.sexo),
       linha("Estado civil", f.estadoCivil),
       linha("Grupo sanguíneo / fator RH", [f.grupoSanguineo, f.fatorRh].filter(Boolean).join(" ")),
-      linha("Nacionalidade", f.nacionalidade),
+      linha("Nacionalidade", nacionalidadeCorrigida(f.nacionalidade)),
       linha("Naturalidade / UF", [f.naturalidade, f.uf].filter(Boolean).join(" / ")),
       linha("Etnia", f.etnia)
     ]);
@@ -6828,7 +6829,7 @@
     { campo:"sexo",         id:"fpSexo",         rot:"Sexo", opcoes:["Masculino","Feminino"] },
     { campo:"estadoCivil",  id:"fpEstadoCivil",  rot:"Estado civil", opcoes:["Solteiro(a)","Casado(a)","Divorciado(a)","Viúvo(a)","União estável"] },
     { campo:"etnia",        id:"fpEtnia",        rot:"Etnia / cor", opcoes:["Branca","Preta","Parda","Amarela","Indígena","Não declarada"] },
-    { campo:"naturalidade", id:"fpNaturalidade", rot:"Naturalidade (cidade de nascimento)" },
+    { campo:"naturalidade", id:"fpNaturalidade", rot:"Naturalidade (cidade de nascimento)", obrigatorio:true },
     { campo:"uf",           id:"fpUf",           rot:"U.F. de nascimento", maxlength:"2" },
     { campo:"orgaoExpedidor", id:"fpOrgao",      rot:"Órgão expedidor do RG" },
     { campo:"bairro",       id:"fpBairro",       rot:"Bairro" },
@@ -6856,7 +6857,7 @@
         selectFP("fpGrupo","Grupo sanguíneo",["A","B","AB","O","Não sei"],f.grupoSanguineo||"")+
         selectFP("fpRh","Fator RH",["Positivo","Negativo","Não sei"],f.fatorRh||"")+
         selectFP("fpEstadoCivil","Estado civil",["Solteiro(a)","Casado(a)","Divorciado(a)","Viúvo(a)","União estável"],f.estadoCivil||"")+
-        campoFP("fpNacionalidade","Nacionalidade",{valor:f.nacionalidade||"Brasileira"})+
+        campoFP("fpNacionalidade","Nacionalidade",{valor:nacionalidadeCorrigida(f.nacionalidade)||"BRASILEIRA"})+
         campoFP("fpNaturalidade","Naturalidade (cidade de nascimento)",{valor:f.naturalidade||""})+
         campoFP("fpUf","U.F. de nascimento",{valor:f.uf||"", maxlength:"2"})+
         selectFP("fpEtnia","Etnia / cor",["Branca","Preta","Parda","Amarela","Indígena","Não declarada"],f.etnia||"")+
@@ -6899,7 +6900,7 @@
         campoFP("fpFormacao","Formação profissional",{valor:f.formacaoProfissional||c.formacao||"", largo:true})+
         campoFP("fpBanco","Nº do banco",{valor:f.banco||"001", inputmode:"numeric", maxlength:"3"})+
         campoFP("fpAgencia","Agência",{valor:f.agencia||"", inputmode:"numeric", placeholder:"0000-0"})+
-        campoFP("fpConta","Nº da conta",{valor:f.conta||"", inputmode:"numeric", placeholder:"0000000-0"})+
+        campoFP("fpConta","Nº da conta",{valor:completarContaBancaria(f.conta||""), inputmode:"numeric", placeholder:"000000000-0"})+
       '</div>'+
       '<p class="ajuda" style="margin:14px 0 8px;">Carteira de Trabalho</p>'+
       '<div class="fp-grid">'+
@@ -6911,6 +6912,44 @@
     '</div>'+
     '<div class="field-erro" id="fpErro" style="display:none;"></div>'+
     '<div class="fp-acoes"><button class="btn btn-primary" type="button" id="fpContinuar">Continuar</button></div>';
+  }
+  /* Título de eleitor, PIS/PASEP e documento militar não constam da planilha de convocação,
+     então são sempre pedidos ao candidato. O bloco militar só aparece para o sexo masculino. */
+  function sexoDaFichaPublica(f, c){
+    var el = document.getElementById("fpSexo");
+    var atual = el ? el.value : "";
+    return normaliza(atual || (f && f.sexo) || (c && c.sexo) || "");
+  }
+  function blocoDocumentosFicha(f, c){
+    f = f || {}; c = c || {};
+    var masculino = sexoDaFichaPublica(f, c) === "masculino";
+    return '<div class="fp-card">'+
+      '<h2>T\u00edtulo de eleitor e demais documentos</h2>'+
+      '<p class="ajuda">Estes dados n\u00e3o constam na rela\u00e7\u00e3o da convoca\u00e7\u00e3o. Preencha conforme os seus documentos.</p>'+
+      '<div class="fp-grid">'+
+        campoFP("fpTituloEleitor","T\u00edtulo de eleitor n\u00ba",{valor:f.tituloEleitor||"", inputmode:"numeric", obrigatorio:true})+
+        campoFP("fpZona","Zona eleitoral",{valor:f.zona||"", inputmode:"numeric", obrigatorio:true})+
+        campoFP("fpSecao","Se\u00e7\u00e3o eleitoral",{valor:f.secao||"", inputmode:"numeric", obrigatorio:true})+
+        campoFP("fpUfTitulo","UF do t\u00edtulo",{valor:f.ufTitulo||"", maxlength:"2", obrigatorio:true})+
+        campoFP("fpEmissaoTitulo","Data de emiss\u00e3o do t\u00edtulo",{valor:f.emissaoTitulo||"", tipo:"date"})+
+        campoFP("fpPis","PIS / PASEP",{valor:f.pisPasep||"", inputmode:"numeric"})+
+      '</div>'+
+      '<div id="fpBlocoMilitar"'+(masculino ? '' : ' style="display:none;"')+'>'+
+        '<h2 style="margin-top:14px;">Documento militar</h2>'+
+        '<p class="ajuda">Obrigat\u00f3rio para candidatos do sexo masculino.</p>'+
+        '<div class="fp-grid">'+
+          campoFP("fpMilitar","Certificado militar n\u00ba",{valor:f.certificadoMilitar||""})+
+          campoFP("fpCategoria","Categoria",{valor:f.categoria||""})+
+          campoFP("fpMinistUf","Minist. / UF",{valor:f.ministUf||""})+
+        '</div>'+
+      '</div>'+
+    '</div>';
+  }
+  function atualizarBlocoMilitar(){
+    var bloco = document.getElementById("fpBlocoMilitar");
+    if(!bloco) return;
+    var f = _fichaPublica.ficha || {}, c = _fichaPublica.candidato || {};
+    bloco.style.display = (sexoDaFichaPublica(f, c) === "masculino") ? "" : "none";
   }
   function htmlFichaCadastro(jaEnviada){
     if(_fpModoCorrecao) return htmlFichaCadastroCompleta(jaEnviada);
@@ -6943,6 +6982,7 @@
     '<div class="fp-aviso">Olá, <b>'+escapeHtml(f.nome || c.nome || "")+'</b>. Os seus dados cadastrais já constam no sistema da Secretaria — '+
     'não é preciso digitá-los de novo. Faltam apenas os itens abaixo.</div>'+
     blocoPendentes+
+    blocoDocumentosFicha(f, c)+
     '<div class="fp-card">'+
       '<h2>Grupo sanguíneo</h2>'+
       '<div class="fp-grid">'+
@@ -6956,7 +6996,7 @@
       '<div class="fp-grid">'+
         campoFP("fpBanco","Nº do banco",{valor:f.banco||"001", inputmode:"numeric", maxlength:"3"})+
         campoFP("fpAgencia","Agência",{valor:f.agencia||"", inputmode:"numeric", placeholder:"0000-0"})+
-        campoFP("fpConta","Nº da conta",{valor:f.conta||"", inputmode:"numeric", placeholder:"0000000-0"})+
+        campoFP("fpConta","Nº da conta",{valor:completarContaBancaria(f.conta||""), inputmode:"numeric", placeholder:"000000000-0"})+
       '</div>'+
     '</div>'+
     '<div class="fp-card">'+
@@ -7062,9 +7102,12 @@
     if(passo===1){
       var inpCpf = document.getElementById("fpCpf");
       if(inpCpf) inpCpf.addEventListener("input", function(){ inpCpf.value = formatarCpfDigitando(inpCpf.value); });
+      var selSexo = document.getElementById("fpSexo");
+      if(selSexo) selSexo.addEventListener("change", atualizarBlocoMilitar);
+      atualizarBlocoMilitar();
       /* Agência no padrão 0000-0 e conta no padrão 0000000-0, como usa a rede bancária. */
         ligarMascaraTraco(document.getElementById("fpAgencia"), 4, 1);
-      ligarMascaraTraco(document.getElementById("fpConta"), 7, 1);
+      ligarContaBancaria(document.getElementById("fpConta"));
       document.getElementById("fpContinuar").addEventListener("click", function(){
         var faltando = [];
         /* Só são cobrados os obrigatórios que apareceram na tela — os demais
@@ -7073,7 +7116,11 @@
           ? [["fpNome","Nome completo"],["fpNomeMae","Nome da mãe"],["fpNascimento","Data de nascimento"],
              ["fpCpf","CPF"],["fpRg","RG"],["fpEndereco","Endereço residencial"],["fpMunicipio","Município"],
              ["fpTelefone","Telefone"]]
-          : FICHA_COMPLEMENTOS.filter(function(x){ return x.obrigatorio; }).map(function(x){ return [x.id, x.rot]; });
+          : FICHA_COMPLEMENTOS.filter(function(x){ return x.obrigatorio; }).map(function(x){ return [x.id, x.rot]; })
+              .concat([["fpTituloEleitor","T\u00edtulo de eleitor"],["fpZona","Zona eleitoral"],
+                       ["fpSecao","Se\u00e7\u00e3o eleitoral"],["fpUfTitulo","UF do t\u00edtulo"]])
+              .concat(sexoDaFichaPublica(_fichaPublica.ficha, _fichaPublica.candidato) === "masculino"
+                      ? [["fpMilitar","Certificado militar"]] : []);
         obrigatorios.forEach(function(par){
           var el = document.getElementById(par[0]);
           if(el && !String(el.value || "").trim()) faltando.push(par[1]);
@@ -7148,6 +7195,34 @@
   }
   /* Completa com zeros à esquerda e fecha o dígito verificador: "6" vira "0006-0".
      Vazio continua vazio — não se inventa número de conta. */
+  /* A planilha da convocação traz "BRASILEIRO"; o documento oficial usa a forma feminina,
+     que vale para todos. A correção é aplicada na leitura e na gravação, alcançando
+     também as fichas já preenchidas. */
+  function nacionalidadeCorrigida(v){
+    var txt = String(v == null ? "" : v).trim();
+    if(!txt) return txt;
+    return normaliza(txt).indexOf("brasileir") === 0 ? "BRASILEIRA" : txt;
+  }
+  /* Conta corrente: 10 dígitos, sendo o último sempre o dígito verificador.
+     O que faltar à esquerda do número da conta é completado com zero. */
+  function completarContaBancaria(valor){
+    var d = digits(valor);
+    if(!d) return "";
+    if(d.length > 10) d = d.slice(d.length - 10);
+    var dv = d.slice(-1);
+    var principal = d.slice(0, -1);
+    while(principal.length < 9) principal = "0" + principal;
+    return principal + "-" + dv;
+  }
+  function ligarContaBancaria(inp){
+    if(!inp) return;
+    inp.value = completarContaBancaria(inp.value);
+    inp.addEventListener("input", function(){
+      var d = digits(inp.value);
+      inp.value = d.slice(0, 10);
+    });
+    inp.addEventListener("blur", function(){ inp.value = completarContaBancaria(inp.value); });
+  }
   function completarMascaraTraco(valor, nDigitos, nVerificador){
     var d = digits(valor);
     if(!d) return "";
@@ -7182,7 +7257,8 @@
       nome:v("fpNome","nome"), nomePai:v("fpNomePai","nomePai"), nomeMae:v("fpNomeMae","nomeMae"),
       nascimento:v("fpNascimento","nascimento"), sexo:v("fpSexo","sexo"), grupoSanguineo:v("fpGrupo","grupoSanguineo"),
       fatorRh:v("fpRh","fatorRh"), estadoCivil:v("fpEstadoCivil","estadoCivil"),
-      nacionalidade:v("fpNacionalidade","nacionalidade"), naturalidade:v("fpNaturalidade","naturalidade"),
+      nacionalidade:nacionalidadeCorrigida(v("fpNacionalidade","nacionalidade")) || "BRASILEIRA",
+      naturalidade:v("fpNaturalidade","naturalidade"),
       uf:v("fpUf","uf"), etnia:v("fpEtnia","etnia"),
       cpf:v("fpCpf","cpf"), rg:v("fpRg","rg"), orgaoExpedidor:v("fpOrgao","orgaoExpedidor"),
       ufRg:v("fpUfRg","ufRg"), emissaoRg:v("fpEmissaoRg","emissaoRg"),
@@ -7195,7 +7271,7 @@
       email:v("fpEmail","email"), grauInstrucao:v("fpGrauInstrucao","grauInstrucao"),
       formacaoProfissional:v("fpFormacao","formacaoProfissional"), banco:v("fpBanco","banco"),
       agencia: completarMascaraTraco(v("fpAgencia","agencia"), 4, 1),
-      conta: completarMascaraTraco(v("fpConta","conta"), 7, 1), ctpsNumero:v("fpCtpsNumero","ctpsNumero"),
+      conta: completarContaBancaria(v("fpConta","conta")), ctpsNumero:v("fpCtpsNumero","ctpsNumero"),
       ctpsSerie:v("fpCtpsSerie","ctpsSerie"), ctpsData:v("fpCtpsData","ctpsData"), ctpsUf:v("fpCtpsUf","ctpsUf")
     };
   }
@@ -7343,7 +7419,7 @@
         linha([["Nome da mãe", vOuTraco(f.nomeMae), 3]])+
         linha([["Data de nascimento", dataOuTraco(f.nascimento)],["Sexo", vOuTraco(f.sexo)]])+
         linha([["Grupo sanguíneo / Fator RH", vOuTraco([f.grupoSanguineo, f.fatorRh].filter(Boolean).join(" "))],["Estado civil", vOuTraco(f.estadoCivil)]])+
-        linha([["Nacionalidade", vOuTraco(f.nacionalidade)],["Naturalidade / U.F.", vOuTraco([f.naturalidade, f.uf].filter(Boolean).join(" / "))]])+
+        linha([["Nacionalidade", vOuTraco(nacionalidadeCorrigida(f.nacionalidade))],["Naturalidade / U.F.", vOuTraco([f.naturalidade, f.uf].filter(Boolean).join(" / "))]])+
         linha([["Etnia", vOuTraco(f.etnia)],["Pessoa com deficiência", (reg.pcd && reg.pcd.possui) ? escapeHtml("Sim — "+(reg.pcd.tipo||"")) : "Não"]])+
       '</table>'+
       '<table><tr><td class="fd-secao" colspan="4">Documentação</td></tr>'+
