@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Secretaria da Educação do Estado da Bahia</title>
-<meta name="gpv-build" content="2026-12-15-e">
+<meta name="gpv-build" content="2026-12-15-f">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="description" content="Formulários do candidato — Coordenação de Provimento e Movimentação.">
 <meta property="og:title" content="Secretaria da Educação do Estado da Bahia">
@@ -3654,8 +3654,10 @@
                                       : "Mostrando todos os NTEs.";
   }
   function meusNtesNumeros(){
-    if(!state.usuarioAtual || state.usuarioAtual.role==="admin") return null; // null = sem restrição
-    return (state.usuarioAtual.ntes||[]).map(nteNumero);
+    /* Todos os usuarios enxergam a mesma coisa: o recorte do que aparece na tela e feito
+       pelo seletor de NTE do alto da pagina, e nao mais pelos NTEs gravados no usuario.
+       Os NTEs do cadastro seguem guardados, mas nao limitam mais a visualizacao. */
+    return null; // null = sem restrição
   }
 
   /* ---- Convocação: nº da convocação (1ª, 2ª, ...) gravado em cada candidato ---- */
