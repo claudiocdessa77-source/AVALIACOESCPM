@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Secretaria da Educação do Estado da Bahia</title>
-<meta name="gpv-build" content="2026-12-15-c">
+<meta name="gpv-build" content="2026-12-15-e">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="description" content="Formulários do candidato — Coordenação de Provimento e Movimentação.">
 <meta property="og:title" content="Secretaria da Educação do Estado da Bahia">
@@ -473,6 +473,12 @@
   .badge.hibrido{ background:var(--hibrido-soft); color:var(--hibrido); }
   .sel-conv-reg{ background:var(--card); color:var(--text); border:1px solid var(--border);
     border-radius:var(--radius-sm); padding:2px 6px; font-size:12px; cursor:pointer; }
+  .nte-bar{ display:flex; align-items:center; gap:10px; margin:0 0 14px; padding:10px 14px;
+    background:var(--card); border:1px solid var(--border); border-radius:var(--radius-sm); flex-wrap:wrap; }
+  .nte-bar label{ font-size:12px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:var(--muted); }
+  .nte-bar select{ min-width:220px; background:var(--bg); color:var(--text);
+    border:1px solid var(--border); border-radius:var(--radius-sm); padding:6px 10px; }
+  .nte-bar-info{ font-size:12px; color:var(--muted); }
   .conv-tag{ display:inline-block; padding:2px 9px; border-radius:20px; font-size:12px; font-weight:700; background:var(--blue-soft); color:var(--blue); white-space:nowrap; }
   .hist-empty{ padding:28px 10px; text-align:center; color:var(--text-muted); font-size:13.5px; }
   .hist-actions{ display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:10px; }
@@ -876,6 +882,12 @@
     <button class="tab-btn" data-tab="recepcao" type="button">Recepção</button>
     <button class="tab-btn" data-tab="usuarios" type="button" id="tabBtnUsuarios" style="display:none">Usuários</button>
     <button class="tab-btn" data-tab="configuracoes" type="button" id="tabBtnConfiguracoes" style="display:none">Configurações</button>
+  </div>
+
+  <div class="nte-bar no-print">
+    <label for="nteGlobal">NTE</label>
+    <select id="nteGlobal"></select>
+    <span class="nte-bar-info" id="nteGlobalInfo"></span>
   </div>
 
   <!-- ===================== ABA: DASHBOARD ===================== -->
@@ -3594,6 +3606,53 @@
     var m = (s||"").toString().match(/\d+/);
     return m ? String(parseInt(m[0],10)) : "";
   }
+  /* ---- Recorte de NTE escolhido no alto da tela ---- */
+  /* Vale para o painel, os relatorios, a base de candidatos e os formularios: tudo passa a
+     mostrar apenas o NTE escolhido. "26" e o padrao; "" significa todos os NTEs. */
+  var NTE_PADRAO = "26";
+  function nteGlobal(){
+    if(state.nteGlobal === undefined || state.nteGlobal === null){
+      var salvo = storageGet("gpv_nte_global", null);
+      state.nteGlobal = (salvo === null || salvo === undefined) ? NTE_PADRAO : String(salvo);
+    }
+    return String(state.nteGlobal || "");
+  }
+  function definirNteGlobal(v){
+    state.nteGlobal = String(v == null ? "" : v);
+    storageSet("gpv_nte_global", state.nteGlobal);
+  }
+  function passaNteGlobal(nte){
+    var alvo = nteGlobal();
+    if(!alvo) return true;
+    return nteNumero(nte) === nteNumero(alvo);
+  }
+  function ntesDaBase(){
+    var vistos = {};
+    CANDIDATOS_BASE.concat(state.candidatosExtra || []).forEach(function(c){
+      var n = nteNumero(c && c.nte);
+      if(n) vistos[n] = 1;
+    });
+    var meus = meusNtesNumeros();
+    return Object.keys(vistos).map(Number).filter(function(n){
+      return meus === null || meus.indexOf(n) !== -1;
+    }).sort(function(a, b){ return a - b; });
+  }
+  function montarSeletorNteGlobal(){
+    var sel = document.getElementById("nteGlobal");
+    if(!sel) return;
+    var atual = nteGlobal();
+    var ntes = ntesDaBase();
+    /* A base pode ainda nao ter carregado: a escolha e preservada e so a lista e remontada. */
+    if(atual && ntes.indexOf(nteNumero(atual)) === -1) ntes = ntes.concat([nteNumero(atual)]).sort(function(a,b){ return a-b; });
+    sel.innerHTML = '<option value="">TODOS OS NTES</option>' +
+      ntes.map(function(n){
+        return '<option value="'+n+'"'+(nteNumero(atual) === n ? " selected" : "")+'>NTE '+n+'</option>';
+      }).join("");
+    sel.value = atual ? String(nteNumero(atual)) : "";
+    var info = document.getElementById("nteGlobalInfo");
+    if(info) info.textContent = atual ? "Os n\u00fameros e as listas abaixo consideram apenas este NTE."
+                                      : "Mostrando todos os NTEs.";
+  }
   function meusNtesNumeros(){
     if(!state.usuarioAtual || state.usuarioAtual.role==="admin") return null; // null = sem restrição
     return (state.usuarioAtual.ntes||[]).map(nteNumero);
@@ -3802,7 +3861,9 @@
   }
   /* Candidatos de uma convocação, lendo as bases direto (serve inclusive para as excluídas). */
   function candidatosDaConvocacao(n){
-    return baseUnificada().filter(function(c){ return convocacaoDe(c) === n; });
+    return baseUnificada().filter(function(c){
+      return convocacaoDe(c) === n && passaNteGlobal(c.nte);
+    });
   }
   /* Só os que estão valendo hoje — ignora base descartada e convocação excluída. */
   function candidatosAtivosDaConvocacao(n){
@@ -3840,9 +3901,10 @@
   }
   function historicoVisivel(){
     var meus = meusNtesNumeros();
-    if(meus===null) return state.historico||[];
     return (state.historico||[]).filter(function(h){
-      return meus.indexOf(nteNumero((h.candidato||{}).nte)) !== -1;
+      var nte = (h.candidato||{}).nte;
+      if(meus !== null && meus.indexOf(nteNumero(nte)) === -1) return false;
+      return passaNteGlobal(nte);
     });
   }
   /* Avaliados: um registro por candidato (o mais recente), para que o total do relatorio
@@ -3932,11 +3994,11 @@
   }
   function encaminhamentosVisiveis(){
     var meus = meusNtesNumeros();
-    if(meus===null) return state.encaminhamentos||[];
     return (state.encaminhamentos||[]).filter(function(h){
       var candNte = nteNumero((h.candidato||{}).nte);
       var unidNte = nteNumero((h.unidade||{}).nte);
-      return meus.indexOf(candNte)!==-1 || meus.indexOf(unidNte)!==-1;
+      if(meus !== null && meus.indexOf(candNte)===-1 && meus.indexOf(unidNte)===-1) return false;
+      return passaNteGlobal(candNte) || passaNteGlobal(unidNte);
     });
   }
   var NTES_UNICOS = Array.from(new Set(UNIDADES_BASE.map(function(u){ return u.nte; }))).sort();
@@ -4553,7 +4615,9 @@
   });
 
   function atualizarContadorBase(){
-    var n = todosCandidatos().length;
+    /* Os contadores acompanham o recorte de NTE escolhido no alto da tela. */
+    montarSeletorNteGlobal();
+    var n = todosCandidatos().filter(function(c){ return passaNteGlobal(c.nte); }).length;
     document.getElementById("baseCount").textContent = n+" candidatos na base";
     document.getElementById("candCount").textContent = "("+n+")";
     document.getElementById("candCountLabel").textContent = "("+n+")";
@@ -4696,6 +4760,7 @@
         if(!(matchNome || matchCpf || matchInsc || matchFormacao)) return false;
       }
       if(fConv && String(convocacaoDe(c))!==fConv) return false;
+      if(!passaNteGlobal(c.nte)) return false;
       if(fNte && nteNumero(c.nte)!==fNte) return false;
       if(fModalidade && modalidadeDe(c)!==fModalidade) return false;
       if(fMun && c.mun!==fMun) return false;
@@ -6102,8 +6167,11 @@
   }
   function fichasVisiveis(){
     var meus = meusNtesNumeros();
-    if(meus===null) return state.fichas||[];
-    return (state.fichas||[]).filter(function(f){ return meus.indexOf(nteNumero((f.candidato||{}).nte)) !== -1; });
+    return (state.fichas||[]).filter(function(f){
+      var nte = (f.candidato||{}).nte;
+      if(meus !== null && meus.indexOf(nteNumero(nte)) === -1) return false;
+      return passaNteGlobal(nte);
+    });
   }
   /* Formulário mais recente de um candidato (mesma regra de pareamento das avaliações). */
   function fichaDoCandidato(c){
@@ -6984,6 +7052,13 @@
     blocoPendentes+
     blocoDocumentosFicha(f, c)+
     '<div class="fp-card">'+
+      '<h2>Formação profissional</h2>'+
+      '<p class="ajuda">Confira e, se precisar, corrija. O que estiver aqui é o que sai na sua ficha.</p>'+
+      '<div class="fp-grid">'+
+        campoFP("fpFormacao","Formação profissional",{valor:f.formacaoProfissional||c.formacao||"", largo:true, obrigatorio:true})+
+      '</div>'+
+    '</div>'+
+    '<div class="fp-card">'+
       '<h2>Grupo sanguíneo</h2>'+
       '<div class="fp-grid">'+
         selectFP("fpGrupo","Grupo sanguíneo",["A","B","AB","O","Não sei"],f.grupoSanguineo||"")+
@@ -7118,7 +7193,8 @@
              ["fpTelefone","Telefone"]]
           : FICHA_COMPLEMENTOS.filter(function(x){ return x.obrigatorio; }).map(function(x){ return [x.id, x.rot]; })
               .concat([["fpTituloEleitor","T\u00edtulo de eleitor"],["fpZona","Zona eleitoral"],
-                       ["fpSecao","Se\u00e7\u00e3o eleitoral"],["fpUfTitulo","UF do t\u00edtulo"]])
+                       ["fpSecao","Se\u00e7\u00e3o eleitoral"],["fpUfTitulo","UF do t\u00edtulo"],
+                       ["fpFormacao","Forma\u00e7\u00e3o profissional"]])
               .concat(sexoDaFichaPublica(_fichaPublica.ficha, _fichaPublica.candidato) === "masculino"
                       ? [["fpMilitar","Certificado militar"]] : []);
         obrigatorios.forEach(function(par){
@@ -11820,6 +11896,23 @@
   document.querySelectorAll(".tab-btn").forEach(function(b){
     b.addEventListener("click", function(){ ativarAba(b.getAttribute("data-tab")); });
   });
+
+  /* O recorte de NTE vale para a tela inteira: ao trocar, tudo e recalculado na hora. */
+  function aplicarNteGlobal(){
+    montarSeletorNteGlobal();
+    invalidarCachesDeDados();
+    atualizarContadorBase();
+    renderFormularios();
+    ativarAba(state.ativeTab || "dashboard");
+  }
+  (function(){
+    var sel = document.getElementById("nteGlobal");
+    if(!sel) return;
+    sel.addEventListener("change", function(){
+      definirNteGlobal(sel.value);
+      aplicarNteGlobal();
+    });
+  })();
 
   /* ================= Firebase (opcional — veja firebaseConfig no topo) ================= */
   function isFirebaseConfigurado(){
