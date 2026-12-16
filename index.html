@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Secretaria da Educação do Estado da Bahia</title>
-<meta name="gpv-build" content="2026-12-16-a">
+<meta name="gpv-build" content="2026-12-16-b">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="description" content="Formulários do candidato — Coordenação de Provimento e Movimentação.">
 <meta property="og:title" content="Secretaria da Educação do Estado da Bahia">
@@ -12269,24 +12269,34 @@
      Todo numero abre os registros que o compoem. */
   function municipiosDaConvocacao(n){
     var cands = candidatosAtivosDaConvocacao(n);
-    var mapa = {}, ordem = [];
-    cands.forEach(function(c){
-      var mun = String(c.mun || "").trim().toUpperCase() || "(SEM MUNICÍPIO)";
-      if(!mapa[mun]){ mapa[mun] = { mun:mun, nte:nteNumero(c.nte) || "", convocados:0, avaliados:0, naoCompareceu:0 }; ordem.push(mun); }
-      mapa[mun].convocados++;
-      if(avaliacaoMaisRecente(c)) mapa[mun].avaliados++;
-      if(candidatoNaoCompareceuAvaliacao(c)) mapa[mun].naoCompareceu++;
+    /* Avaliados contam pelos mesmos registros do card da convocacao: avaliacoes salvas mais
+       questionarios respondidos pelo link. Por isso o pareamento e feito aqui, registro a
+       registro, e nao por avaliacaoMaisRecente, que ve apenas as avaliacoes concluidas. */
+    var regs = avaliacoesEFichas().filter(function(h){
+      return convocacaoDoRegistro(h) === n && passaNteGlobal((h.candidato||{}).nte);
     });
-    /* Avaliacoes e questionarios cujo candidato nao esta na base ativa entram pelo registro. */
-    avaliacoesEFichas().forEach(function(h){
-      if(convocacaoDoRegistro(h) !== n) return;
+    var usados = regs.map(function(){ return false; });
+    var mapa = {}, ordem = [];
+    function entrada(mun, nte){
+      if(!mapa[mun]){ mapa[mun] = { mun:mun, nte:nteNumero(nte) || "", convocados:0, avaliados:0, naoCompareceu:0 }; ordem.push(mun); }
+      return mapa[mun];
+    }
+    cands.forEach(function(c){
+      var e = entrada(String(c.mun || "").trim().toUpperCase() || "(SEM MUNICÍPIO)", c.nte);
+      e.convocados++;
+      var achou = false;
+      for(var i = 0; i < regs.length; i++){
+        if(usados[i]) continue;
+        if(mesmaPessoa(c, regs[i].candidato)){ usados[i] = true; achou = true; break; }
+      }
+      if(achou) e.avaliados++;
+      if(candidatoNaoCompareceuAvaliacao(c)) e.naoCompareceu++;
+    });
+    /* Registros cujo candidato nao esta na base ativa entram pelo municipio do proprio registro. */
+    regs.forEach(function(h, i){
+      if(usados[i]) return;
       var hc = h.candidato || {};
-      if(!passaNteGlobal(hc.nte)) return;
-      var mun = String(hc.mun || "").trim().toUpperCase() || "(SEM MUNICÍPIO)";
-      var achou = cands.some(function(c){ return mesmaPessoa(c, hc); });
-      if(achou) return;
-      if(!mapa[mun]){ mapa[mun] = { mun:mun, nte:nteNumero(hc.nte) || "", convocados:0, avaliados:0, naoCompareceu:0 }; ordem.push(mun); }
-      mapa[mun].avaliados++;
+      entrada(String(hc.mun || "").trim().toUpperCase() || "(SEM MUNICÍPIO)", hc.nte).avaliados++;
     });
     return ordem.map(function(k){ return mapa[k]; }).sort(function(a,b){
       return b.convocados - a.convocados || b.avaliados - a.avaliados || (a.mun < b.mun ? -1 : 1);
