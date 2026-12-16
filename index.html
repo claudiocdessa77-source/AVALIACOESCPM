@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Secretaria da Educação do Estado da Bahia</title>
-<meta name="gpv-build" content="2026-12-16-b">
+<meta name="gpv-build" content="2026-12-16-c">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="description" content="Formulários do candidato — Coordenação de Provimento e Movimentação.">
 <meta property="og:title" content="Secretaria da Educação do Estado da Bahia">
@@ -12272,9 +12272,11 @@
     /* Avaliados contam pelos mesmos registros do card da convocacao: avaliacoes salvas mais
        questionarios respondidos pelo link. Por isso o pareamento e feito aqui, registro a
        registro, e nao por avaliacaoMaisRecente, que ve apenas as avaliacoes concluidas. */
-    var regs = avaliacoesEFichas().filter(function(h){
+    /* Um registro por pessoa: reavaliacoes do mesmo candidato nao podem somar duas vezes,
+       como ja acontece no card da convocacao. */
+    var regs = agruparRegistrosPorPessoa(avaliacoesEFichas().filter(function(h){
       return convocacaoDoRegistro(h) === n && passaNteGlobal((h.candidato||{}).nte);
-    });
+    })).map(function(g){ return g.reg; });
     var usados = regs.map(function(){ return false; });
     var mapa = {}, ordem = [];
     function entrada(mun, nte){
