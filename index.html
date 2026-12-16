@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Secretaria da Educação do Estado da Bahia</title>
-<meta name="gpv-build" content="2026-12-15-f">
+<meta name="gpv-build" content="2026-12-16-a">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="description" content="Formulários do candidato — Coordenação de Provimento e Movimentação.">
 <meta property="og:title" content="Secretaria da Educação do Estado da Bahia">
@@ -473,6 +473,22 @@
   .badge.hibrido{ background:var(--hibrido-soft); color:var(--hibrido); }
   .sel-conv-reg{ background:var(--card); color:var(--text); border:1px solid var(--border);
     border-radius:var(--radius-sm); padding:2px 6px; font-size:12px; cursor:pointer; }
+  .dash-mun{ margin-top:12px; border-top:1px solid var(--border); padding-top:10px; }
+  .dash-mun summary{ cursor:pointer; font-size:12px; font-weight:700; letter-spacing:.04em;
+    text-transform:uppercase; color:var(--muted); }
+  .dash-mun summary .hint{ text-transform:none; letter-spacing:0; font-weight:400; margin-left:6px; }
+  .tab-mun{ width:100%; border-collapse:collapse; margin-top:10px; font-size:13px; }
+  .tab-mun th{ text-align:left; font-size:11px; letter-spacing:.06em; text-transform:uppercase;
+    color:var(--muted); font-weight:700; padding:6px 8px; border-bottom:1px solid var(--border); }
+  .tab-mun td{ padding:6px 8px; border-bottom:1px solid var(--border); }
+  .tab-mun tbody tr:hover{ background:rgba(127,127,127,.07); }
+  .tab-mun .num{ text-align:right; font-variant-numeric:tabular-nums; }
+  .tab-mun .mun{ font-weight:600; }
+  .tab-mun .zero{ color:var(--muted); }
+  .tab-mun tfoot td{ font-weight:700; border-bottom:0; }
+  .num-link{ background:none; border:0; padding:0; font:inherit; color:var(--accent);
+    cursor:pointer; text-decoration:underline; text-underline-offset:2px; }
+  .num-link:hover{ filter:brightness(1.2); }
   .nte-bar{ display:flex; align-items:center; gap:10px; margin:0 0 14px; padding:10px 14px;
     background:var(--card); border:1px solid var(--border); border-radius:var(--radius-sm); flex-wrap:wrap; }
   .nte-bar label{ font-size:12px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:var(--muted); }
@@ -12245,8 +12261,63 @@
           card("dc2", d.avaliados, d.convocados, "Avaliados", "avaliados") +
           card("dc8", d.naoCompareceu, null, "Não compareceu", "naocompareceuavaliacao") +
         "</div>" +
+        htmlMunicipiosDaConvocacao(n) +
       "</section>";
     }).join("");
+  }
+  /* Quantitativo por municipio dentro da convocacao, no mesmo recorte de NTE da tela.
+     Todo numero abre os registros que o compoem. */
+  function municipiosDaConvocacao(n){
+    var cands = candidatosAtivosDaConvocacao(n);
+    var mapa = {}, ordem = [];
+    cands.forEach(function(c){
+      var mun = String(c.mun || "").trim().toUpperCase() || "(SEM MUNICÍPIO)";
+      if(!mapa[mun]){ mapa[mun] = { mun:mun, nte:nteNumero(c.nte) || "", convocados:0, avaliados:0, naoCompareceu:0 }; ordem.push(mun); }
+      mapa[mun].convocados++;
+      if(avaliacaoMaisRecente(c)) mapa[mun].avaliados++;
+      if(candidatoNaoCompareceuAvaliacao(c)) mapa[mun].naoCompareceu++;
+    });
+    /* Avaliacoes e questionarios cujo candidato nao esta na base ativa entram pelo registro. */
+    avaliacoesEFichas().forEach(function(h){
+      if(convocacaoDoRegistro(h) !== n) return;
+      var hc = h.candidato || {};
+      if(!passaNteGlobal(hc.nte)) return;
+      var mun = String(hc.mun || "").trim().toUpperCase() || "(SEM MUNICÍPIO)";
+      var achou = cands.some(function(c){ return mesmaPessoa(c, hc); });
+      if(achou) return;
+      if(!mapa[mun]){ mapa[mun] = { mun:mun, nte:nteNumero(hc.nte) || "", convocados:0, avaliados:0, naoCompareceu:0 }; ordem.push(mun); }
+      mapa[mun].avaliados++;
+    });
+    return ordem.map(function(k){ return mapa[k]; }).sort(function(a,b){
+      return b.convocados - a.convocados || b.avaliados - a.avaliados || (a.mun < b.mun ? -1 : 1);
+    });
+  }
+  function htmlMunicipiosDaConvocacao(n){
+    var lista = municipiosDaConvocacao(n);
+    if(!lista.length) return "";
+    var totC = 0, totA = 0, totN = 0;
+    lista.forEach(function(m){ totC += m.convocados; totA += m.avaliados; totN += m.naoCompareceu; });
+    function cel(valor, tipo, mun){
+      if(!valor) return '<td class="num zero">0</td>';
+      return '<td class="num"><button type="button" class="num-link" data-mun-conv="' + n +
+        '" data-mun-tipo="' + tipo + '" data-mun="' + escapeHtml(mun) + '">' + valor + '</button></td>';
+    }
+    return '<details class="dash-mun"' + (lista.length <= 12 ? " open" : "") + '>' +
+      '<summary>Por município <span class="hint">' + lista.length + ' município(s)</span></summary>' +
+      '<table class="tab-mun"><thead><tr>' +
+        '<th>Município</th><th>NTE</th><th class="num">Convocados</th>' +
+        '<th class="num">Avaliados</th><th class="num">Não compareceu</th>' +
+      '</tr></thead><tbody>' +
+      lista.map(function(m){
+        return '<tr><td class="mun">' + escapeHtml(m.mun) + '</td>' +
+          '<td>' + (m.nte ? '<span class="conv-tag">NTE ' + m.nte + "</span>" : "—") + "</td>" +
+          cel(m.convocados, "candidatos", m.mun) +
+          cel(m.avaliados, "avaliados", m.mun) +
+          cel(m.naoCompareceu, "naocompareceuavaliacao", m.mun) + "</tr>";
+      }).join("") +
+      '</tbody><tfoot><tr><td class="mun">Total</td><td>—</td>' +
+        '<td class="num">' + totC + "</td><td class=\"num\">" + totA + "</td><td class=\"num\">" + totN + "</td>" +
+      "</tr></tfoot></table></details>";
   }
   function renderDashboard(){
     var el = document.getElementById("dashboardConteudo");
@@ -12336,6 +12407,26 @@
         }
         ativarAba("relatorios");
         abrirRelatorioDaConvocacao(tipo, n, null);
+      });
+    });
+    /* O mesmo vale para os numeros da tabela por municipio. */
+    el.querySelectorAll("[data-mun-conv]").forEach(function(btn){
+      btn.addEventListener("click", function(ev){
+        ev.stopPropagation();
+        var n = parseInt(btn.getAttribute("data-mun-conv"), 10);
+        var tipo = btn.getAttribute("data-mun-tipo");
+        var mun = btn.getAttribute("data-mun") || "";
+        if(tipo === "candidatos"){
+          irParaCandidatosFiltrado({ candFiltroConvocacao: n, candFiltroMun: mun });
+          return;
+        }
+        ativarAba("relatorios");
+        abrirRelatorioDaConvocacao(tipo, n, null);
+        var busca = document.getElementById("relDetalheBusca");
+        if(busca){
+          busca.value = mun;
+          busca.dispatchEvent(new Event("input", { bubbles:true }));
+        }
       });
     });
   }
