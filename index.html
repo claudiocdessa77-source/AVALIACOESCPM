@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Secretaria da Educação do Estado da Bahia</title>
-<meta name="gpv-build" content="2026-12-16-c">
+<meta name="gpv-build" content="2026-12-17-a">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="description" content="Formulários do candidato — Coordenação de Provimento e Movimentação.">
 <meta property="og:title" content="Secretaria da Educação do Estado da Bahia">
@@ -6303,7 +6303,13 @@
     var btnUsar = document.getElementById("btnUsarRespostasFicha");
     if(btnUsar) btnUsar.style.display = respFicha ? "" : "none";
     document.getElementById("btnEnviarFichaWhats").style.display = (concluida && fichaTravada(f)) ? "none" : "";
-    document.getElementById("btnCorrigirFicha").style.display = (concluida && podeCorrigirFicha()) ? "" : "none";
+    /* O tecnico de atendimento preenche e corrige todos os dados, tenha o candidato
+       enviado os formularios ou nao. */
+    var btnCorr = document.getElementById("btnCorrigirFicha");
+    btnCorr.style.display = podeCorrigirFicha() ? "" : "none";
+    btnCorr.textContent = concluida ? "Corrigir formulários"
+                        : f ? "Preencher / corrigir formulários"
+                        : "Preencher formulários pela CPM";
     document.getElementById("btnExcluirFicha").style.display = (f && souAdminOuLocal()) ? "" : "none";
     if(respFicha) aplicarRespostasDoCandidato(f, false);
     /* CPF e celular do cadastro ficam à vista da recepcionista, e o celular já
@@ -6554,9 +6560,35 @@
     aplicarRespostasDoCandidato(f, true);
   });
   document.getElementById("btnCorrigirFicha").addEventListener("click", function(){
-    var f = fichaDoCandidato(state.candidato);
-    if(f) abrirCorrecaoFicha(f);
+    var c = state.candidato;
+    if(!c) return;
+    var f = fichaDoCandidato(c);
+    if(f){ abrirCorrecaoFicha(f); return; }
+    /* Sem formulario gerado: a CPM abre um agora, ja com o que a base tem do candidato. */
+    abrirCorrecaoFicha(fichaNovaParaCandidato(c));
   });
+  /* Formulario criado pela propria CPM, sem link enviado ao candidato. */
+  function fichaNovaParaCandidato(c){
+    return {
+      id: tokenAleatorio(),
+      status: "pendente",
+      enviadoEm: hojeISO(),
+      revisoes: 0,
+      travada: false,
+      criadoPor: quemSouEu(),
+      preenchidoPelaCpm: true,
+      telefone: (c.telefone || ""),
+      candidato: {
+        nome: c.nome||"", cpf: c.cpf||"", insc: c.insc||"", mun: c.mun||"",
+        nte: c.nte||"", convocacao: convocacaoDe(c), formacao: c.formacao||""
+      },
+      pcd: { possui: !!(state.deficiencia && state.deficiencia.possui),
+             tipo: (state.deficiencia && state.deficiencia.tipo) || "",
+             especificacao: (state.deficiencia && state.deficiencia.especificacao) || "" },
+      ficha: dadosIniciaisDaFicha(c),
+      mapeamento: dadosIniciaisDoMapeamento(c)
+    };
+  }
   document.getElementById("btnExcluirFicha").addEventListener("click", function(){
     var f = fichaDoCandidato(state.candidato);
     if(!f || !souAdminOuLocal()) return;
@@ -7221,10 +7253,14 @@
         });
         var erroEl = document.getElementById("fpErro");
         if(faltando.length){
-          erroEl.textContent = "Preencha: "+faltando.join(", ")+".";
-          erroEl.style.display = "block";
-          window.scrollTo({top: document.body.scrollHeight, behavior:"smooth"});
-          return;
+          /* Na correção pela CPM o técnico nem sempre tem o documento em mãos:
+             o sistema avisa o que falta, mas deixa salvar o que já foi apurado. */
+          if(!_fpModoCorrecao || !confirm("Faltam: "+faltando.join(", ")+".\n\nSalvar assim mesmo?")){
+            erroEl.textContent = "Preencha: "+faltando.join(", ")+".";
+            erroEl.style.display = "block";
+            window.scrollTo({top: document.body.scrollHeight, behavior:"smooth"});
+            return;
+          }
         }
         erroEl.style.display = "none";
         _fichaPublica.ficha = coletarFichaCadastro();
@@ -7265,10 +7301,13 @@
         for(var i=1;i<=MAP_AFIRMACOES.length;i++){ if(!m.aptidoes[i]) semResposta.push(i); }
         if(semResposta.length) faltando.push("as afirmações "+semResposta.join(", ")+" do perfil comportamental");
         if(faltando.length){
-          erroEl.textContent = "Falta preencher: "+faltando.join("; ")+".";
-          erroEl.style.display = "block";
-          window.scrollTo({top: document.body.scrollHeight, behavior:"smooth"});
-          return;
+          /* Correção pela CPM: avisa o que falta, mas não impede de salvar o apurado. */
+          if(!_fpModoCorrecao || !confirm("Falta preencher: "+faltando.join("; ")+".\n\nSalvar assim mesmo?")){
+            erroEl.textContent = "Falta preencher: "+faltando.join("; ")+".";
+            erroEl.style.display = "block";
+            window.scrollTo({top: document.body.scrollHeight, behavior:"smooth"});
+            return;
+          }
         }
         erroEl.style.display = "none";
         _fichaPublica.mapeamento = m;
@@ -7423,11 +7462,26 @@
       }
       _fichaPublica.concluidaEm = dados.concluidaEm;
     }
+    /* Formulário aberto pela própria CPM pode ainda não existir no banco: nesse caso
+       vão junto os dados de identificação, e a gravação cria o registro. */
+    var novo = !!_fichaPublica.preenchidoPelaCpm &&
+               !(state.fichas || []).some(function(f){ return f.id === _fichaPublica.id; });
+    if(novo){
+      dados.candidato = _fichaPublica.candidato || {};
+      dados.pcd = _fichaPublica.pcd || { possui:false };
+      dados.telefone = _fichaPublica.telefone || "";
+      dados.enviadoEm = _fichaPublica.enviadoEm || hojeISO();
+      dados.revisoes = 0;
+      dados.criadoPor = _fichaPublica.criadoPor || quemSouEu();
+      dados.preenchidoPelaCpm = true;
+      if(!dados.status) dados.status = "pendente";
+    }
     var btns = document.querySelectorAll(".fp-acoes .btn");
     btns.forEach(function(b){ b.disabled = true; });
     function liberar(){ btns.forEach(function(b){ b.disabled = false; }); }
     if(firebaseAtivo && db){
-      db.collection("fichas").doc(_fichaPublica.id).update(dados).then(function(){
+      var ref = db.collection("fichas").doc(_fichaPublica.id);
+      (novo ? ref.set(dados, {merge:true}) : ref.update(dados)).then(function(){
         liberar();
         if(_fpModoCorrecao && concluir) fecharCorrecaoFicha();
         if(aoTerminar) aoTerminar();
@@ -7445,6 +7499,9 @@
       });
     }else{
       var lista = storageGet("gpv_fichas", []);
+      if(novo && !lista.some(function(f){ return f.id === _fichaPublica.id; })){
+        lista.push(Object.assign({ id:_fichaPublica.id }, dados));
+      }
       lista = lista.map(function(f){ return f.id===_fichaPublica.id ? Object.assign({}, f, dados) : f; });
       storageSet("gpv_fichas", lista);
       state.fichas = lista;
@@ -7481,6 +7538,7 @@
     document.getElementById("fpCorrecaoBarra").style.display = "none";
     atualizarBlocoFicha();
     atualizarRelatoriosSeAtiva();
+    renderFormularios();
   }
   document.getElementById("btnFecharCorrecao").addEventListener("click", fecharCorrecaoFicha);
 
@@ -7753,7 +7811,8 @@
           '<td>' + (f.revisoes || 0) + '</td>' +
           '<td class="row-actions">' +
             '<button class="btn btn-sm" type="button" data-form-ver="' + escapeHtml(f.id) + '">Ver</button> ' +
-            '<button class="btn btn-sm" type="button" data-form-imp="' + escapeHtml(f.id) + '">Imprimir</button>' +
+            '<button class="btn btn-sm" type="button" data-form-imp="' + escapeHtml(f.id) + '">Imprimir</button> ' +
+            '<button class="btn btn-sm" type="button" data-form-corr="' + escapeHtml(f.id) + '">Corrigir</button>' +
           '</td>' +
         '</tr>';
       }).join("");
@@ -7931,6 +7990,12 @@
   document.getElementById("formBody").addEventListener("click", function(ev){
     var ver = ev.target.closest("[data-form-ver]");
     if(ver){ abrirDetalheFormulario(ver.getAttribute("data-form-ver")); return; }
+    var corr = ev.target.closest("[data-form-corr]");
+    if(corr){
+      var fc = fichaPorId(corr.getAttribute("data-form-corr"));
+      if(fc && podeCorrigirFicha()) abrirCorrecaoFicha(fc);
+      return;
+    }
     var imp = ev.target.closest("[data-form-imp]");
     if(imp){
       var f = fichaPorId(imp.getAttribute("data-form-imp"));
