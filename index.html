@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Secretaria da Educação do Estado da Bahia</title>
-<meta name="gpv-build" content="2026-12-17-a">
+<meta name="gpv-build" content="2026-12-17-b">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="description" content="Formulários do candidato — Coordenação de Provimento e Movimentação.">
 <meta property="og:title" content="Secretaria da Educação do Estado da Bahia">
@@ -6707,6 +6707,16 @@
           }
         }
       }
+      /* Passando da folha, as linhas são comprimidas antes de reduzir a fonte: o texto
+         continua no mesmo corpo e a folha segue com uma página só. */
+      if(!doc.classList.contains("form-decl") && altura > alvo){
+        for(var k = 1; k <= 2 && altura > alvo; k++){
+          doc.style.setProperty("--fd-esticar", "-" + k + "px");
+          var alt2 = doc.getBoundingClientRect().height;
+          if(alt2 >= altura - 0.5){ altura = alt2; break; }
+          altura = alt2;
+        }
+      }
       /* 98,5% da altura útil: margem de segurança para a impressora não jogar uma linha para a página seguinte */
       var maxFator = doc.classList.contains("form-decl") ? 1 : 1.15;   /* declarações nunca são ampliadas */
       var fator = Math.max(0.68, Math.min(maxFator, alvo / altura));
@@ -6891,32 +6901,46 @@
       linha("Data de nascimento", f.nascimento ? fmtDataBR(f.nascimento) : ""),
       linha("Sexo", f.sexo),
       linha("Estado civil", f.estadoCivil),
-      linha("Grupo sanguíneo / fator RH", [f.grupoSanguineo, f.fatorRh].filter(Boolean).join(" ")),
+      linha("Grupo sanguíneo", f.grupoSanguineo),
+      linha("Fator RH", f.fatorRh),
       linha("Nacionalidade", nacionalidadeCorrigida(f.nacionalidade)),
-      linha("Naturalidade / UF", [f.naturalidade, f.uf].filter(Boolean).join(" / ")),
+      linha("Naturalidade", f.naturalidade),
+      linha("UF de nascimento", f.uf),
       linha("Etnia", f.etnia)
     ]);
     var docs = bloco("Documentação", [
       linha("CPF", f.cpf),
       linha("PIS / PASEP", f.pisPasep),
       linha("RG", f.rg),
-      linha("Órgão expedidor / UF / emissão", [f.orgaoExpedidor, f.ufRg, f.emissaoRg ? fmtDataBR(f.emissaoRg) : ""].filter(Boolean).join(" · ")),
+      linha("Órgão expedidor", f.orgaoExpedidor),
+      linha("UF do RG", f.ufRg),
+      linha("Emissão do RG", f.emissaoRg ? fmtDataBR(f.emissaoRg) : ""),
       linha("Título de eleitor", f.tituloEleitor),
-      linha("Seção / zona / UF", [f.secao, f.zona, f.ufTitulo].filter(Boolean).join(" · ")),
+      linha("Seção eleitoral", f.secao),
+      linha("Zona eleitoral", f.zona),
+      linha("UF do título", f.ufTitulo),
+      linha("Emissão do título", f.emissaoTitulo ? fmtDataBR(f.emissaoTitulo) : ""),
       linha("Certificado militar", f.certificadoMilitar),
-      linha("Carteira de trabalho", [f.ctpsNumero, f.ctpsSerie].filter(Boolean).join(" · "))
+      linha("Categoria", f.categoria),
+      linha("Minist. / UF", f.ministUf),
+      linha("Carteira de trabalho nº", f.ctpsNumero),
+      linha("Série da CTPS", f.ctpsSerie),
+      linha("Expedição da CTPS", f.ctpsData ? fmtDataBR(f.ctpsData) : ""),
+      linha("UF da CTPS", f.ctpsUf)
     ]);
     var endereco = bloco("Endereço e contato", [
       linha("Endereço residencial", f.endereco),
       linha("Bairro", f.bairro),
-      linha("Município / CEP", [f.municipio, f.cep].filter(Boolean).join(" · ")),
+      linha("Município", f.municipio),
+      linha("CEP", f.cep),
       linha("Telefone", f.telefone),
       linha("E-mail", f.email)
     ]);
     var banco = bloco("Instrução e dados bancários", [
       linha("Grau de instrução", f.grauInstrucao),
       linha("Formação profissional", f.formacaoProfissional),
-      linha("Banco / agência", [f.banco, f.agencia].filter(Boolean).join(" · ")),
+      linha("Banco", f.banco),
+      linha("Agência", f.agencia),
       linha("Conta", f.conta)
     ]);
     var exps = [];
@@ -7576,26 +7600,33 @@
         linha([["Nome do pai", vOuTraco(f.nomePai), 3]])+
         linha([["Nome da mãe", vOuTraco(f.nomeMae), 3]])+
         linha([["Data de nascimento", dataOuTraco(f.nascimento)],["Sexo", vOuTraco(f.sexo)]])+
-        linha([["Grupo sanguíneo / Fator RH", vOuTraco([f.grupoSanguineo, f.fatorRh].filter(Boolean).join(" "))],["Estado civil", vOuTraco(f.estadoCivil)]])+
-        linha([["Nacionalidade", vOuTraco(nacionalidadeCorrigida(f.nacionalidade))],["Naturalidade / U.F.", vOuTraco([f.naturalidade, f.uf].filter(Boolean).join(" / "))]])+
+        linha([["Grupo sanguíneo", vOuTraco(f.grupoSanguineo)],["Fator RH", vOuTraco(f.fatorRh)]])+
+        linha([["Estado civil", vOuTraco(f.estadoCivil)],["Nacionalidade", vOuTraco(nacionalidadeCorrigida(f.nacionalidade))]])+
+        linha([["Naturalidade", vOuTraco(f.naturalidade)],["UF de nascimento", vOuTraco(f.uf)]])+
         linha([["Etnia", vOuTraco(f.etnia)],["Pessoa com deficiência", (reg.pcd && reg.pcd.possui) ? escapeHtml("Sim — "+(reg.pcd.tipo||"")) : "Não"]])+
       '</table>'+
       '<table><tr><td class="fd-secao" colspan="4">Documentação</td></tr>'+
         linha([["CPF", vOuTraco(f.cpf || (temCpf(c) ? maskCPF(c.cpf) : ""))],["PIS / PASEP", vOuTraco(f.pisPasep)]])+
-        linha([["RG nº", vOuTraco(f.rg)],["Órgão expedidor / UF / Emissão", vOuTraco([f.orgaoExpedidor, f.ufRg, f.emissaoRg ? fmtDataBR(f.emissaoRg) : ""].filter(Boolean).join(" · "))]])+
-        linha([["Título de eleitor", vOuTraco(f.tituloEleitor)],["Seção / Zona / UF / Emissão", vOuTraco([f.secao, f.zona, f.ufTitulo, f.emissaoTitulo ? fmtDataBR(f.emissaoTitulo) : ""].filter(Boolean).join(" · "))]])+
-        linha([["Certificado militar nº", vOuTraco(f.certificadoMilitar)],["Categoria / Minist. / UF", vOuTraco([f.categoria, f.ministUf].filter(Boolean).join(" · "))]])+
+        linha([["RG nº", vOuTraco(f.rg)],["Órgão expedidor", vOuTraco(f.orgaoExpedidor)]])+
+        linha([["UF do RG", vOuTraco(f.ufRg)],["Emissão do RG", dataOuTraco(f.emissaoRg)]])+
+        linha([["Título de eleitor", vOuTraco(f.tituloEleitor)],["Seção eleitoral", vOuTraco(f.secao)]])+
+        linha([["Zona eleitoral", vOuTraco(f.zona)],["UF do título", vOuTraco(f.ufTitulo)]])+
+        linha([["Emissão do título", dataOuTraco(f.emissaoTitulo)],["Certificado militar nº", vOuTraco(f.certificadoMilitar)]])+
+        linha([["Categoria", vOuTraco(f.categoria)],["Minist. / UF", vOuTraco(f.ministUf)]])+
       '</table>'+
       '<table><tr><td class="fd-secao" colspan="4">Endereço e contato</td></tr>'+
         linha([["Endereço residencial", vOuTraco(f.endereco), 3]])+
-        linha([["Bairro", vOuTraco(f.bairro)],["Município / CEP", vOuTraco([f.municipio||c.mun, f.cep].filter(Boolean).join(" · "))]])+
-        linha([["Telefone", vOuTraco(f.telefone || reg.telefone)],["E-mail", vOuTraco(f.email)]])+
+        linha([["Bairro", vOuTraco(f.bairro)],["Município", vOuTraco(f.municipio||c.mun)]])+
+        linha([["CEP", vOuTraco(f.cep)],["Telefone", vOuTraco(f.telefone || reg.telefone)]])+
+        linha([["E-mail", vOuTraco(f.email), 3]])+
       '</table>'+
       '<table><tr><td class="fd-secao" colspan="4">Instrução e domicílio bancário</td></tr>'+
         linha([["Grau de instrução", vOuTraco(f.grauInstrucao), 3]])+
         linha([["Formação profissional", vOuTraco(f.formacaoProfissional||c.formacao), 3]])+
-        linha([["Banco / Agência", vOuTraco([f.banco, f.agencia].filter(Boolean).join(" · "))],["Conta", vOuTraco(f.conta)]])+
-        linha([["Carteira de Trabalho (nº / série)", vOuTraco([f.ctpsNumero, f.ctpsSerie].filter(Boolean).join(" · "))],["Expedição / UF", vOuTraco([f.ctpsData ? fmtDataBR(f.ctpsData) : "", f.ctpsUf].filter(Boolean).join(" · "))]])+
+        linha([["Banco", vOuTraco(f.banco)],["Agência", vOuTraco(f.agencia)]])+
+        linha([["Conta", vOuTraco(f.conta)],["Carteira de Trabalho nº", vOuTraco(f.ctpsNumero)]])+
+        linha([["Série da CTPS", vOuTraco(f.ctpsSerie)],["Expedição da CTPS", dataOuTraco(f.ctpsData)]])+
+        linha([["UF da CTPS", vOuTraco(f.ctpsUf), 3]])+
       '</table>'+
       '<p class="fd-nota">Preenchido pelo(a) candidato(a) em '+(reg.concluidaEm ? fmtDataBR(reg.concluidaEm) : "—")+', por formulário eletrônico enviado pela CPM. Confira os dados antes de assinar.</p>'+
       '<div class="fd-elastico"></div>'+
