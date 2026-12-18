@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Secretaria da Educação do Estado da Bahia</title>
-<meta name="gpv-build" content="2026-12-17-b">
+<meta name="gpv-build" content="2026-12-18-a">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="description" content="Formulários do candidato — Coordenação de Provimento e Movimentação.">
 <meta property="og:title" content="Secretaria da Educação do Estado da Bahia">
@@ -473,6 +473,22 @@
   .badge.hibrido{ background:var(--hibrido-soft); color:var(--hibrido); }
   .sel-conv-reg{ background:var(--card); color:var(--text); border:1px solid var(--border);
     border-radius:var(--radius-sm); padding:2px 6px; font-size:12px; cursor:pointer; }
+  .fila-chk{ font-size:12px; color:var(--muted); display:inline-flex; align-items:center; gap:6px; }
+  .tab-fila{ width:100%; border-collapse:collapse; font-size:13px; }
+  .tab-fila th{ text-align:left; font-size:11px; letter-spacing:.06em; text-transform:uppercase;
+    color:var(--muted); font-weight:700; padding:7px 8px; border-bottom:1px solid var(--border); }
+  .tab-fila td{ padding:8px; border-bottom:1px solid var(--border); vertical-align:middle; }
+  .tab-fila tbody tr:hover{ background:rgba(127,127,127,.07); }
+  .tab-fila .pos{ width:38px; font-weight:700; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .tab-fila tr.proximo .pos{ color:var(--accent); }
+  .tab-fila tr.proximo{ background:rgba(127,160,220,.10); }
+  .tab-fila .nome{ font-weight:600; }
+  .tab-fila .quando{ white-space:nowrap; font-variant-numeric:tabular-nums; }
+  .fila-sit{ display:inline-block; border-radius:999px; padding:1px 9px; font-size:11.5px; font-weight:600; white-space:nowrap; }
+  .fila-sit.aguardando{ background:rgba(200,150,40,.18); color:#C89628; }
+  .fila-sit.pronto{ background:rgba(46,160,110,.18); color:#2EA06E; }
+  .fila-sit.atendido{ background:rgba(127,127,127,.18); color:var(--muted); }
+  .fila-vazia{ padding:18px 8px; color:var(--muted); font-size:13px; }
   .dash-mun{ margin-top:12px; border-top:1px solid var(--border); padding-top:10px; }
   .dash-mun summary{ cursor:pointer; font-size:12px; font-weight:700; letter-spacing:.04em;
     text-transform:uppercase; color:var(--muted); }
@@ -934,6 +950,18 @@
     <div class="edit-banner no-print" id="editBanner" style="display:none">
       <span id="editBannerTexto"></span>
       <button class="link-btn" type="button" id="btnCancelarEdicao">Cancelar edição</button>
+    </div>
+
+    <div class="card no-print" id="filaCard">
+      <div class="card-head">
+        <h2>Fila de atendimento</h2>
+        <span class="hint" id="filaResumo">—</span>
+        <span class="row-actions">
+          <label class="fila-chk"><input type="checkbox" id="filaSoPendentes" checked> Ocultar quem já foi avaliado</label>
+          <button class="btn btn-sm" type="button" id="btnFilaAtualizar">Atualizar</button>
+        </span>
+      </div>
+      <div id="filaConteudo"></div>
     </div>
 
     <!-- Passo 1: Candidato -->
@@ -3593,6 +3621,18 @@
     var m = String(d.getMonth()+1).padStart(2,"0");
     var day = String(d.getDate()).padStart(2,"0");
     return d.getFullYear()+"-"+m+"-"+day;
+  }
+  /* Data e hora local, no formato 2026-12-18T11:20:05 — ordenavel como texto. */
+  function agoraISO(){
+    var d = new Date(), p = function(x){ return String(x).padStart(2,"0"); };
+    return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+"T"+
+           p(d.getHours())+":"+p(d.getMinutes())+":"+p(d.getSeconds());
+  }
+  function fmtDataHoraBR(iso){
+    if(!iso) return "—";
+    var txt = String(iso);
+    var d = txt.slice(0,10), h = txt.length > 11 ? txt.slice(11,16) : "";
+    return fmtDataBR(d) + (h ? " às " + h : "");
   }
   function storageGet(key, fallback){
     try{
@@ -6490,6 +6530,8 @@
       id: tokenAleatorio(),
       status: "pendente",
       enviadoEm: hojeISO(),
+      /* Momento exato do envio: e por ele que a fila de atendimento e ordenada. */
+      enviadoEmHora: agoraISO(),
       revisoes: 0,
       travada: false,
       criadoPor: quemSouEu(),
@@ -6559,6 +6601,12 @@
     if(jaRespondido && !confirm("Substituir as notas já marcadas pelas respostas enviadas pelo candidato?")) return;
     aplicarRespostasDoCandidato(f, true);
   });
+  (function(){
+    var chk = document.getElementById("filaSoPendentes");
+    if(chk) chk.addEventListener("change", renderFilaAtendimento);
+    var bt = document.getElementById("btnFilaAtualizar");
+    if(bt) bt.addEventListener("click", renderFilaAtendimento);
+  })();
   document.getElementById("btnCorrigirFicha").addEventListener("click", function(){
     var c = state.candidato;
     if(!c) return;
@@ -6573,6 +6621,7 @@
       id: tokenAleatorio(),
       status: "pendente",
       enviadoEm: hojeISO(),
+      enviadoEmHora: agoraISO(),
       revisoes: 0,
       travada: false,
       criadoPor: quemSouEu(),
@@ -7495,6 +7544,7 @@
       dados.pcd = _fichaPublica.pcd || { possui:false };
       dados.telefone = _fichaPublica.telefone || "";
       dados.enviadoEm = _fichaPublica.enviadoEm || hojeISO();
+      dados.enviadoEmHora = _fichaPublica.enviadoEmHora || agoraISO();
       dados.revisoes = 0;
       dados.criadoPor = _fichaPublica.criadoPor || quemSouEu();
       dados.preenchidoPelaCpm = true;
@@ -7563,6 +7613,7 @@
     atualizarBlocoFicha();
     atualizarRelatoriosSeAtiva();
     renderFormularios();
+    renderFilaAtendimento();
   }
   document.getElementById("btnFecharCorrecao").addEventListener("click", fecharCorrecaoFicha);
 
@@ -12000,6 +12051,7 @@
     if(nome==="dashboard"){ renderDashboardAtivo(); window.scrollTo({top:0, behavior:"instant"}); }
     if(nome==="candidatos") renderCandidatos();
     if(nome==="formularios") renderFormularios();
+    if(nome==="nova") renderFilaAtendimento();
     if(nome==="relatorios") voltarMenuRelatorios();
     if(nome==="recepcao"){ renderHorariosRecepcao(); renderAgendarRecepcao(); }
     if(nome==="encaminhamento"){ renderEncaminhamentos(); }
@@ -12017,6 +12069,7 @@
     invalidarCachesDeDados();
     atualizarContadorBase();
     renderFormularios();
+    renderFilaAtendimento();
     ativarAba(state.ativeTab || "dashboard");
   }
   (function(){
@@ -12426,6 +12479,86 @@
       '</tbody><tfoot><tr><td class="mun">Total</td><td>—</td>' +
         '<td class="num">' + totC + "</td><td class=\"num\">" + totA + "</td><td class=\"num\">" + totN + "</td>" +
       "</tr></tfoot></table></details>";
+  }
+  /* ---- Fila de atendimento ----
+     Ordem de chegada = ordem de envio do link de preenchimento. Quem recebeu primeiro
+     fica no topo. A fila respeita o recorte de NTE e e visivel a todos os tecnicos. */
+  function momentoDaFila(f){
+    return String(f.enviadoEmHora || f.enviadoEm || "") || "9999";
+  }
+  function candidatoDaFicha(f){
+    var hc = (f && f.candidato) || {};
+    var achados = todosCandidatos().filter(function(c){ return mesmaPessoa(c, hc); });
+    return achados[0] || null;
+  }
+  function filaAtendimento(){
+    return (fichasVisiveis() || []).map(function(f){
+      var c = candidatoDaFicha(f);
+      var avaliado = c ? !!avaliacaoMaisRecente(c) : false;
+      var respondeu = f.status === "concluida" || !!respostasDaFicha(f);
+      return {
+        ficha: f,
+        cand: c,
+        nome: (f.candidato && f.candidato.nome) || (c && c.nome) || "—",
+        mun: (f.candidato && f.candidato.mun) || (c && c.mun) || "",
+        nte: nteNumero((f.candidato && f.candidato.nte) || (c && c.nte)) || "",
+        quando: momentoDaFila(f),
+        situacao: avaliado ? "atendido" : (respondeu ? "pronto" : "aguardando")
+      };
+    }).sort(function(a, b){
+      return a.quando.localeCompare(b.quando) || (a.nome < b.nome ? -1 : 1);
+    });
+  }
+  function renderFilaAtendimento(){
+    var cx = document.getElementById("filaConteudo");
+    if(!cx) return;
+    var soPendentes = (document.getElementById("filaSoPendentes") || {}).checked;
+    var todos = filaAtendimento();
+    var lista = soPendentes ? todos.filter(function(x){ return x.situacao !== "atendido"; }) : todos;
+    var aguardando = todos.filter(function(x){ return x.situacao === "aguardando"; }).length;
+    var prontos = todos.filter(function(x){ return x.situacao === "pronto"; }).length;
+    var atendidos = todos.filter(function(x){ return x.situacao === "atendido"; }).length;
+    var resumo = document.getElementById("filaResumo");
+    if(resumo) resumo.textContent = prontos + " pronto(s) para atender · " + aguardando +
+      " aguardando preenchimento · " + atendidos + " já avaliado(s)";
+    if(!lista.length){
+      cx.innerHTML = '<p class="fila-vazia">Nenhum link de preenchimento enviado' +
+        (soPendentes ? " que ainda esteja na fila." : ".") + "</p>";
+      return;
+    }
+    var primeiroAtivo = lista.filter(function(x){ return x.situacao !== "atendido"; })[0];
+    var rotulo = { aguardando:"Aguardando preenchimento", pronto:"Pronto para atender", atendido:"Já avaliado" };
+    cx.innerHTML = '<table class="tab-fila"><thead><tr>' +
+        "<th>#</th><th>Candidato</th><th>Município</th><th>NTE</th>" +
+        "<th>Link enviado em</th><th>Situação</th><th></th>" +
+      "</tr></thead><tbody>" +
+      lista.map(function(x, i){
+        var destaque = (x === primeiroAtivo) ? " proximo" : "";
+        return '<tr class="linha' + destaque + '">' +
+          '<td class="pos">' + (i + 1) + "º</td>" +
+          '<td class="nome">' + escapeHtml(x.nome) + "</td>" +
+          "<td>" + escapeHtml(x.mun) + "</td>" +
+          "<td>" + (x.nte ? '<span class="conv-tag">NTE ' + x.nte + "</span>" : "—") + "</td>" +
+          '<td class="quando">' + fmtDataHoraBR(x.quando) + "</td>" +
+          '<td><span class="fila-sit ' + x.situacao + '">' + rotulo[x.situacao] + "</span></td>" +
+          '<td><button class="btn btn-sm" type="button" data-fila-id="' + escapeHtml(x.ficha.id) + '">' +
+            (x.situacao === "atendido" ? "Ver" : "Atender") + "</button></td>" +
+        "</tr>";
+      }).join("") +
+      "</tbody></table>";
+    cx.querySelectorAll("[data-fila-id]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var item = filaAtendimento().filter(function(x){ return x.ficha.id === btn.getAttribute("data-fila-id"); })[0];
+        if(!item) return;
+        if(item.cand){
+          selecionarCandidato(item.cand);
+          var topo = document.getElementById("buscaBox");
+          if(topo) topo.scrollIntoView({ behavior:"smooth", block:"center" });
+        }else{
+          alert("Este candidato não está na base atual. Use a busca para localizá-lo.");
+        }
+      });
+    });
   }
   function renderDashboard(){
     var el = document.getElementById("dashboardConteudo");
