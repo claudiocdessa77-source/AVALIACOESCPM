@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Secretaria da Educação do Estado da Bahia</title>
-<meta name="gpv-build" content="2026-12-18-b">
+<meta name="gpv-build" content="2026-12-18-d">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="description" content="Formulários do candidato — Coordenação de Provimento e Movimentação.">
 <meta property="og:title" content="Secretaria da Educação do Estado da Bahia">
@@ -473,6 +473,13 @@
   .badge.hibrido{ background:var(--hibrido-soft); color:var(--hibrido); }
   .sel-conv-reg{ background:var(--card); color:var(--text); border:1px solid var(--border);
     border-radius:var(--radius-sm); padding:2px 6px; font-size:12px; cursor:pointer; }
+  .prot-doc-item{ display:flex; align-items:flex-start; gap:8px; justify-content:space-between; }
+  .prot-doc-item > label{ display:flex; align-items:flex-start; gap:8px; cursor:pointer; flex:1 1 auto; }
+  .prot-doc-item.na > label{ opacity:.5; }
+  .prot-na-btn{ flex:0 0 auto; background:none; border:1px solid var(--border); color:var(--muted);
+    border-radius:999px; font-size:10.5px; font-weight:700; padding:1px 7px; cursor:pointer; line-height:1.5; }
+  .prot-na-btn:hover{ border-color:var(--accent); color:var(--accent); }
+  .prot-na-btn.on{ background:var(--accent); border-color:var(--accent); color:#fff; }
   .fila-chk{ font-size:12px; color:var(--muted); display:inline-flex; align-items:center; gap:6px; }
   .tab-fila{ width:100%; border-collapse:collapse; font-size:13px; }
   .tab-fila th{ text-align:left; font-size:11px; letter-spacing:.06em; text-transform:uppercase;
@@ -1078,6 +1085,7 @@
         <div class="aviso-box" id="fichaDiagnostico" style="display:none;"></div>
         <div class="btn-row">
           <button class="btn btn-primary btn-sm" type="button" id="btnEnviarFichaWhats">Gerar link e abrir o WhatsApp</button>
+          <button class="btn btn-sm" type="button" id="btnEnviarQuestWhats" style="display:none;" title="Reabre o link apenas para as dez afirmações do Mapeamento de Perfil Funcional">Enviar link só do questionário</button>
           <button class="btn btn-sm" type="button" id="btnCopiarLinkFicha" style="display:none;">Copiar link</button>
           <button class="btn btn-sm" type="button" id="btnImprimirFichaCad" style="display:none;">Imprimir Ficha de Cadastro</button>
           <button class="btn btn-sm" type="button" id="btnImprimirMapeamento" style="display:none;">Imprimir Mapeamento</button>
@@ -1382,6 +1390,10 @@
           <div class="field"><label for="protHorario">Horário *</label><input type="time" id="protHorario"></div>
         </div>
         <div class="field"><label for="protLocal">Local do atendimento</label><input type="text" id="protLocal"></div>
+        <div class="field" id="protPrazoCampo" style="display:none; max-width:280px;">
+          <label for="protPrazo">Prazo para regularizar as pendências</label>
+          <input type="date" id="protPrazo">
+        </div>
         <div class="field"><label for="protObservacao">Observações</label>
           <textarea id="protObservacao" rows="4" placeholder="Digitação livre — registre aqui o que for necessário sobre este atendimento. Pode ser alterado depois, quantas vezes precisar."></textarea>
           <p class="hint" id="protObsInfo" style="display:none;"></p>
@@ -5705,6 +5717,14 @@
   ];
   var PROT_CARGO_PADRAO = "Técnico de Nível Médio";
   var PROT_LOCAL_PADRAO = "Coordenação de Provimento e Movimentação — CPM, sala 116";
+  var PROT_SISTEMA_PADRAO = "SEI-Bahia";
+  /* Telefone já conhecido do candidato: ficha preenchida, cadastro ou base. */
+  function telefoneDoCandidato(c){
+    if(!c) return "";
+    var f = fichaDoCandidato(c) || {};
+    var tel = (f.ficha && f.ficha.telefone) || f.telefone || c.telefone || "";
+    return tel ? formatarTelefoneBR(tel) : "";
+  }
 
   function protocolosVisiveis(){
     var meus = meusNtesNumeros();
@@ -5808,6 +5828,10 @@
     var enc = encaminhadoInfo(c);
     document.getElementById("protCamposCandidato").style.display = "block";
     document.getElementById("protCargo").value = PROT_CARGO_PADRAO;
+    /* Telefone da base: o mesmo usado no envio do link, já formatado. */
+    var telBase = telefoneDoCandidato(cOriginal);
+    if(telBase && !document.getElementById("protTelefone").value) document.getElementById("protTelefone").value = telBase;
+    if(!document.getElementById("protSistema").value) document.getElementById("protSistema").value = PROT_SISTEMA_PADRAO;
     if(!document.getElementById("protUnidade").value){
       document.getElementById("protUnidade").value = enc.temRegistro ? (nomeUnidadeAtual(enc.unidade)||"") : "";
     }
@@ -5831,12 +5855,29 @@
   }
 
   /* ---------------- Checklist de documentos ---------------- */
-  function renderProtDocs(marcados){
+  /* Documento que não se aplica ao candidato (PcD de quem não concorre a essas vagas,
+     reservista de candidata) não é pendência: fica marcado como N/A e sai assim do protocolo. */
+  function protNaoSeAplica(){ return state.protNA || (state.protNA = []); }
+  function renderProtDocs(marcados, na){
+    state.protNA = (na || []).slice();
     var cont = document.getElementById("protDocsLista");
     cont.innerHTML = PROT_DOCUMENTOS.map(function(d){
       var on = marcados && marcados.indexOf(d.id)!==-1;
-      return '<label class="prot-doc-item"><input type="checkbox" data-prot-doc="'+d.id+'"'+(on?' checked':'')+'><span>'+escapeHtml(d.label)+'</span></label>';
+      var off = state.protNA.indexOf(d.id) !== -1;
+      return '<div class="prot-doc-item'+(off ? " na" : "")+'">'+
+        '<label><input type="checkbox" data-prot-doc="'+d.id+'"'+(on?' checked':'')+(off?' disabled':'')+'>'+
+        '<span>'+escapeHtml(d.label)+'</span></label>'+
+        '<button type="button" class="prot-na-btn'+(off ? " on" : "")+'" data-prot-na="'+d.id+'" '+
+        'title="Não se aplica a este candidato" aria-pressed="'+(off?"true":"false")+'">N/A</button>'+
+      '</div>';
     }).join("");
+  }
+  function alternarNaoSeAplica(id){
+    var lista = protNaoSeAplica();
+    var i = lista.indexOf(id);
+    if(i === -1){ lista.push(id); } else { lista.splice(i, 1); }
+    renderProtDocs(protDocsMarcados().filter(function(x){ return lista.indexOf(x) === -1; }), lista);
+    atualizarObsPendencias(false);
   }
   /* ---- Texto automático das pendências documentais ----
      Documento não marcado é documento não apresentado: a observação registra a pendência,
@@ -5846,26 +5887,34 @@
     if(itens.length === 1) return itens[0];
     return itens.slice(0, -1).join("; ") + " e " + itens[itens.length - 1];
   }
-  function textoPendenciasProtocolo(faltantes){
+  function textoPendenciasProtocolo(faltantes, prazo){
     if(!faltantes.length) return "";
     var nomes = faltantes.map(function(id){ return rotuloDocumento(id).toUpperCase(); });
     var um = faltantes.length === 1;
+    var na = protNaoSeAplica().filter(function(id){ return PROT_DOCUMENTOS.some(function(d){ return d.id === id; }); });
     return "PENDÊNCIA DOCUMENTAL: no ato do atendimento, " + (um ? "não foi apresentado o documento" : "não foram apresentados os documentos") +
       " a seguir: " + listaPorExtenso(nomes) + ". " +
-      "O(A) candidato(a) foi cientificado(a) da pendência e comprometeu-se a retornar a esta Coordenação " +
+      "Os demais documentos relacionados no item 2 foram conferidos, digitalizados e devolvidos ao(à) candidato(a) no mesmo ato" +
+      (na.length ? ", não se aplicando a este atendimento " + listaPorExtenso(na.map(function(id){ return rotuloDocumento(id).toUpperCase(); })) : "") + ". " +
+      "O(A) candidato(a) foi cientificado(a) da pendência e comprometeu-se a retornar a esta Coordenação, " +
+      (prazo ? "até " + fmtDataBR(prazo) + ", " : "em data a ser por ele(a) observada, ") +
       "para o saneamento, mediante a entrega d" + (um ? "o documento faltante" : "os documentos faltantes") + ". " +
-      "Os demais documentos relacionados neste protocolo foram conferidos e digitalizados. " +
-      "A regularização da pendência é condição para a conclusão do processo de posse.";
+      "A regularização é condição para a continuidade do processo, ficando o presente protocolo " +
+      "válido apenas quanto à documentação efetivamente apresentada nesta data.";
   }
   function atualizarObsPendencias(forcar){
     var obs = document.getElementById("protObservacao");
     var info = document.getElementById("protObsInfo");
     if(!obs) return;
     var marcados = protDocsMarcados();
+    var na = protNaoSeAplica();
     var faltantes = PROT_DOCUMENTOS.map(function(d){ return d.id; }).filter(function(id){
-      return marcados.indexOf(id) === -1;
+      return marcados.indexOf(id) === -1 && na.indexOf(id) === -1;
     });
-    var novo = textoPendenciasProtocolo(faltantes);
+    var prazoEl = document.getElementById("protPrazo");
+    var novo = textoPendenciasProtocolo(faltantes, prazoEl ? prazoEl.value : "");
+    var campoPrazo = document.getElementById("protPrazoCampo");
+    if(campoPrazo) campoPrazo.style.display = faltantes.length ? "" : "none";
     var atual = obs.value.trim();
     var gerado = (state.protObsGerada || "").trim();
     var livre = atual && atual !== gerado;
@@ -5899,8 +5948,13 @@
   document.getElementById("protDocsLista").addEventListener("change", function(ev){
     if(ev.target && ev.target.hasAttribute("data-prot-doc")) atualizarObsPendencias(false);
   });
+  document.getElementById("protDocsLista").addEventListener("click", function(ev){
+    var bt = ev.target.closest && ev.target.closest("[data-prot-na]");
+    if(bt){ ev.preventDefault(); alternarNaoSeAplica(bt.getAttribute("data-prot-na")); }
+  });
+  document.getElementById("protPrazo").addEventListener("change", function(){ atualizarObsPendencias(true); });
   document.getElementById("btnProtMarcarTodos").addEventListener("click", function(){
-    document.querySelectorAll("[data-prot-doc]").forEach(function(cb){ cb.checked = true; });
+    document.querySelectorAll("[data-prot-doc]").forEach(function(cb){ if(!cb.disabled) cb.checked = true; });
     atualizarObsPendencias(false);
   });
   document.getElementById("btnProtLimparDocs").addEventListener("click", function(){
@@ -5959,6 +6013,8 @@
       folhas: folhas,
       forma: document.getElementById("protForma").value,
       sistema: document.getElementById("protSistema").value.trim(),
+      naoSeAplica: protNaoSeAplica().slice(),
+      prazoPendencia: (document.getElementById("protPrazo").value || ""),
       /* Campo livre, editável quantas vezes for preciso, com registro de quem alterou. */
       observacao: obsTexto,
       observacaoEm: obsMudou ? agoraISO() : (anterior.observacaoEm || ""),
@@ -6014,8 +6070,12 @@
       document.getElementById(id).value = "";
     });
     document.getElementById("protForma").value = "scanner";
+    document.getElementById("protSistema").value = PROT_SISTEMA_PADRAO;
     document.getElementById("protObsInfo").style.display = "none";
     state.protObsGerada = "";
+    state.protNA = [];
+    document.getElementById("protPrazo").value = "";
+    document.getElementById("protPrazoCampo").style.display = "none";
     document.getElementById("protData").value = hojeISO();
     document.getElementById("protLocal").value = PROT_LOCAL_PADRAO;
     renderProtDocs([]);
@@ -6041,10 +6101,12 @@
     document.getElementById("protObservacao").value = p.observacao||"";
     /* Ao reabrir um protocolo, o texto de pendências já gravado é reconhecido como automático,
        de modo que marcar ou desmarcar um documento o atualiza sem apagar o que foi escrito. */
+    state.protNA = (p.naoSeAplica || []).slice();
+    document.getElementById("protPrazo").value = p.prazoPendencia || "";
     state.protObsGerada = textoPendenciasProtocolo(
       PROT_DOCUMENTOS.map(function(d){ return d.id; }).filter(function(id){
-        return (p.documentos || []).indexOf(id) === -1;
-      }));
+        return (p.documentos || []).indexOf(id) === -1 && state.protNA.indexOf(id) === -1;
+      }), p.prazoPendencia || "");
     atualizarObsPendencias(false);
     var infoObs = document.getElementById("protObsInfo");
     if(p.observacaoEm){
@@ -6054,7 +6116,7 @@
     }else{
       infoObs.style.display = "none";
     }
-    renderProtDocs(p.documentos||[]);
+    renderProtDocs(p.documentos||[], p.naoSeAplica||[]);
     document.getElementById("protEditBanner").style.display = "flex";
     document.getElementById("protEditBannerTexto").textContent = "Editando o protocolo "+(p.numero||"")+" de "+((p.candidato||{}).nome||"")+".";
     document.getElementById("btnRegistrarProtocolo").textContent = "Salvar alterações e imprimir";
@@ -6088,13 +6150,18 @@
   function renderProtocoloHTML(p){
     var c = p.candidato||{};
     var marcados = p.documentos||[];
+    var naLista = p.naoSeAplica||[];
+    var pend = PROT_DOCUMENTOS.map(function(d){ return d.id; }).filter(function(id){
+      return marcados.indexOf(id) === -1 && naLista.indexOf(id) === -1;
+    });
     var linhasDocs = "";
     for(var i=0; i<PROT_DOCUMENTOS.length; i+=3){
       linhasDocs += "<tr>"+[0,1,2].map(function(j){
         var d = PROT_DOCUMENTOS[i+j];
         if(!d) return "<td></td>";
         var on = marcados.indexOf(d.id)!==-1;
-        return '<td>'+(on ? "☑" : "☐")+"  "+escapeHtml(d.label)+'</td>';
+        var na = naLista.indexOf(d.id)!==-1;
+        return '<td>'+(na ? "N/A" : (on ? "☑" : "☐"))+"  "+escapeHtml(d.label)+'</td>';
       }).join("")+"</tr>";
     }
     var forma = p.forma==="dispositivo móvel" ? "☐ scanner   ☑ dispositivo móvel" : "☑ scanner   ☐ dispositivo móvel";
@@ -6113,7 +6180,7 @@
     '  <div class="prot-regua"></div>'+
     '  <div class="prot-titulo">PROTOCOLO DE DIGITALIZAÇÃO E DEVOLUÇÃO DE DOCUMENTAÇÃO FÍSICA</div>'+
     '  <div class="prot-subtitulo">Atendimento presencial — conferência, digitalização e devolução de originais no mesmo ato</div>'+
-    '  <div class="prot-campos"><b>Protocolo nº</b> '+escapeHtml(p.numero||"—")+'    <b>Data:</b> '+fmtDataBR(p.data)+'    <b>Horário:</b> '+escapeHtml(p.horario||"—")+'    <b>Local:</b> '+escapeHtml(p.local||"—")+'</div>'+
+    '  <div class="prot-campos"><b>Protocolo nº</b> '+escapeHtml(p.numero||"—")+'  ·  <b>Data:</b> '+fmtDataBR(p.data)+'  ·  <b>Horário:</b> '+escapeHtml(p.horario||"—")+'  ·  <b>Local:</b> '+escapeHtml(p.local||"—")+'</div>'+
 
     '  <div class="prot-sec">1. IDENTIFICAÇÃO DO(A) CANDIDATO(A) / SERVIDOR(A)</div>'+
     '  <table>'+
@@ -6135,13 +6202,17 @@
     '        &nbsp;&nbsp;&nbsp;&nbsp;Digitalização: '+forma+
     '        &nbsp;&nbsp;&nbsp;&nbsp;Sistema de destino: '+escapeHtml(p.sistema||"—")+'</td></tr>'+
     '  </table>'+
+    (pend.length ? '  <table class="prot-tab"><tr><td colspan="3" class="rot" style="white-space:normal; width:auto;">'+
+        '<b>Pendência documental:</b> falta apresentar '+escapeHtml(pend.map(rotuloDocumento).join("; "))+
+        (p.prazoPendencia ? '. Prazo para regularização: '+fmtDataBR(p.prazoPendencia) : "")+
+        '. Os itens assinalados como N/A não se aplicam a este(a) candidato(a).</td></tr></table>' : "")+
     (p.observacao ? '  <table class="prot-tab"><tr><td colspan="3" class="rot" style="white-space:normal; width:auto;">'+
         '<b>Observações:</b> '+escapeHtml(p.observacao).replace(/\n/g, "<br>")+'</td></tr></table>' : "")+
 
     '  <div class="prot-sec">3. TERMO DE DECLARAÇÃO</div>'+
     '  <div class="prot-decl">'+
     '    <p>Pelo presente instrumento, eu, acima qualificado(a), <b>DECLARO</b>, para os devidos fins e sob as penas da lei, que:</p>'+
-    '    <p class="item">I — apresentei, nesta data e em atendimento presencial, a documentação física relacionada no item 2 deste protocolo, integralmente conferida pelo(a) servidor(a) responsável pelo atendimento;</p>'+
+    '    <p class="item">I — apresentei, nesta data e em atendimento presencial, a documentação física assinalada como apresentada no item 2 deste protocolo, integralmente conferida pelo(a) servidor(a) responsável pelo atendimento;</p>'+
     '    <p class="item">II — a referida documentação foi digitalizada na minha presença, exclusivamente para inserção e arquivamento nos sistemas oficiais da Secretaria da Educação do Estado da Bahia, na forma do art. 3º, inciso II, da Lei Federal nº 13.726, de 8 de outubro de 2018, que dispensa a autenticação de cópia conferida com o original pelo agente administrativo;</p>'+
     '    <p class="item">III — recebi de volta, no mesmo atendimento e de forma íntegra, a totalidade dos documentos originais apresentados, nada mais tendo a reclamar a este título;</p>'+
     '    <p class="item">IV — responsabilizo-me pela guarda e pela conservação dos documentos originais, bem como pela veracidade do que apresentei, ciente de que a declaração falsa sujeita o(a) declarante às sanções do art. 299 do Código Penal e das demais normas aplicáveis, e de que a Administração poderá exigir a reapresentação dos originais a qualquer tempo, sendo os dados pessoais digitalizados tratados unicamente para a finalidade deste procedimento, nos termos da Lei Federal nº 13.709, de 14 de agosto de 2018 (LGPD).</p>'+
@@ -6160,10 +6231,14 @@
     '  <p class="prot-canhoto-texto">Declaro, como atendente responsável, que a documentação física do(a) candidato(a) abaixo identificado(a) foi conferida, digitalizada presencialmente para inserção no sistema oficial e devolvida integralmente a ele(a) no mesmo atendimento.</p>'+
     '  <table>'+
     '    <tr><td class="rot">Nome do(a) candidato(a)</td><td colspan="3">'+escapeHtml(c.nome||"—")+'</td></tr>'+
-    '    <tr><td class="rot">CPF / Nº de inscrição</td><td>'+(temCpf(c) ? maskCPF(c.cpf) : escapeHtml(c.insc||"—"))+'</td>'+
-    '        <td class="rot">Protocolo nº</td><td>'+escapeHtml(p.numero||"—")+'</td></tr>'+
-    '    <tr><td class="rot">Data do atendimento</td><td>'+fmtDataBR(p.data)+'</td>'+
-    '        <td class="rot">Horário</td><td>'+escapeHtml(p.horario||"—")+'</td></tr>'+
+    '    <tr><td class="rot">CPF</td><td>'+(temCpf(c) ? maskCPF(c.cpf) : "—")+'</td>'+
+    '        <td class="rot">Nº de inscrição</td><td>'+escapeHtml(c.insc||"—")+'</td></tr>'+
+    '    <tr><td class="rot">Protocolo nº</td><td>'+escapeHtml(p.numero||"—")+'</td>'+
+    '        <td class="rot">Data / horário</td><td>'+fmtDataBR(p.data)+'  ·  '+escapeHtml(p.horario||"—")+'</td></tr>'+
+    (pend.length ? '    <tr><td class="rot">Situação</td><td colspan="3" style="white-space:normal;">'+
+        '<b>COM PENDÊNCIA DOCUMENTAL</b> — falta apresentar: '+escapeHtml(pend.map(rotuloDocumento).join("; "))+
+        (p.prazoPendencia ? '. Prazo para regularização: '+fmtDataBR(p.prazoPendencia) : "")+'.</td></tr>'
+      : '    <tr><td class="rot">Situação</td><td colspan="3">Documentação conferida e digitalizada, sem pendências.</td></tr>')+
     '  </table>'+
     '  <div class="prot-ass-canhoto">Assinatura e carimbo do(a) atendente responsável</div>'+
     '</div>';
@@ -6502,6 +6577,9 @@
     var btnUsar = document.getElementById("btnUsarRespostasFicha");
     if(btnUsar) btnUsar.style.display = respFicha ? "" : "none";
     document.getElementById("btnEnviarFichaWhats").style.display = (concluida && fichaTravada(f)) ? "none" : "";
+    /* Formulários entregues sem as dez afirmações: o link é reaberto só para o questionário. */
+    var btnQ = document.getElementById("btnEnviarQuestWhats");
+    if(btnQ) btnQ.style.display = (f && !respFicha && souAdminOuLocal()) ? "" : "none";
     /* O tecnico de atendimento preenche e corrige todos os dados, tenha o candidato
        enviado os formularios ou nao. */
     var btnCorr = document.getElementById("btnCorrigirFicha");
@@ -6536,7 +6614,11 @@
     if(pergunta) pergunta.style.display = mostrarPergunta ? "" : "none";
     var campoWhats = document.getElementById("fichaCampoWhats");
     if(campoWhats) campoWhats.style.display = mostrarPergunta ? "none" : "";
-    document.getElementById("fichaTelefone").disabled = !!(concluida && fichaTravada(f));
+    /* Faltando as dez afirmações, o número continua editável: é por ele que sai o
+       link reaberto só do questionário. */
+    var podeQuest = !!(f && !respFicha && souAdminOuLocal());
+    document.getElementById("fichaTelefone").disabled = !!(concluida && fichaTravada(f)) && !podeQuest;
+    if(podeQuest && campoWhats) campoWhats.style.display = "";
   }
   /* Atualização do celular do candidato — liberada a todos os técnicos.
      O número corrigido vale para o cadastro, para o formulário já gerado e
@@ -6667,7 +6749,9 @@
     var el = document.getElementById("fichaTelefone");
     if(el){ el.focus(); }
   });
-  function enviarFichaWhatsApp(){
+  /* soQuestionario: reabre o link de um candidato que entregou a ficha cadastral mas
+     não respondeu as dez afirmações. Ele cai direto no Mapeamento de Perfil Funcional. */
+  function enviarFichaWhatsApp(soQuestionario){
     var erroEl = document.getElementById("fichaErro");
     erroEl.style.display = "none";
     var c = state.candidato;
@@ -6680,8 +6764,18 @@
       return;
     }
     var existente = fichaDoCandidato(c);
-    if(existente && fichaTravada(existente)){
+    if(existente && fichaTravada(existente) && !soQuestionario){
       erroEl.textContent = "Este candidato já enviou os formulários em definitivo. Use \"Corrigir formulários\" para ajustar os dados.";
+      erroEl.style.display = "block";
+      return;
+    }
+    if(soQuestionario && !existente){
+      erroEl.textContent = "Este candidato ainda não tem formulários gerados. Envie o link completo.";
+      erroEl.style.display = "block";
+      return;
+    }
+    if(soQuestionario && respostasDaFicha(existente)){
+      erroEl.textContent = "O candidato já respondeu as dez afirmações.";
       erroEl.style.display = "block";
       return;
     }
@@ -6714,6 +6808,14 @@
       nte: c.nte||"", convocacao: convocacaoDe(c), formacao: c.formacao||""
     };
     ficha.pcd = { possui: !!state.deficiencia.possui, tipo: state.deficiencia.tipo||"", especificacao: state.deficiencia.especificacao||"" };
+    if(soQuestionario){
+      /* Reabre o acesso apenas para as dez afirmações: a ficha cadastral já entregue é preservada. */
+      ficha.soQuestionario = true;
+      ficha.travada = false;
+      ficha.status = "pendente";
+      ficha.reabertoEm = agoraISO();
+      ficha.reabertoPor = quemSouEu();
+    }
     gravarFicha(ficha, function(ok, err){
       if(!ok){
         erroEl.textContent = "Não foi possível gerar o link: "+((err&&err.message)||"erro no Firebase")+".";
@@ -6726,10 +6828,13 @@
       }
       atualizarBlocoFicha();
       /* A mensagem e o remetente saem da conta institucional cadastrada em Configurações. */
-      abrirConversaWhats(ficha.telefone, montarMensagemWhats(c.nome, linkDaFicha(ficha.id)));
+      abrirConversaWhats(ficha.telefone, soQuestionario
+        ? montarMensagemQuestionario(c.nome, linkDaFicha(ficha.id))
+        : montarMensagemWhats(c.nome, linkDaFicha(ficha.id)));
     });
   }
-  document.getElementById("btnEnviarFichaWhats").addEventListener("click", enviarFichaWhatsApp);
+  document.getElementById("btnEnviarFichaWhats").addEventListener("click", function(){ enviarFichaWhatsApp(false); });
+  document.getElementById("btnEnviarQuestWhats").addEventListener("click", function(){ enviarFichaWhatsApp(true); });
   document.getElementById("btnCopiarLinkFicha").addEventListener("click", function(){
     var f = fichaDoCandidato(state.candidato);
     if(!f) return;
@@ -7013,7 +7118,8 @@
       }
       var c = dados.candidato || {};
       document.getElementById("fpSubtitulo").textContent = (c.nome||"") + (c.insc ? " · Insc. "+c.insc : "");
-      renderFichaPublicaPasso(1);
+      /* Link reaberto só para o questionário: o candidato cai direto no Mapeamento. */
+      renderFichaPublicaPasso(dados.soQuestionario && !respostasDaFicha(dados) ? 2 : 1);
     }
     /* Link do botão de teste das Configurações: não corresponde a candidato algum. */
     if(token === TOKEN_EXEMPLO){
@@ -7071,7 +7177,9 @@
           '<button class="btn btn-primary" type="button" id="fpConfirmar">Está tudo certo — enviar</button>'+
         '</div>'+
         '<div class="field-erro" id="fpErro" style="display:none;"></div>';
-      document.getElementById("fpCorrigir").addEventListener("click", function(){ renderFichaPublicaPasso(1); });
+      document.getElementById("fpCorrigir").addEventListener("click", function(){
+        renderFichaPublicaPasso(_fichaPublica.soQuestionario && !_fpModoCorrecao ? 2 : 1);
+      });
       document.getElementById("fpConfirmar").addEventListener("click", function(){
         gravarFichaPublica(true, function(){ renderFichaPublicaPasso(4); });
       });
@@ -7517,10 +7625,16 @@
           });
         });
       });
-      document.getElementById("fpVoltar").addEventListener("click", function(){
-        _fichaPublica.mapeamento = coletarMapeamento();
-        renderFichaPublicaPasso(1);
-      });
+      var btnVoltar = document.getElementById("fpVoltar");
+      /* No link reaberto só para o questionário não há passo 1 a revisitar. */
+      if(_fichaPublica.soQuestionario && !_fpModoCorrecao){
+        btnVoltar.style.display = "none";
+      }else{
+        btnVoltar.addEventListener("click", function(){
+          _fichaPublica.mapeamento = coletarMapeamento();
+          renderFichaPublicaPasso(1);
+        });
+      }
       var btnEnviar = document.getElementById("fpEnviar");
       if(_fpModoCorrecao) btnEnviar.textContent = "Salvar correção";
       btnEnviar.addEventListener("click", function(){
@@ -8465,6 +8579,17 @@
     /* O link é obrigatório: se o modelo não o contiver, ele é acrescentado ao final. */
     if(link && texto.indexOf(link) === -1) texto += "\n\n" + link;
     return texto;
+  }
+  /* Mensagem curta para quem só precisa responder as dez afirmações. */
+  function montarMensagemQuestionario(nomeCandidato, link){
+    var cfg = configWhats();
+    var txt = "OLÁ, " + (nomeCandidato || "").toUpperCase() + "! AQUI É " + (cfg.nome || "A CPM").toUpperCase() +
+      " — " + (cfg.setor || "SECRETARIA DA EDUCAÇÃO DO ESTADO DA BAHIA").toUpperCase() + ".\n\n" +
+      "SEUS DADOS CADASTRAIS JÁ FORAM RECEBIDOS. FALTA APENAS RESPONDER AS DEZ AFIRMAÇÕES DO " +
+      "MAPEAMENTO DE PERFIL FUNCIONAL, QUE LEVAM POUCOS MINUTOS.\n\n" +
+      "CLIQUE AQUI 👇\n" + link + "\n\n" +
+      "AO TERMINAR, REVISE E ENVIE. O LINK SE ENCERRA APÓS O ENVIO.";
+    return txt;
   }
   function formatarTelefoneBR(valor){
     var d = digits(valor);
