@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Secretaria da Educação do Estado da Bahia</title>
-<meta name="gpv-build" content="2026-12-18-a">
+<meta name="gpv-build" content="2026-12-18-b">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="description" content="Formulários do candidato — Coordenação de Provimento e Movimentação.">
 <meta property="og:title" content="Secretaria da Educação do Estado da Bahia">
@@ -1382,6 +1382,10 @@
           <div class="field"><label for="protHorario">Horário *</label><input type="time" id="protHorario"></div>
         </div>
         <div class="field"><label for="protLocal">Local do atendimento</label><input type="text" id="protLocal"></div>
+        <div class="field"><label for="protObservacao">Observações</label>
+          <textarea id="protObservacao" rows="4" placeholder="Digitação livre — registre aqui o que for necessário sobre este atendimento. Pode ser alterado depois, quantas vezes precisar."></textarea>
+          <p class="hint" id="protObsInfo" style="display:none;"></p>
+        </div>
         <div class="field-erro" id="protErro" style="display:none;"></div>
         <div class="btn-row">
           <button class="btn btn-primary" type="button" id="btnRegistrarProtocolo">Registrar e imprimir protocolo</button>
@@ -2190,6 +2194,23 @@
     <div class="btn-row" style="margin-top:8px; padding-top:12px; border-top:1px solid var(--border);">
       <button class="btn btn-sm" type="button" id="btnToggleAcessoUsuario">Desativar acesso</button>
       <button class="btn btn-danger btn-sm" type="button" id="btnExcluirUsuario">Excluir usuário</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay no-print" id="modalObsProtOverlay">
+  <div class="modal-relatorio" style="max-width:620px;" role="dialog" aria-modal="true" aria-labelledby="obsProtTitulo">
+    <button class="modal-close" type="button" id="btnObsProtFechar" aria-label="Fechar">✕</button>
+    <h2 style="font-size:16px; margin-bottom:6px;" id="obsProtTitulo">Observações do protocolo</h2>
+    <p class="hint" id="obsProtSub" style="margin-top:0;"></p>
+    <div class="field">
+      <label for="obsProtTexto">Observações</label>
+      <textarea id="obsProtTexto" rows="7" placeholder="Digitação livre. Pode ser alterado quantas vezes for necessário."></textarea>
+    </div>
+    <p class="hint" id="obsProtInfo" style="display:none;"></p>
+    <div class="btn-row" style="margin-top:14px;">
+      <button class="btn btn-primary btn-sm" type="button" id="btnObsProtSalvar">Salvar observação</button>
+      <button class="btn btn-sm" type="button" id="btnObsProtCancelar">Cancelar</button>
     </div>
   </div>
 </div>
@@ -5817,6 +5838,56 @@
       return '<label class="prot-doc-item"><input type="checkbox" data-prot-doc="'+d.id+'"'+(on?' checked':'')+'><span>'+escapeHtml(d.label)+'</span></label>';
     }).join("");
   }
+  /* ---- Texto automático das pendências documentais ----
+     Documento não marcado é documento não apresentado: a observação registra a pendência,
+     para que o candidato volte apenas com o que falta. O técnico pode reescrever à vontade;
+     o sistema só reescreve o texto que ele próprio gerou. */
+  function listaPorExtenso(itens){
+    if(itens.length === 1) return itens[0];
+    return itens.slice(0, -1).join("; ") + " e " + itens[itens.length - 1];
+  }
+  function textoPendenciasProtocolo(faltantes){
+    if(!faltantes.length) return "";
+    var nomes = faltantes.map(function(id){ return rotuloDocumento(id).toUpperCase(); });
+    var um = faltantes.length === 1;
+    return "PENDÊNCIA DOCUMENTAL: no ato do atendimento, " + (um ? "não foi apresentado o documento" : "não foram apresentados os documentos") +
+      " a seguir: " + listaPorExtenso(nomes) + ". " +
+      "O(A) candidato(a) foi cientificado(a) da pendência e comprometeu-se a retornar a esta Coordenação " +
+      "para o saneamento, mediante a entrega d" + (um ? "o documento faltante" : "os documentos faltantes") + ". " +
+      "Os demais documentos relacionados neste protocolo foram conferidos e digitalizados. " +
+      "A regularização da pendência é condição para a conclusão do processo de posse.";
+  }
+  function atualizarObsPendencias(forcar){
+    var obs = document.getElementById("protObservacao");
+    var info = document.getElementById("protObsInfo");
+    if(!obs) return;
+    var marcados = protDocsMarcados();
+    var faltantes = PROT_DOCUMENTOS.map(function(d){ return d.id; }).filter(function(id){
+      return marcados.indexOf(id) === -1;
+    });
+    var novo = textoPendenciasProtocolo(faltantes);
+    var atual = obs.value.trim();
+    var gerado = (state.protObsGerada || "").trim();
+    var livre = atual && atual !== gerado;
+    if(forcar || !livre){
+      /* Preserva o que o técnico escreveu depois do texto automático. */
+      var resto = (livre && gerado && atual.indexOf(gerado) === 0) ? atual.slice(gerado.length).trim() : (livre ? atual : "");
+      obs.value = [novo, forcar ? resto : (livre ? resto : "")].filter(Boolean).join("\n\n");
+      state.protObsGerada = novo;
+      if(info) info.style.display = "none";
+      return;
+    }
+    if(info){
+      if(novo && novo !== gerado){
+        info.innerHTML = 'As pendências mudaram. <button type="button" class="link-btn" id="btnProtObsAtualizar">Atualizar o texto das pendências</button> — o que você escreveu é mantido.';
+        info.style.display = "block";
+        var bt = document.getElementById("btnProtObsAtualizar");
+        if(bt) bt.addEventListener("click", function(){ atualizarObsPendencias(true); });
+      }else{
+        info.style.display = "none";
+      }
+    }
+  }
   function protDocsMarcados(){
     return Array.from(document.querySelectorAll("[data-prot-doc]:checked")).map(function(cb){ return cb.getAttribute("data-prot-doc"); });
   }
@@ -5825,11 +5896,16 @@
     return d ? d.label : id;
   }
   renderProtDocs([]);
+  document.getElementById("protDocsLista").addEventListener("change", function(ev){
+    if(ev.target && ev.target.hasAttribute("data-prot-doc")) atualizarObsPendencias(false);
+  });
   document.getElementById("btnProtMarcarTodos").addEventListener("click", function(){
     document.querySelectorAll("[data-prot-doc]").forEach(function(cb){ cb.checked = true; });
+    atualizarObsPendencias(false);
   });
   document.getElementById("btnProtLimparDocs").addEventListener("click", function(){
     document.querySelectorAll("[data-prot-doc]").forEach(function(cb){ cb.checked = false; });
+    atualizarObsPendencias(false);
   });
   document.getElementById("protData").addEventListener("change", function(){
     var campoNum = document.getElementById("protNumero");
@@ -5861,6 +5937,9 @@
     if(documentos.length===0 && !outros) return erro("Marque ao menos um documento conferido e digitalizado (ou descreva em “Outros”).", "protOutros");
     erroEl.style.display = "none";
     var c = state.protCandidato;
+    var anterior = (state.protEditandoId && protocoloPorId(state.protEditandoId)) || {};
+    var obsTexto = document.getElementById("protObservacao").value.trim();
+    var obsMudou = obsTexto !== String(anterior.observacao || "");
     return {
       numero: numero,
       data: data,
@@ -5880,6 +5959,10 @@
       folhas: folhas,
       forma: document.getElementById("protForma").value,
       sistema: document.getElementById("protSistema").value.trim(),
+      /* Campo livre, editável quantas vezes for preciso, com registro de quem alterou. */
+      observacao: obsTexto,
+      observacaoEm: obsMudou ? agoraISO() : (anterior.observacaoEm || ""),
+      observacaoPor: obsMudou ? quemSouEu() : (anterior.observacaoPor || null),
       criadoPor: quemSouEu()
     };
   }
@@ -5927,10 +6010,12 @@
     document.getElementById("protEditBanner").style.display = "none";
     document.getElementById("btnRegistrarProtocolo").textContent = "Registrar e imprimir protocolo";
     limparCandidatoProt();
-    ["protCargo","protMatricula","protUnidade","protTelefone","protEmail","protOutros","protFolhas","protSistema","protNumero","protHorario"].forEach(function(id){
+    ["protCargo","protMatricula","protUnidade","protTelefone","protEmail","protOutros","protFolhas","protSistema","protNumero","protHorario","protObservacao"].forEach(function(id){
       document.getElementById(id).value = "";
     });
     document.getElementById("protForma").value = "scanner";
+    document.getElementById("protObsInfo").style.display = "none";
+    state.protObsGerada = "";
     document.getElementById("protData").value = hojeISO();
     document.getElementById("protLocal").value = PROT_LOCAL_PADRAO;
     renderProtDocs([]);
@@ -5953,6 +6038,22 @@
     document.getElementById("protData").value = p.data||hojeISO();
     document.getElementById("protHorario").value = p.horario||"";
     document.getElementById("protLocal").value = p.local||PROT_LOCAL_PADRAO;
+    document.getElementById("protObservacao").value = p.observacao||"";
+    /* Ao reabrir um protocolo, o texto de pendências já gravado é reconhecido como automático,
+       de modo que marcar ou desmarcar um documento o atualiza sem apagar o que foi escrito. */
+    state.protObsGerada = textoPendenciasProtocolo(
+      PROT_DOCUMENTOS.map(function(d){ return d.id; }).filter(function(id){
+        return (p.documentos || []).indexOf(id) === -1;
+      }));
+    atualizarObsPendencias(false);
+    var infoObs = document.getElementById("protObsInfo");
+    if(p.observacaoEm){
+      infoObs.textContent = "Última alteração em "+fmtDataHoraBR(p.observacaoEm)+
+        ((p.observacaoPor && p.observacaoPor.nome) ? " por "+p.observacaoPor.nome : "")+".";
+      infoObs.style.display = "";
+    }else{
+      infoObs.style.display = "none";
+    }
     renderProtDocs(p.documentos||[]);
     document.getElementById("protEditBanner").style.display = "flex";
     document.getElementById("protEditBannerTexto").textContent = "Editando o protocolo "+(p.numero||"")+" de "+((p.candidato||{}).nome||"")+".";
@@ -6034,6 +6135,8 @@
     '        &nbsp;&nbsp;&nbsp;&nbsp;Digitalização: '+forma+
     '        &nbsp;&nbsp;&nbsp;&nbsp;Sistema de destino: '+escapeHtml(p.sistema||"—")+'</td></tr>'+
     '  </table>'+
+    (p.observacao ? '  <table class="prot-tab"><tr><td colspan="3" class="rot" style="white-space:normal; width:auto;">'+
+        '<b>Observações:</b> '+escapeHtml(p.observacao).replace(/\n/g, "<br>")+'</td></tr></table>' : "")+
 
     '  <div class="prot-sec">3. TERMO DE DECLARAÇÃO</div>'+
     '  <div class="prot-decl">'+
@@ -6129,6 +6232,7 @@
         '<td style="font-size:11.5px;">'+escapeHtml((p.criadoPor&&p.criadoPor.nome)||"—")+'</td>'+
         '<td><span class="row-actions">'+
         '  <button class="btn-icon" type="button" data-imprimir-prot="'+i+'" title="Imprimir protocolo" aria-label="Imprimir protocolo">🖨</button>'+
+        '  <button class="btn-icon" type="button" data-obs-prot="'+i+'" title="'+(p.observacao ? "Observação registrada — clique para editar" : "Acrescentar observação")+'" aria-label="Observação">'+(p.observacao ? "📝" : "🗒")+'</button>'+
         '  <button class="btn-icon" type="button" data-editar-prot="'+i+'" title="Editar" aria-label="Editar">✎</button>'+
         (souAdmin() ? '  <button class="btn-icon" type="button" data-excluir-prot="'+i+'" title="Excluir" aria-label="Excluir">✕</button>' : '')+
         '</span></td>'+
@@ -6140,6 +6244,9 @@
     tbody.querySelectorAll(".prot-check").forEach(function(cb){ cb.addEventListener("change", atualizarSelecaoLoteProt); });
     tbody.querySelectorAll("[data-imprimir-prot]").forEach(function(btn){
       btn.addEventListener("click", function(){ imprimirProtocolo(lista[parseInt(btn.getAttribute("data-imprimir-prot"),10)]); });
+    });
+    tbody.querySelectorAll("[data-obs-prot]").forEach(function(btn){
+      btn.addEventListener("click", function(){ abrirObservacaoProtocolo(lista[parseInt(btn.getAttribute("data-obs-prot"),10)]); });
     });
     tbody.querySelectorAll("[data-editar-prot]").forEach(function(btn){
       btn.addEventListener("click", function(){ carregarProtocoloParaEdicao(lista[parseInt(btn.getAttribute("data-editar-prot"),10)]); });
@@ -6153,6 +6260,58 @@
     });
     atualizarSelecaoLoteProt();
   }
+  /* Observação do protocolo: campo livre, alterável a qualquer momento e quantas vezes
+     for necessário, sem precisar reabrir o protocolo inteiro. */
+  var _obsProtAtual = null;
+  function abrirObservacaoProtocolo(p){
+    if(!p) return;
+    _obsProtAtual = p;
+    var c = p.candidato || {};
+    document.getElementById("obsProtSub").textContent =
+      "Protocolo "+(p.numero||"—")+" · "+(c.nome||"—")+" · "+fmtDataBR(p.data);
+    document.getElementById("obsProtTexto").value = p.observacao || "";
+    var info = document.getElementById("obsProtInfo");
+    if(p.observacaoEm){
+      info.textContent = "Última alteração em "+fmtDataHoraBR(p.observacaoEm)+
+        ((p.observacaoPor && p.observacaoPor.nome) ? " por "+p.observacaoPor.nome : "")+".";
+      info.style.display = "";
+    }else{
+      info.style.display = "none";
+    }
+    document.getElementById("modalObsProtOverlay").classList.add("show");
+    setTimeout(function(){ document.getElementById("obsProtTexto").focus(); }, 60);
+  }
+  function fecharObservacaoProtocolo(){
+    document.getElementById("modalObsProtOverlay").classList.remove("show");
+    _obsProtAtual = null;
+  }
+  function salvarObservacaoProtocolo(){
+    var p = _obsProtAtual;
+    if(!p) return;
+    var texto = document.getElementById("obsProtTexto").value.trim();
+    if(texto === String(p.observacao || "")){ fecharObservacaoProtocolo(); return; }
+    var dados = { observacao: texto, observacaoEm: agoraISO(), observacaoPor: quemSouEu() };
+    if(firebaseAtivo && db){
+      db.collection("protocolos").doc(p.id).update(dados).catch(function(err){
+        console.error("Firestore (observação do protocolo):", err);
+        alert("Não foi possível salvar a observação.");
+      });
+    }else{
+      state.protocolos = (state.protocolos||[]).map(function(x){
+        return x.id === p.id ? Object.assign({}, x, dados) : x;
+      });
+      storageSet("gpv_protocolos", state.protocolos);
+      renderProtocolos();
+    }
+    Object.assign(p, dados);
+    fecharObservacaoProtocolo();
+  }
+  document.getElementById("btnObsProtSalvar").addEventListener("click", salvarObservacaoProtocolo);
+  document.getElementById("btnObsProtCancelar").addEventListener("click", fecharObservacaoProtocolo);
+  document.getElementById("btnObsProtFechar").addEventListener("click", fecharObservacaoProtocolo);
+  document.getElementById("modalObsProtOverlay").addEventListener("click", function(ev){
+    if(ev.target && ev.target.id === "modalObsProtOverlay") fecharObservacaoProtocolo();
+  });
   function atualizarSelecaoLoteProt(){
     var marcados = document.querySelectorAll("#protBody .prot-check:checked");
     document.getElementById("protSelCount").textContent = marcados.length;
