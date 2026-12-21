@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Secretaria da Educação do Estado da Bahia</title>
-<meta name="gpv-build" content="2026-12-21-b">
+<meta name="gpv-build" content="2026-12-21-c">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="description" content="Formulários do candidato — Coordenação de Provimento e Movimentação.">
 <meta property="og:title" content="Secretaria da Educação do Estado da Bahia">
@@ -964,6 +964,7 @@
         <span class="row-actions">
           <label class="fila-chk"><input type="checkbox" id="filaSoPendentes" checked> Ocultar quem já foi avaliado</label>
           <button class="btn btn-sm" type="button" id="btnFilaAtualizar">Atualizar</button>
+          <button class="btn btn-sm" type="button" id="btnFilaEsvaziar" style="display:none;" title="Marca como atendidos todos os que estão na fila agora">Esvaziar fila</button>
         </span>
       </div>
       <div id="filaConteudo"></div>
@@ -6926,6 +6927,8 @@
     if(chk) chk.addEventListener("change", renderFilaAtendimento);
     var bt = document.getElementById("btnFilaAtualizar");
     if(bt) bt.addEventListener("click", renderFilaAtendimento);
+    var bv = document.getElementById("btnFilaEsvaziar");
+    if(bv) bv.addEventListener("click", esvaziarFila);
   })();
   document.getElementById("btnCorrigirFicha").addEventListener("click", function(){
     var c = state.candidato;
@@ -12824,14 +12827,17 @@
       var c = candidatoDaFicha(f);
       var avaliado = c ? !!avaliacaoMaisRecente(c) : false;
       var respondeu = f.status === "concluida" || !!respostasDaFicha(f);
+      /* Baixa manual: o técnico esvaziou a fila ou deu baixa nesta linha. */
+      var baixado = !avaliado && !!f.foraDaFila;
       return {
         ficha: f,
+        baixado: baixado,
         cand: c,
         nome: (f.candidato && f.candidato.nome) || (c && c.nome) || "—",
         mun: (f.candidato && f.candidato.mun) || (c && c.mun) || "",
         nte: nteNumero((f.candidato && f.candidato.nte) || (c && c.nte)) || "",
         quando: momentoDaFila(f),
-        situacao: avaliado ? "atendido" : (respondeu ? "pronto" : "aguardando")
+        situacao: (avaliado || baixado) ? "atendido" : (respondeu ? "pronto" : "aguardando")
       };
     }).sort(function(a, b){
       return a.quando.localeCompare(b.quando) || (a.nome < b.nome ? -1 : 1);
@@ -12858,6 +12864,9 @@
     }
     var primeiroAtivo = lista.filter(function(x){ return x.situacao !== "atendido"; })[0];
     var rotulo = { aguardando:"Aguardando preenchimento", pronto:"Pronto para atender", atendido:"Já avaliado" };
+    var btnEsv = document.getElementById("btnFilaEsvaziar");
+    var naFila = lista.filter(function(x){ return x.situacao !== "atendido"; }).length;
+    if(btnEsv) btnEsv.style.display = (naFila && souAdminOuLocal()) ? "" : "none";
     cx.innerHTML = '<table class="tab-fila"><thead><tr>' +
         "<th>#</th><th>Candidato</th><th>Município</th><th>NTE</th>" +
         "<th>Link enviado em</th><th>Situação</th><th></th>" +
@@ -12870,12 +12879,21 @@
           "<td>" + escapeHtml(x.mun) + "</td>" +
           "<td>" + (x.nte ? '<span class="conv-tag">NTE ' + x.nte + "</span>" : "—") + "</td>" +
           '<td class="quando">' + fmtDataHoraBR(x.quando) + "</td>" +
-          '<td><span class="fila-sit ' + x.situacao + '">' + rotulo[x.situacao] + "</span></td>" +
+          '<td><span class="fila-sit ' + x.situacao + '">' +
+            (x.baixado ? "Atendido (baixa manual)" : rotulo[x.situacao]) + "</span></td>" +
           '<td><button class="btn btn-sm" type="button" data-fila-id="' + escapeHtml(x.ficha.id) + '">' +
-            (x.situacao === "atendido" ? "Ver" : "Atender") + "</button></td>" +
+            (x.situacao === "atendido" ? "Ver" : "Atender") + "</button>" +
+            (x.baixado ? ' <button class="btn btn-sm" type="button" data-fila-volta="' +
+              escapeHtml(x.ficha.id) + '">Voltar à fila</button>' : "") + "</td>" +
         "</tr>";
       }).join("") +
       "</tbody></table>";
+    cx.querySelectorAll("[data-fila-volta]").forEach(function(btn){
+      btn.addEventListener("click", function(ev){
+        ev.stopPropagation();
+        marcarForaDaFila([btn.getAttribute("data-fila-volta")], false);
+      });
+    });
     cx.querySelectorAll("[data-fila-id]").forEach(function(btn){
       btn.addEventListener("click", function(){
         var item = filaAtendimento().filter(function(x){ return x.ficha.id === btn.getAttribute("data-fila-id"); })[0];
@@ -12891,6 +12909,41 @@
         }
       });
     });
+  }
+  /* Baixa manual na fila: o atendimento foi feito sem avaliação registrada, ou a fila
+     do dia foi encerrada. Não altera formulários nem avaliações — só a posição na fila. */
+  function marcarForaDaFila(ids, fora){
+    if(!ids.length) return;
+    var quem = quemSouEu(), quando = agoraISO();
+    var pendentes = ids.length;
+    function pronto(){ if(--pendentes <= 0){ renderFilaAtendimento(); } }
+    ids.forEach(function(id){
+      var f = (state.fichas || []).filter(function(x){ return x.id === id; })[0];
+      if(!f){ pronto(); return; }
+      f.foraDaFila = !!fora;
+      f.foraDaFilaEm = fora ? quando : "";
+      f.foraDaFilaPor = fora ? quem : "";
+      if(firebaseAtivo && db){
+        db.collection("fichas").doc(id).update({
+          foraDaFila: !!fora, foraDaFilaEm: f.foraDaFilaEm, foraDaFilaPor: f.foraDaFilaPor || ""
+        }).then(pronto).catch(function(err){
+          console.error("Firestore (fila):", err);
+          alert("Não foi possível atualizar a fila.");
+          pronto();
+        });
+      }else{
+        storageSet("gpv_fichas", state.fichas);
+        pronto();
+      }
+    });
+  }
+  function esvaziarFila(){
+    var naFila = filaAtendimento().filter(function(x){ return x.situacao !== "atendido"; });
+    if(!naFila.length){ alert("A fila já está vazia."); return; }
+    var alvo = nteGlobal() ? " do NTE " + nteGlobal() : "";
+    if(!confirm("Esvaziar a fila" + alvo + "?\n\n" + naFila.length +
+       " candidato(s) passarão para atendidos. Os formulários e as avaliações não são alterados.")) return;
+    marcarForaDaFila(naFila.map(function(x){ return x.ficha.id; }), true);
   }
   function renderDashboard(){
     var el = document.getElementById("dashboardConteudo");
