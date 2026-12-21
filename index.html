@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Secretaria da Educação do Estado da Bahia</title>
-<meta name="gpv-build" content="2026-12-21-a">
+<meta name="gpv-build" content="2026-12-21-b">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="description" content="Formulários do candidato — Coordenação de Provimento e Movimentação.">
 <meta property="og:title" content="Secretaria da Educação do Estado da Bahia">
@@ -919,6 +919,7 @@
     <button class="tab-btn" data-tab="candidatos" type="button">Candidatos <span id="candCount"></span></button>
     <button class="tab-btn" data-tab="encaminhamento" type="button">Encaminhamento</button>
     <button class="tab-btn" data-tab="protocolo" type="button">Protocolo</button>
+    <button class="tab-btn" data-tab="fila" type="button">Fila <span id="filaCount"></span></button>
     <button class="tab-btn" data-tab="formularios" type="button">Formulários <span id="formCount"></span></button>
     <button class="tab-btn" data-tab="relatorios" type="button">Relatórios</button>
     <button class="tab-btn" data-tab="recepcao" type="button">Recepção</button>
@@ -954,14 +955,8 @@
 
   </div>
 
-  <!-- ===================== ABA: NOVA AVALIAÇÃO ===================== -->
-  <div class="tab-panel" id="panel-nova">
-
-    <div class="edit-banner no-print" id="editBanner" style="display:none">
-      <span id="editBannerTexto"></span>
-      <button class="link-btn" type="button" id="btnCancelarEdicao">Cancelar edição</button>
-    </div>
-
+  <!-- ===================== ABA: FILA DE ATENDIMENTO ===================== -->
+  <div class="tab-panel" id="panel-fila">
     <div class="card no-print" id="filaCard">
       <div class="card-head">
         <h2>Fila de atendimento</h2>
@@ -972,6 +967,16 @@
         </span>
       </div>
       <div id="filaConteudo"></div>
+    </div>
+
+  </div>
+
+  <!-- ===================== ABA: NOVA AVALIAÇÃO ===================== -->
+  <div class="tab-panel" id="panel-nova">
+
+    <div class="edit-banner no-print" id="editBanner" style="display:none">
+      <span id="editBannerTexto"></span>
+      <button class="link-btn" type="button" id="btnCancelarEdicao">Cancelar edição</button>
     </div>
 
     <!-- Passo 1: Candidato -->
@@ -12357,6 +12362,7 @@
       b.classList.toggle("active", b.getAttribute("data-tab")===nome);
     });
     document.getElementById("panel-dashboard").classList.toggle("active", nome==="dashboard");
+    document.getElementById("panel-fila").classList.toggle("active", nome==="fila");
     document.getElementById("panel-nova").classList.toggle("active", nome==="nova");
     document.getElementById("panel-candidatos").classList.toggle("active", nome==="candidatos");
     document.getElementById("panel-protocolo").classList.toggle("active", nome==="protocolo");
@@ -12370,7 +12376,7 @@
     if(nome==="dashboard"){ renderDashboardAtivo(); window.scrollTo({top:0, behavior:"instant"}); }
     if(nome==="candidatos") renderCandidatos();
     if(nome==="formularios") renderFormularios();
-    if(nome==="nova") renderFilaAtendimento();
+    if(nome==="fila") renderFilaAtendimento();
     if(nome==="relatorios") voltarMenuRelatorios();
     if(nome==="recepcao"){ renderHorariosRecepcao(); renderAgendarRecepcao(); }
     if(nome==="encaminhamento"){ renderEncaminhamentos(); }
@@ -12840,6 +12846,8 @@
     var aguardando = todos.filter(function(x){ return x.situacao === "aguardando"; }).length;
     var prontos = todos.filter(function(x){ return x.situacao === "pronto"; }).length;
     var atendidos = todos.filter(function(x){ return x.situacao === "atendido"; }).length;
+    var cont = document.getElementById("filaCount");
+    if(cont) cont.textContent = prontos ? "(" + prontos + ")" : "";
     var resumo = document.getElementById("filaResumo");
     if(resumo) resumo.textContent = prontos + " pronto(s) para atender · " + aguardando +
       " aguardando preenchimento · " + atendidos + " já avaliado(s)";
@@ -12873,6 +12881,8 @@
         var item = filaAtendimento().filter(function(x){ return x.ficha.id === btn.getAttribute("data-fila-id"); })[0];
         if(!item) return;
         if(item.cand){
+          /* Atender leva o técnico da fila direto para a tela de atendimento. */
+          ativarAba("nova");
           selecionarCandidato(item.cand);
           var topo = document.getElementById("buscaBox");
           if(topo) topo.scrollIntoView({ behavior:"smooth", block:"center" });
