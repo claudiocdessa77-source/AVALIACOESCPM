@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Secretaria da Educação do Estado da Bahia</title>
-<meta name="gpv-build" content="2026-12-19-a">
+<meta name="gpv-build" content="2026-12-21-a">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="description" content="Formulários do candidato — Coordenação de Provimento e Movimentação.">
 <meta property="og:title" content="Secretaria da Educação do Estado da Bahia">
@@ -4373,6 +4373,29 @@
      Ficha de Cadastro já preenchida: o candidato só acrescenta o que
      falta e corrige o que estiver desatualizado.
      ================================================================ */
+  /* Casa o nome da coluna com o campo procurado: igualdade primeiro, depois palavra inteira,
+     para que colunas como EXCEPCIONAL não sejam lidas como CEP. */
+  function valorDaColuna(linha, keys, nomes){
+    var i, j, kn;
+    for(i = 0; i < keys.length; i++){
+      kn = normaliza(keys[i]);
+      for(j = 0; j < nomes.length; j++){ if(kn === nomes[j]) return linha[keys[i]]; }
+    }
+    for(i = 0; i < keys.length; i++){
+      kn = normaliza(keys[i]);
+      for(j = 0; j < nomes.length; j++){
+        var alvo = nomes[j].replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        if(new RegExp("(^|[^a-z0-9])" + alvo + "([^a-z0-9]|$)").test(kn)) return linha[keys[i]];
+      }
+    }
+    /* Por fim, o nome procurado como início da coluna: "convoca" acha "CONVOCAÇÃO",
+       sem que "cep" alcance "EXCEPCIONAL". */
+    for(i = 0; i < keys.length; i++){
+      kn = normaliza(keys[i]);
+      for(j = 0; j < nomes.length; j++){ if(kn.indexOf(nomes[j]) === 0) return linha[keys[i]]; }
+    }
+    return "";
+  }
   function dataPlanilhaISO(v){
     if(v === null || v === undefined || v === "") return "";
     if(v instanceof Date && !isNaN(v)) return v.toISOString().slice(0, 10);
@@ -4551,22 +4574,35 @@
         var convPadraoAdd = (parseInt(document.getElementById("addConvocacao").value,10) > 0) ? parseInt(document.getElementById("addConvocacao").value,10) : ultimaConvocacao();
         var importados = rows.map(function(r){
           var keys = Object.keys(r);
-          function pick(nomes){
-            for(var i=0;i<keys.length;i++){
-              var kn = normaliza(keys[i]);
-              for(var j=0;j<nomes.length;j++){
-                if(kn.indexOf(nomes[j]) !== -1) return r[keys[i]];
-              }
-            }
-            return "";
-          }
+          function pick(nomes){ return valorDaColuna(r, keys, nomes); }
           return {
             insc: String(pick(["inscricao","nº da inscricao","no da inscricao"])||"").trim(),
             nome: String(pick(["nome"])||"").trim(),
             cpf:  String(pick(["cpf"])||"").trim(),
             mun:  String(pick(["municipio"])||"").trim(),
-            nte:  String(pick(["nte"])||"").trim(),
+            nte:  (function(){
+              var v = String(pick(["nte"])||"").trim();
+              return (v.match(/\d+/)||[])[0] || v;
+            })(),
             pne:  String(pick(["pne","class. pne","classificacao pne"])||"").trim(),
+            nota: String(pick(["nota","nota final"])||"").trim(),
+            /* A planilha oficial traz uma coluna de classificação por lista. Vale a da cota
+               em que o candidato foi convocado; na falta dela, a ampla concorrência. */
+            classificacao: (function(){
+              var racial = String(pick(["classificacao quota racial","classificacao cota racial","class. negros","classificacao negros"])||"").trim();
+              var pne = String(pick(["classificacao quota pne","classificacao cota pne","class. pcd","classificacao pcd"])||"").trim();
+              var ampla = String(pick(["classificacao ampla","class. ampla","classificacao","class"])||"").trim();
+              var vale = function(v){ return v && v !== "-" && v !== "---" && v !== "0"; };
+              return vale(racial) ? racial : (vale(pne) ? pne : (vale(ampla) ? ampla : ""));
+            })(),
+            modalidade: (function(){
+              var m = String(pick(["modalidade","lista"])||"").trim();
+              if(m) return m;
+              var racial = String(pick(["classificacao quota racial","classificacao cota racial","class. negros","classificacao negros"])||"").trim();
+              var pne = String(pick(["classificacao quota pne","classificacao cota pne","class. pcd","classificacao pcd"])||"").trim();
+              var vale = function(v){ return v && v !== "-" && v !== "---" && v !== "0"; };
+              return vale(racial) ? "Cota Negro" : (vale(pne) ? "Cota PcD" : "Ampla");
+            })(),
             formacao: String(pick(["formacao","formação"])||"").trim(),
             convocacao: (function(){ var v = parseInt(pick(["convoca"]),10); return v>0 ? v : convPadraoAdd; })(),
             excepcional: (function(){
@@ -4639,15 +4675,7 @@
     var atualizados = [], semPar = 0, jaCompletos = 0;
     rows.forEach(function(r){
       var keys = Object.keys(r);
-      function pick(nomes){
-        for(var i = 0; i < keys.length; i++){
-          var kn = normaliza(keys[i]);
-          for(var j = 0; j < nomes.length; j++){
-            if(kn.indexOf(nomes[j]) !== -1) return r[keys[i]];
-          }
-        }
-        return "";
-      }
+      function pick(nomes){ return valorDaColuna(r, keys, nomes); }
       var insc = String(pick(["inscricao", "nº da inscricao", "no da inscricao"]) || "").trim();
       var cpf = String(pick(["cpf"]) || "").trim();
       var nome = String(pick(["nome"]) || "").trim();
@@ -10614,15 +10642,7 @@
         var rows = XLSX.utils.sheet_to_json(ws, {defval:""});
         var importadas = rows.map(function(r){
           var keys = Object.keys(r);
-          function pick(nomes){
-            for(var i=0;i<keys.length;i++){
-              var kn = normaliza(keys[i]);
-              for(var j=0;j<nomes.length;j++){
-                if(kn.indexOf(nomes[j]) !== -1) return r[keys[i]];
-              }
-            }
-            return "";
-          }
+          function pick(nomes){ return valorDaColuna(r, keys, nomes); }
           return {
             nte: String(pick(["nte"])||"").trim(),
             mun: String(pick(["municipio"])||"").trim(),
@@ -11149,15 +11169,7 @@
         var rows = XLSX.utils.sheet_to_json(ws, {defval:""});
         var importadas = rows.map(function(r){
           var keys = Object.keys(r);
-          function pick(nomes){
-            for(var i=0;i<keys.length;i++){
-              var kn = normaliza(keys[i]);
-              for(var j=0;j<nomes.length;j++){
-                if(kn.indexOf(nomes[j]) !== -1) return r[keys[i]];
-              }
-            }
-            return "";
-          }
+          function pick(nomes){ return valorDaColuna(r, keys, nomes); }
           var nteBruto = String(pick(["nte"])||"").trim();
           var nteNum = (nteBruto.match(/\d+/)||[])[0] || nteBruto;
           var sexoBruto = String(pick(["sexo"])||"").trim();
