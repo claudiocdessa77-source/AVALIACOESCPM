@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Secretaria da Educação do Estado da Bahia</title>
-<meta name="gpv-build" content="2026-12-18-d">
+<meta name="gpv-build" content="2026-12-21-a">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="description" content="Formulários do candidato — Coordenação de Provimento e Movimentação.">
 <meta property="og:title" content="Secretaria da Educação do Estado da Bahia">
@@ -518,6 +518,9 @@
   .nte-bar select{ min-width:220px; background:var(--bg); color:var(--text);
     border:1px solid var(--border); border-radius:var(--radius-sm); padding:6px 10px; }
   .nte-bar-info{ font-size:12px; color:var(--muted); }
+  .dash-exc{ margin:10px 0 0; font-size:12.5px; color:var(--muted); }
+  .conv-tag.exc{ background:rgba(200,150,40,.18); color:#C89628; }
+  .conv-tag.exc b{ font-size:9.5px; letter-spacing:.06em; }
   .conv-tag{ display:inline-block; padding:2px 9px; border-radius:20px; font-size:12px; font-weight:700; background:var(--blue-soft); color:var(--blue); white-space:nowrap; }
   .hist-empty{ padding:28px 10px; text-align:center; color:var(--text-muted); font-size:13.5px; }
   .hist-actions{ display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:10px; }
@@ -1239,6 +1242,7 @@
               <option value="">Todas</option>
               <option value="lista">Lista oficial (com nota e classificação)</option>
               <option value="manual">Cadastrado no sistema</option>
+              <option value="excepcional">Chamada excepcional</option>
               <option value="foraLista" id="optForaLista" style="display:none;">Fora da lista conferida</option>
             </select>
           </div>
@@ -3797,7 +3801,20 @@
   function convocacaoDoRegistro(h){ return convocacaoDe(h && h.candidato); }
   function rotuloConvocacao(n){ return n + "ª"; }
   /* Selo para células de tabela: o texto continua sendo "nª" (ordena, busca e imprime como texto). */
-  function tagConvocacao(n){ return '<span class="conv-tag" title="'+n+'ª convocação">'+rotuloConvocacao(n)+'</span>'; }
+  function tagConvocacao(n, excepcional){
+    if(excepcional) return '<span class="conv-tag exc" title="'+n+'ª convocação — chamada excepcional">'+
+      rotuloConvocacao(n)+' <b>EXC</b></span>';
+    return '<span class="conv-tag" title="'+n+'ª convocação">'+rotuloConvocacao(n)+'</span>';
+  }
+  /* Chamada excepcional: complementa uma convocação já publicada, sem abrir outra.
+     O candidato continua pertencendo à mesma convocação, apenas sinalizado. */
+  function candidatoExcepcional(c){ return !!(c && c.excepcional); }
+  function registroExcepcional(h){
+    var hc = (h && h.candidato) || {};
+    if(hc.excepcional) return true;
+    var c = todosCandidatos().filter(function(x){ return mesmaPessoa(x, hc); })[0];
+    return !!(c && c.excepcional);
+  }
   /* Texto para a busca das listas: digitar "2ª", "2a" ou "2 convocacao" acha a 2ª convocação. */
   function textoBuscaConvocacao(n){ return n + "ª " + n + "a " + n + " convocacao"; }
   /* ---- Dados de cada convocação: publicação no D.O., validade e exclusão ---- */
@@ -4356,6 +4373,29 @@
      Ficha de Cadastro já preenchida: o candidato só acrescenta o que
      falta e corrige o que estiver desatualizado.
      ================================================================ */
+  /* Casa o nome da coluna com o campo procurado: igualdade primeiro, depois palavra inteira,
+     para que colunas como EXCEPCIONAL não sejam lidas como CEP. */
+  function valorDaColuna(linha, keys, nomes){
+    var i, j, kn;
+    for(i = 0; i < keys.length; i++){
+      kn = normaliza(keys[i]);
+      for(j = 0; j < nomes.length; j++){ if(kn === nomes[j]) return linha[keys[i]]; }
+    }
+    for(i = 0; i < keys.length; i++){
+      kn = normaliza(keys[i]);
+      for(j = 0; j < nomes.length; j++){
+        var alvo = nomes[j].replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        if(new RegExp("(^|[^a-z0-9])" + alvo + "([^a-z0-9]|$)").test(kn)) return linha[keys[i]];
+      }
+    }
+    /* Por fim, o nome procurado como início da coluna: "convoca" acha "CONVOCAÇÃO",
+       sem que "cep" alcance "EXCEPCIONAL". */
+    for(i = 0; i < keys.length; i++){
+      kn = normaliza(keys[i]);
+      for(j = 0; j < nomes.length; j++){ if(kn.indexOf(nomes[j]) === 0) return linha[keys[i]]; }
+    }
+    return "";
+  }
   function dataPlanilhaISO(v){
     if(v === null || v === undefined || v === "") return "";
     if(v instanceof Date && !isNaN(v)) return v.toISOString().slice(0, 10);
@@ -4534,15 +4574,7 @@
         var convPadraoAdd = (parseInt(document.getElementById("addConvocacao").value,10) > 0) ? parseInt(document.getElementById("addConvocacao").value,10) : ultimaConvocacao();
         var importados = rows.map(function(r){
           var keys = Object.keys(r);
-          function pick(nomes){
-            for(var i=0;i<keys.length;i++){
-              var kn = normaliza(keys[i]);
-              for(var j=0;j<nomes.length;j++){
-                if(kn.indexOf(nomes[j]) !== -1) return r[keys[i]];
-              }
-            }
-            return "";
-          }
+          function pick(nomes){ return valorDaColuna(r, keys, nomes); }
           return {
             insc: String(pick(["inscricao","nº da inscricao","no da inscricao"])||"").trim(),
             nome: String(pick(["nome"])||"").trim(),
@@ -4550,8 +4582,15 @@
             mun:  String(pick(["municipio"])||"").trim(),
             nte:  String(pick(["nte"])||"").trim(),
             pne:  String(pick(["pne","class. pne","classificacao pne"])||"").trim(),
+            nota: String(pick(["nota","nota final"])||"").trim(),
+            classificacao: String(pick(["classificacao","class"])||"").trim(),
+            modalidade: String(pick(["modalidade","lista","cota"])||"").trim(),
             formacao: String(pick(["formacao","formação"])||"").trim(),
             convocacao: (function(){ var v = parseInt(pick(["convoca"]),10); return v>0 ? v : convPadraoAdd; })(),
+            excepcional: (function(){
+              var v = normaliza(pick(["excepcional","chamada excepcional","complementar"]) || "");
+              return v === "sim" || v === "s" || v === "1" || v === "true" || v === "x";
+            })(),
             cad: cadastroDaPlanilha(pick) || {}
           };
         }).filter(function(c){ return c.nome; });
@@ -4618,15 +4657,7 @@
     var atualizados = [], semPar = 0, jaCompletos = 0;
     rows.forEach(function(r){
       var keys = Object.keys(r);
-      function pick(nomes){
-        for(var i = 0; i < keys.length; i++){
-          var kn = normaliza(keys[i]);
-          for(var j = 0; j < nomes.length; j++){
-            if(kn.indexOf(nomes[j]) !== -1) return r[keys[i]];
-          }
-        }
-        return "";
-      }
+      function pick(nomes){ return valorDaColuna(r, keys, nomes); }
       var insc = String(pick(["inscricao", "nº da inscricao", "no da inscricao"]) || "").trim();
       var cpf = String(pick(["cpf"]) || "").trim();
       var nome = String(pick(["nome"]) || "").trim();
@@ -4866,6 +4897,8 @@
       if(fOrigem){
         if(fOrigem==="foraLista"){
           if(!candidatoForaDaLista(c)) return false;
+        }else if(fOrigem==="excepcional"){
+          if(!candidatoExcepcional(c)) return false;
         }else{
           var daLista = candidatoDaListaOficial(c);
           if(fOrigem==="lista" && !daLista) return false;
@@ -4956,7 +4989,7 @@
         '<td>'+escapeHtml(c.nome)+'</td>'+
         '<td>'+(cpfConhecido(c) ? maskCPF(cpfConhecido(c)) : '—')+'</td>'+
         '<td>'+escapeHtml(c.insc||"—")+'</td>'+
-        '<td>'+tagConvocacao(convocacaoDe(c))+'</td>'+
+        '<td>'+tagConvocacao(convocacaoDe(c), candidatoExcepcional(c))+'</td>'+
         '<td>'+escapeHtml(rotuloClassificacao(c))+'</td>'+
         '<td>'+escapeHtml(nteNumero(c.nte)||"—")+'</td>'+
         '<td>'+escapeHtml(c.mun||"—")+'</td>'+
@@ -5365,7 +5398,7 @@
         });
         candidatosExtraImp.forEach(function(c){
           batch.set(db.collection("candidatosExtra").doc(), {
-            nome: c.nome||"", cpf: c.cpf||"", insc: c.insc||"", mun: c.mun||"", nte: c.nte||"", pne: c.pne||"", formacao: c.formacao||"", convocacao: convocacaoDe(c), nota: c.nota||"", classificacao: c.classificacao||"", modalidade: c.modalidade||"", origemDiario: !!c.origemDiario
+            nome: c.nome||"", cpf: c.cpf||"", insc: c.insc||"", mun: c.mun||"", nte: c.nte||"", pne: c.pne||"", formacao: c.formacao||"", convocacao: convocacaoDe(c), excepcional: !!c.excepcional, nota: c.nota||"", classificacao: c.classificacao||"", modalidade: c.modalidade||"", origemDiario: !!c.origemDiario
           });
         });
         unidadesImp.forEach(function(u){
@@ -5394,7 +5427,7 @@
         });
         candidatosExtraImp.forEach(function(c){
           state.candidatosExtra.push({
-            nome: c.nome||"", cpf: c.cpf||"", insc: c.insc||"", mun: c.mun||"", nte: c.nte||"", pne: c.pne||"", formacao: c.formacao||"", convocacao: convocacaoDe(c), nota: c.nota||"", classificacao: c.classificacao||"", modalidade: c.modalidade||"", origemDiario: !!c.origemDiario
+            nome: c.nome||"", cpf: c.cpf||"", insc: c.insc||"", mun: c.mun||"", nte: c.nte||"", pne: c.pne||"", formacao: c.formacao||"", convocacao: convocacaoDe(c), excepcional: !!c.excepcional, nota: c.nota||"", classificacao: c.classificacao||"", modalidade: c.modalidade||"", origemDiario: !!c.origemDiario
           });
         });
         unidadesImp.forEach(function(u){
@@ -6301,7 +6334,7 @@
         '<td>'+escapeHtml(p.numero||"—")+'</td>'+
         '<td>'+fmtDataBR(p.data)+(p.horario? ' <span class="prot-resumo" style="display:inline;">'+escapeHtml(p.horario)+'</span>' : '')+'</td>'+
         '<td>'+escapeHtml(c.nome||"—")+'</td>'+
-        '<td>'+tagConvocacao(convocacaoDoRegistro(p))+'</td>'+
+        '<td>'+tagConvocacao(convocacaoDoRegistro(p), registroExcepcional(p))+'</td>'+
         '<td>'+(temCpf(c) ? maskCPF(c.cpf) : "—")+'</td>'+
         '<td>'+(p.folhas||"—")+'</td>'+
         '<td style="font-size:11.5px;">'+escapeHtml((p.criadoPor&&p.criadoPor.nome)||"—")+'</td>'+
@@ -8156,7 +8189,7 @@
         return '<tr data-form-id="' + escapeHtml(f.id) + '">' +
           '<td><input type="checkbox" data-form-sel="' + escapeHtml(f.id) + '"' + (_formSel[f.id] ? " checked" : "") + '></td>' +
           '<td>' + escapeHtml(c.nome || "—") + '<div class="sub">' + escapeHtml((c.mun || "—")) + '</div></td>' +
-          '<td>' + tagConvocacao(convocacaoDoRegistro(f)) + '</td>' +
+          '<td>' + tagConvocacao(convocacaoDoRegistro(f), registroExcepcional(f)) + '</td>' +
           '<td>' + (temCpf(c) ? maskCPF(c.cpf) : "—") + '</td>' +
           '<td>' + escapeHtml(f.telefone || "—") + '</td>' +
           '<td>' + fmtDataBR(f.enviadoEm) + '</td>' +
@@ -9081,7 +9114,7 @@
         return '<td>'+escapeHtml(c.nome)+'</td>'+
           '<td>'+(cpfConhecido(c) ? maskCPF(cpfConhecido(c)) : '—')+'</td>'+
           '<td>'+escapeHtml(c.insc||"—")+'</td>'+
-          '<td>'+tagConvocacao(convocacaoDe(c))+'</td>'+
+          '<td>'+tagConvocacao(convocacaoDe(c), candidatoExcepcional(c))+'</td>'+
           '<td>'+escapeHtml(nteNumero(c.nte)||"—")+'</td>'+
           '<td>'+escapeHtml(c.mun||"—")+'</td>'+
           '<td>'+escapeHtml(c.formacao||"—")+'</td>'+
@@ -9112,7 +9145,7 @@
         return '<td>'+escapeHtml(c.nome)+'</td>'+
           '<td>'+(cpfConhecido(c) ? maskCPF(cpfConhecido(c)) : '—')+'</td>'+
           '<td>'+escapeHtml(c.insc||"—")+'</td>'+
-          '<td>'+tagConvocacao(convocacaoDe(c))+'</td>'+
+          '<td>'+tagConvocacao(convocacaoDe(c), candidatoExcepcional(c))+'</td>'+
           '<td>'+escapeHtml(nteNumero(c.nte)||"—")+'</td>'+
           '<td>'+escapeHtml(c.mun||"—")+'</td>'+
           '<td>'+escapeHtml(c.formacao||"—")+'</td>';
@@ -9141,7 +9174,7 @@
         var c=h.candidato||{}, u=h.unidade||{};
         return '<td>'+fmtDataBR(h.data)+'</td>'+
           '<td>'+escapeHtml(c.nome||"—")+'</td>'+
-          '<td>'+tagConvocacao(convocacaoDoRegistro(h))+'</td>'+
+          '<td>'+tagConvocacao(convocacaoDoRegistro(h), registroExcepcional(h))+'</td>'+
           '<td>'+escapeHtml(nomeUnidadeAtual(u)||"—")+'</td>'+
           '<td>'+escapeHtml(u.cod||"—")+'</td>'+
           '<td>'+escapeHtml(u.mun||"—")+(u.nte?' · NTE '+escapeHtml(u.nte):'')+'</td>'+
@@ -9170,7 +9203,7 @@
         var c=h.candidato||{}, u=h.unidade||{};
         return '<td>'+fmtDataBR(h.data)+'</td>'+
           '<td>'+escapeHtml(c.nome||"—")+'</td>'+
-          '<td>'+tagConvocacao(convocacaoDoRegistro(h))+'</td>'+
+          '<td>'+tagConvocacao(convocacaoDoRegistro(h), registroExcepcional(h))+'</td>'+
           '<td>'+escapeHtml(nomeUnidadeAtual(u)||"—")+'</td>'+
           '<td>'+escapeHtml(u.cod||"—")+'</td>'+
           '<td>'+escapeHtml(u.mun||"—")+(u.nte?' · NTE '+escapeHtml(u.nte):'')+'</td>'+
@@ -9198,7 +9231,7 @@
         var c=h.candidato||{}, u=h.unidade||{};
         return '<td>'+fmtDataBR(h.data)+'</td>'+
           '<td>'+escapeHtml(c.nome||"—")+'</td>'+
-          '<td>'+tagConvocacao(convocacaoDoRegistro(h))+'</td>'+
+          '<td>'+tagConvocacao(convocacaoDoRegistro(h), registroExcepcional(h))+'</td>'+
           '<td>'+escapeHtml(nomeUnidadeAtual(u)||"—")+'</td>'+
           '<td>'+escapeHtml(u.cod||"—")+'</td>'+
           '<td>'+escapeHtml(u.mun||"—")+(u.nte?' · NTE '+escapeHtml(u.nte):'')+'</td>'+
@@ -9226,7 +9259,7 @@
         var c=h.candidato||{}, u=h.unidade||{};
         return '<td>'+fmtDataBR(h.data)+'</td>'+
           '<td>'+escapeHtml(c.nome||"—")+'</td>'+
-          '<td>'+tagConvocacao(convocacaoDoRegistro(h))+'</td>'+
+          '<td>'+tagConvocacao(convocacaoDoRegistro(h), registroExcepcional(h))+'</td>'+
           '<td>'+escapeHtml(nomeUnidadeAtual(u)||"—")+'</td>'+
           '<td>'+escapeHtml(u.cod||"—")+'</td>'+
           '<td>'+escapeHtml(u.mun||"—")+(u.nte?' · NTE '+escapeHtml(u.nte):'')+'</td>'+
@@ -9254,7 +9287,7 @@
         var c=h.candidato||{}, u=h.unidade||{};
         return '<td>'+fmtDataBR(h.data)+'</td>'+
           '<td>'+escapeHtml(c.nome||"—")+'</td>'+
-          '<td>'+tagConvocacao(convocacaoDoRegistro(h))+'</td>'+
+          '<td>'+tagConvocacao(convocacaoDoRegistro(h), registroExcepcional(h))+'</td>'+
           '<td>'+escapeHtml(nomeUnidadeAtual(u)||"—")+'</td>'+
           '<td>'+escapeHtml(u.cod||"—")+'</td>'+
           '<td>'+escapeHtml(u.mun||"—")+(u.nte?' · NTE '+escapeHtml(u.nte):'')+'</td>'+
@@ -9283,7 +9316,7 @@
         var concluida = f.status==="concluida";
         return '<td>'+fmtDataBR(f.enviadoEm)+'</td>'+
           '<td>'+escapeHtml(c.nome||"—")+'</td>'+
-          '<td>'+tagConvocacao(convocacaoDoRegistro(f))+'</td>'+
+          '<td>'+tagConvocacao(convocacaoDoRegistro(f), registroExcepcional(f))+'</td>'+
           '<td>'+(temCpf(c) ? maskCPF(c.cpf) : "—")+'</td>'+
           '<td>'+escapeHtml(f.telefone||"—")+'</td>'+
           '<td><span class="ficha-status '+(concluida ? "concluida" : "pendente")+'">'+(concluida ? "Preenchido" : "Aguardando")+'</span></td>'+
@@ -9317,7 +9350,7 @@
         return '<td>'+escapeHtml(p.numero||"—")+'</td>'+
           '<td>'+fmtDataBR(p.data)+'</td>'+
           '<td>'+escapeHtml(c.nome||"—")+'</td>'+
-          '<td>'+tagConvocacao(convocacaoDoRegistro(p))+'</td>'+
+          '<td>'+tagConvocacao(convocacaoDoRegistro(p), registroExcepcional(p))+'</td>'+
           '<td>'+(temCpf(c) ? maskCPF(c.cpf) : "—")+'</td>'+
           '<td>'+(p.folhas||"—")+'</td>'+
           '<td>'+((p.documentos||[]).length + (p.outros ? 1 : 0))+'</td>'+
@@ -9344,7 +9377,7 @@
         return '<td>'+escapeHtml(c.nome)+'</td>'+
           '<td>'+(cpfConhecido(c) ? maskCPF(cpfConhecido(c)) : '—')+'</td>'+
           '<td>'+escapeHtml(c.insc||"—")+'</td>'+
-          '<td>'+tagConvocacao(convocacaoDe(c))+'</td>'+
+          '<td>'+tagConvocacao(convocacaoDe(c), candidatoExcepcional(c))+'</td>'+
           '<td>'+escapeHtml(nteNumero(c.nte)||"—")+'</td>'+
           '<td>'+escapeHtml(c.mun||"—")+'</td>'+
           '<td>'+escapeHtml(c.formacao||"—")+'</td>'+
@@ -9631,7 +9664,7 @@
           var i = idxGlobal++;
           listaOrdenada.push(h);
           return '<tr><td><input type="checkbox" class="rel-check" data-idx="'+i+'"></td>'+
-            '<td>'+fmtDataBR(h.data)+'</td><td>'+escapeHtml(h.candidato.nome)+'</td><td>'+tagConvocacao(convocacaoDoRegistro(h))+'</td>'+
+            '<td>'+fmtDataBR(h.data)+'</td><td>'+escapeHtml(h.candidato.nome)+'</td><td>'+tagConvocacao(convocacaoDoRegistro(h), registroExcepcional(h))+'</td>'+
             '<td>'+escapeHtml((h.candidato&&h.candidato.mun)||"—")+'</td><td>'+escapeHtml((h.candidato&&h.candidato.nte)||"—")+'</td></tr>';
         }).join("");
         return '<div class="rel-perfil-secao"><h3>'+g[1]+' ('+doGrupo.length+')</h3>'+
@@ -10591,15 +10624,7 @@
         var rows = XLSX.utils.sheet_to_json(ws, {defval:""});
         var importadas = rows.map(function(r){
           var keys = Object.keys(r);
-          function pick(nomes){
-            for(var i=0;i<keys.length;i++){
-              var kn = normaliza(keys[i]);
-              for(var j=0;j<nomes.length;j++){
-                if(kn.indexOf(nomes[j]) !== -1) return r[keys[i]];
-              }
-            }
-            return "";
-          }
+          function pick(nomes){ return valorDaColuna(r, keys, nomes); }
           return {
             nte: String(pick(["nte"])||"").trim(),
             mun: String(pick(["municipio"])||"").trim(),
@@ -10872,7 +10897,7 @@
       var h = ag && horariosPorId[ag.horarioId];
       var horarioTxt = h ? fmtDataHoraRecepcao(h) : (ag ? '<span class="hint">Horário removido</span>' : '—');
       return '<tr><td><input type="checkbox" class="recag-check" data-idx="'+i+'"></td>'+
-        '<td>'+escapeHtml(c.nome)+'</td><td>'+escapeHtml(c.insc||"—")+'</td><td>'+tagConvocacao(convocacaoDe(c))+'</td><td>'+escapeHtml(modalidadeDe(c)||"—")+'</td><td>'+escapeHtml(nteNumero(c.nte)||"—")+'</td><td>'+escapeHtml(c.mun||"—")+'</td>'+
+        '<td>'+escapeHtml(c.nome)+'</td><td>'+escapeHtml(c.insc||"—")+'</td><td>'+tagConvocacao(convocacaoDe(c), candidatoExcepcional(c))+'</td><td>'+escapeHtml(modalidadeDe(c)||"—")+'</td><td>'+escapeHtml(nteNumero(c.nte)||"—")+'</td><td>'+escapeHtml(c.mun||"—")+'</td>'+
         '<td>'+horarioTxt+'</td></tr>';
     }).join("");
     tbody._listaAtual = lista;
@@ -11126,15 +11151,7 @@
         var rows = XLSX.utils.sheet_to_json(ws, {defval:""});
         var importadas = rows.map(function(r){
           var keys = Object.keys(r);
-          function pick(nomes){
-            for(var i=0;i<keys.length;i++){
-              var kn = normaliza(keys[i]);
-              for(var j=0;j<nomes.length;j++){
-                if(kn.indexOf(nomes[j]) !== -1) return r[keys[i]];
-              }
-            }
-            return "";
-          }
+          function pick(nomes){ return valorDaColuna(r, keys, nomes); }
           var nteBruto = String(pick(["nte"])||"").trim();
           var nteNum = (nteBruto.match(/\d+/)||[])[0] || nteBruto;
           var sexoBruto = String(pick(["sexo"])||"").trim();
@@ -11780,7 +11797,7 @@
         '<td><input type="checkbox" class="enc-check" data-idx="'+i+'"></td>'+
         '<td>'+fmtDataBR(h.data)+'</td>'+
         '<td>'+escapeHtml(c.nome||"—")+'</td>'+
-        '<td>'+tagConvocacao(convocacaoDoRegistro(h))+'</td>'+
+        '<td>'+tagConvocacao(convocacaoDoRegistro(h), registroExcepcional(h))+'</td>'+
         '<td>'+escapeHtml(nomeUnidadeAtual(u)||"—")+'</td>'+
         '<td>'+escapeHtml(u.cod||"—")+'</td>'+
         '<td>'+escapeHtml(u.mun||"—")+(u.nte?' · NTE '+escapeHtml(u.nte):'')+'</td>'+
@@ -12662,6 +12679,7 @@
     var confirmados = encs.filter(function(h){ return situacaoEncaminhamento(h) === "confirmado"; }).length;
     return {
       convocados: cands.length,
+      excepcionais: cands.filter(candidatoExcepcional).length,
       avaliados: avaliados,
       naoCompareceu: naoCompareceu,
       encNaoConfirmados: encs.length - confirmados,
@@ -12694,6 +12712,8 @@
           card("dc2", d.avaliados, d.convocados, "Avaliados", "avaliados") +
           card("dc8", d.naoCompareceu, null, "Não compareceu", "naocompareceuavaliacao") +
         "</div>" +
+        (d.excepcionais ? '<p class="dash-exc">Inclui <b>' + d.excepcionais +
+          '</b> candidato(s) da chamada excepcional desta convocação.</p>' : "") +
         htmlMunicipiosDaConvocacao(n) +
       "</section>";
     }).join("");
