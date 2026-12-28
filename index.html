@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Secretaria da Educação do Estado da Bahia</title>
-<meta name="gpv-build" content="2026-12-28-a">
+<meta name="gpv-build" content="2026-12-28-b">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="description" content="Formulários do candidato — Coordenação de Provimento e Movimentação.">
 <meta property="og:title" content="Secretaria da Educação do Estado da Bahia">
@@ -501,6 +501,8 @@
     text-transform:uppercase; color:var(--muted); }
   .dash-mun summary .hint{ text-transform:none; letter-spacing:0; font-weight:400; margin-left:6px; }
   .tab-mun{ width:100%; border-collapse:collapse; margin-top:10px; font-size:13px; }
+  .tab-mun thead tr:first-child th{ border-bottom:0; padding-bottom:0; }
+  .tab-mun th.letra{ text-align:center; color:var(--accent); font-size:11px; letter-spacing:.08em; }
   .tab-mun th{ text-align:left; font-size:11px; letter-spacing:.06em; text-transform:uppercase;
     color:var(--muted); font-weight:700; padding:6px 8px; border-bottom:1px solid var(--border); }
   .tab-mun td{ padding:6px 8px; border-bottom:1px solid var(--border); }
@@ -12838,18 +12840,26 @@
     return '<details class="dash-mun"' + (lista.length <= 12 ? " open" : "") + '>' +
       '<summary>Por município <span class="hint">' + lista.length + ' município(s)</span></summary>' +
       '<table class="tab-mun"><thead><tr>' +
+        '<th></th><th></th>' +
+        '<th class="num letra">(A)</th><th class="num letra">(B)</th>' +
+        '<th class="num letra">(A-B)</th><th></th>' +
+      '</tr><tr>' +
         '<th>Município</th><th>NTE</th><th class="num">Convocados</th>' +
-        '<th class="num">Avaliados</th><th class="num">Não compareceu</th>' +
+        '<th class="num">Avaliados</th><th class="num">Diferença</th>' +
+        '<th class="num">Não compareceu</th>' +
       '</tr></thead><tbody>' +
       lista.map(function(m){
         return '<tr><td class="mun">' + escapeHtml(m.mun) + '</td>' +
           '<td>' + (m.nte ? '<span class="conv-tag">NTE ' + m.nte + "</span>" : "—") + "</td>" +
           cel(m.convocados, "candidatos", m.mun) +
           cel(m.avaliados, "avaliados", m.mun) +
+          cel(Math.max(0, m.convocados - m.avaliados), "naoavaliados", m.mun) +
           cel(m.naoCompareceu, "naocompareceuavaliacao", m.mun) + "</tr>";
       }).join("") +
       '</tbody><tfoot><tr><td class="mun">Total</td><td>—</td>' +
-        '<td class="num">' + totC + "</td><td class=\"num\">" + totA + "</td><td class=\"num\">" + totN + "</td>" +
+        '<td class="num">' + totC + '</td><td class="num">' + totA +
+        '</td><td class="num">' + Math.max(0, totC - totA) +
+        '</td><td class="num">' + totN + "</td>" +
       "</tr></tfoot></table></details>";
   }
   /* ---- Fila de atendimento ----
