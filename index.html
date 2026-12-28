@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Secretaria da Educação do Estado da Bahia</title>
-<meta name="gpv-build" content="2026-12-21-c">
+<meta name="gpv-build" content="2026-12-28-a">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="description" content="Formulários do candidato — Coordenação de Provimento e Movimentação.">
 <meta property="og:title" content="Secretaria da Educação do Estado da Bahia">
@@ -10715,9 +10715,39 @@
     if(cpfC) return cpfC;
     return "insc_"+(c.insc||"").trim();
   }
+  /* A marcação foi gravada com a chave que o candidato tinha naquele momento: o CPF, quando
+     já digitado na recepção, ou a inscrição, quando a base ainda não trazia CPF. Por isso a
+     busca considera as duas chaves e, por fim, o próprio nome. */
+  function chavesDoCandidato(c){
+    var lista = [];
+    var cpfC = digits(c && c.cpf);
+    if(cpfC) lista.push(cpfC);
+    var insc = String((c && c.insc) || "").trim();
+    if(insc) lista.push("insc_" + insc);
+    return lista;
+  }
   function candidatoNaoCompareceuAvaliacao(c){
-    var info = state.naoCompareceuAvaliacao[chaveCandidato(c)];
-    return info || null;
+    if(!c) return null;
+    var mapa = state.naoCompareceuAvaliacao || {};
+    var chaves = chavesDoCandidato(c);
+    for(var i = 0; i < chaves.length; i++){
+      if(mapa[chaves[i]]) return mapa[chaves[i]];
+    }
+    var nomeC = normaliza(c.nome || "");
+    if(!nomeC) return null;
+    var achado = null;
+    Object.keys(mapa).forEach(function(k){
+      if(achado) return;
+      var info = mapa[k] || {};
+      if(normaliza(info.nome || "") !== nomeC) return;
+      /* Só vale pelo nome quando nada contradiz: CPF ou inscrição iguais, ou ausentes. */
+      var cpfI = digits(info.cpf), cpfC = digits(c.cpf);
+      if(cpfI && cpfC && cpfI !== cpfC) return;
+      var inscI = String(info.insc || "").trim(), inscC = String(c.insc || "").trim();
+      if(inscI && inscC && inscI !== inscC) return;
+      achado = info;
+    });
+    return achado;
   }
   function carregarNaoCompareceuAvaliacao(){
     if(!(firebaseAtivo && db)) return Promise.resolve();
@@ -10729,6 +10759,17 @@
       renderDashboardSeAtiva();
       atualizarRelatoriosSeAtiva();
     }).catch(function(err){ console.error("Firestore (não compareceu avaliação):", err); });
+  }
+  /* Qual chave guarda a marcação deste candidato, seja qual for a forma como foi gravada. */
+  function chaveNaoCompareceuGravada(c){
+    var mapa = state.naoCompareceuAvaliacao || {};
+    var chaves = chavesDoCandidato(c);
+    for(var i = 0; i < chaves.length; i++){ if(mapa[chaves[i]]) return chaves[i]; }
+    var info = candidatoNaoCompareceuAvaliacao(c);
+    if(!info) return "";
+    var achada = "";
+    Object.keys(mapa).forEach(function(k){ if(!achada && mapa[k] === info) achada = k; });
+    return achada;
   }
   function marcarNaoCompareceuAvaliacao(c){
     var chave = chaveCandidato(c);
@@ -10755,7 +10796,7 @@
   }
   function desmarcarNaoCompareceuAvaliacao(c){
     if(!souAdmin()){ alert("Somente administrador pode desfazer esta marcação."); return; }
-    var chave = chaveCandidato(c);
+    var chave = chaveNaoCompareceuGravada(c) || chaveCandidato(c);
     if(firebaseAtivo && db){
       db.collection("avaliacaoNaoCompareceu").doc(chave).delete().then(function(){
         delete state.naoCompareceuAvaliacao[chave];
