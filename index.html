@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Secretaria da Educação do Estado da Bahia</title>
-<meta name="gpv-build" content="2026-12-28-c">
+<meta name="gpv-build" content="2026-12-28-d">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="description" content="Formulários do candidato — Coordenação de Provimento e Movimentação.">
 <meta property="og:title" content="Secretaria da Educação do Estado da Bahia">
@@ -1496,6 +1496,7 @@
       </div>
       <div class="btn-row">
         <button class="btn btn-primary btn-sm" type="button" id="btnFormImprimirSel">Imprimir / salvar selecionados</button>
+        <button class="btn btn-sm" type="button" id="btnFormRelPerfil" title="Imprime o Relatório de Avaliação de Perfil Vocacional de todos os formulários do filtro atual">Imprimir relatórios de perfil</button>
         <button class="btn btn-sm" type="button" id="btnFormExcel">Baixar planilha (Excel)</button>
         <button class="btn btn-sm btn-danger" type="button" id="btnFormZerar" style="display:none;">Zerar selecionados</button>
         <button class="btn btn-sm btn-danger" type="button" id="btnFormExcluir" style="display:none;">Excluir selecionados</button>
@@ -8430,6 +8431,31 @@
     var sel = formSelecionados();
     if(!sel.length){ mostrarErroFormularios("Selecione pelo menos um formulário na lista."); return; }
     abrirModalDeclaracoes(sel);
+  });
+  /* Relatórios de perfil em lote: usa a seleção quando houver e, na falta dela, todo o
+     filtro da tela — o seletor de convocação define o recorte. */
+  document.getElementById("btnFormRelPerfil").addEventListener("click", function(){
+    var sel = formSelecionados();
+    var base = sel.length ? sel : formulariosFiltrados();
+    var comQuest = base.filter(function(f){ return !!respostasDaFicha(f); });
+    if(!comQuest.length){
+      mostrarErroFormularios(base.length
+        ? "Nenhum dos formulários deste filtro tem o questionário respondido."
+        : "Não há formulários neste filtro.");
+      return;
+    }
+    var conv = (document.getElementById("formFiltroConv") || {}).value || "";
+    var ondeExp = sel.length ? "selecionado(s)"
+                : (conv ? "da " + rotuloConvocacao(parseInt(conv, 10)) + " convocação" : "do filtro atual");
+    var fora = base.length - comQuest.length;
+    if(!confirm("Imprimir " + comQuest.length + " Relatório(s) de Avaliação de Perfil Vocacional " +
+      ondeExp + "?" + (fora ? "\n\n" + fora + " formulário(s) ficam de fora por ainda não terem o questionário respondido." : ""))) return;
+    var paginas = comQuest.map(function(f){
+      var reg = registroDaFicha(f);
+      return reg ? renderRelatorioHTML(prepararRegistro(reg)) : "";
+    }).filter(Boolean);
+    if(!paginas.length){ mostrarErroFormularios("Não foi possível montar os relatórios."); return; }
+    imprimirDocumentos(paginas);
   });
   document.getElementById("btnFormExcel").addEventListener("click", baixarPlanilhaFormularios);
 
