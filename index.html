@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Secretaria da Educação do Estado da Bahia</title>
-<meta name="gpv-build" content="2026-12-28-d">
+<meta name="gpv-build" content="2026-12-29-a">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="description" content="Formulários do candidato — Coordenação de Provimento e Movimentação.">
 <meta property="og:title" content="Secretaria da Educação do Estado da Bahia">
@@ -4893,8 +4893,15 @@
     var selConv = document.getElementById("candFiltroConvocacao");
     var convsCand = convocacoesExistentes();
     var fConv = selConv.value;
-    if(convsCand.indexOf(parseInt(fConv,10)) === -1) fConv = "";
-    selConv.innerHTML = '<option value="">Todas</option>' + convsCand.map(function(n){ return '<option value="'+n+'">'+rotuloConvocacao(n)+' convocação</option>'; }).join("");
+    /* Cada convocação que tenha chamada excepcional ganha a sua opção própria, logo abaixo. */
+    var opcoesConv = [];
+    convsCand.forEach(function(n){
+      opcoesConv.push(['<option value="'+n+'">'+rotuloConvocacao(n)+' convocação</option>', String(n)]);
+      var temExc = todos.some(function(c){ return convocacaoDe(c) === n && candidatoExcepcional(c); });
+      if(temExc) opcoesConv.push(['<option value="'+n+'-exc">'+rotuloConvocacao(n)+' convocação excepcional</option>', n+"-exc"]);
+    });
+    if(!opcoesConv.some(function(o){ return o[1] === fConv; })) fConv = "";
+    selConv.innerHTML = '<option value="">Todas</option>' + opcoesConv.map(function(o){ return o[0]; }).join("");
     selConv.value = fConv;
     var fAvaliacao = document.getElementById("candFiltroAvaliacao").value;
     var fPcd = document.getElementById("candFiltroPcd").value;
@@ -4909,7 +4916,12 @@
         var matchFormacao = normaliza(c.formacao).indexOf(termo) !== -1;
         if(!(matchNome || matchCpf || matchInsc || matchFormacao)) return false;
       }
-      if(fConv && String(convocacaoDe(c))!==fConv) return false;
+      if(fConv){
+        var soExc = fConv.indexOf("-exc") !== -1;
+        var numConv = parseInt(fConv, 10);
+        if(convocacaoDe(c) !== numConv) return false;
+        if(soExc && !candidatoExcepcional(c)) return false;
+      }
       if(!passaNteGlobal(c.nte)) return false;
       if(fNte && nteNumero(c.nte)!==fNte) return false;
       if(fModalidade && modalidadeDe(c)!==fModalidade) return false;
