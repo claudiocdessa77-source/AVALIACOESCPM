@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Secretaria da Educação do Estado da Bahia</title>
-<meta name="gpv-build" content="2026-12-29-b">
+<meta name="gpv-build" content="2026-12-30-a">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="description" content="Formulários do candidato — Coordenação de Provimento e Movimentação.">
 <meta property="og:title" content="Secretaria da Educação do Estado da Bahia">
@@ -1143,7 +1143,45 @@
             <button class="btn btn-sm" type="button" id="btnVerificarDup">Verificar duplicados</button>
             <button class="btn btn-sm" type="button" id="btnConferirLista" title="Comparar a base com a planilha da convocação publicada">Conferir com a lista oficial</button>
             <input type="file" id="inputConferirLista" accept=".xlsx,.xls,.csv" style="display:none;">
+            <button class="btn btn-sm" type="button" id="btnRegularizar" title="Trocar o status de Não Compareceu para Avaliado em uma lista de candidatos">Regularizar avaliações em lote</button>
           </span>
+        </div>
+        <div id="regBox" class="banner" style="display:none; margin-bottom:10px;">
+          <div class="field" style="margin-bottom:8px;">
+            <label for="regNomes" style="font-size:11px;">Nomes (um por linha)</label>
+            <textarea id="regNomes" rows="8" style="width:100%; font-family:inherit; font-size:12px;">ANA BEATRIZ BARROS DA SILVA
+DAVID DONATO FARIAS
+CLAUDIO DOS SANTOS SAMPAIO
+GABRIEL BISPO OLIVEIRA DOS SANTOS
+MARCUS VINICIUS ADACHI BATISTA
+WENDEL SIMOES DOS SANTOS
+VITORIANO VINICIUS ADACHI BATISTA
+EVERTON LUIS SILVA ALMEIDA
+ANDREA LIMA DA SILVA
+ITALE ARAUJO DE FREITAS
+DÉBORA DOS SANTOS CRUZ
+KELLY DAIANE OLIVEIRA BORGES
+KAIQUE DA SILVA ANDRADE SANTOS
+KARLA CELESTINO RIBEIRO
+LARISSA DA CRUZ NASCIMENTO
+STEPHANIE DOS SANTOS CRUZ
+AMANDA CERQUEIRA
+RAFAEL DOS SANTOS RIBEIRO
+MANOEL VICTOR RIOS FERNANDES DE JESUS
+ANDERSON VINICIUS DE JESUS PEREIRA
+PEDRO JONATHA DE JESUS DOS ANJOS SOUZA</textarea>
+          </div>
+          <div class="row2" style="align-items:flex-end;">
+            <div class="field" style="max-width:190px; margin-bottom:0;">
+              <label for="regData" style="font-size:11px;">Data da avaliação</label>
+              <input type="date" id="regData">
+            </div>
+            <span class="row-actions">
+              <button class="btn btn-sm" type="button" id="btnRegAplicar">Aplicar</button>
+              <button class="btn btn-sm" type="button" id="btnRegFechar">Fechar</button>
+            </span>
+          </div>
+          <div id="regResultado" class="hint" style="margin-top:8px;"></div>
         </div>
         <div id="confBanner" class="banner" style="display:none; margin-bottom:10px;">
           <span id="confBannerTexto"></span>
@@ -4980,9 +5018,10 @@
           ? '<button class="btn btn-sm" type="button" data-desfazer-naocompareceu="'+i+'">Desfazer</button>'
           : '<span class="hint">Somente admin desfaz</span>';
       }else if(av.avaliado){
+        var regAtual = avaliacaoMaisRecente(c);
         acaoHtml = '<span class="row-actions">'+
           '<button class="btn btn-sm" type="button" data-editar="'+i+'">Editar</button>'+
-          '<button class="btn btn-sm" type="button" data-imprimir="'+i+'">Imprimir</button>'+
+          ((regAtual && regAtual.chave) ? '<button class="btn btn-sm" type="button" data-imprimir="'+i+'">Imprimir</button>' : '')+
           (souAdmin() ? '<button class="btn-icon" type="button" data-excluir="'+i+'" title="Excluir" aria-label="Excluir">✕</button>' : '')+
           '</span>';
       }else{
@@ -5227,6 +5266,34 @@
   }
   document.getElementById("btnConferirLista").addEventListener("click", function(){
     document.getElementById("inputConferirLista").click();
+  });
+  document.getElementById("btnRegularizar").addEventListener("click", function(){
+    var box = document.getElementById("regBox");
+    var aberto = box.style.display !== "none";
+    box.style.display = aberto ? "none" : "block";
+    if(!aberto){
+      var campoData = document.getElementById("regData");
+      if(!campoData.value) campoData.value = hojeISO();
+      document.getElementById("regNomes").focus();
+    }
+  });
+  document.getElementById("btnRegFechar").addEventListener("click", function(){
+    document.getElementById("regBox").style.display = "none";
+  });
+  document.getElementById("btnRegAplicar").addEventListener("click", function(){
+    var saida = document.getElementById("regResultado");
+    var nomes = document.getElementById("regNomes").value.split("\n").map(function(s){ return s.trim(); }).filter(Boolean);
+    var dataISO = document.getElementById("regData").value;
+    if(!nomes.length){ saida.textContent = "Informe ao menos um nome."; return; }
+    if(!dataISO){ saida.textContent = "Informe a data da avaliação."; return; }
+    if(!confirm("Registrar "+nomes.length+" candidato(s) como AVALIADO em "+fmtDataBR(dataISO)+"?\n\nA marcação de \"Não Compareceu\" será removida de quem a tiver.")) return;
+    saida.textContent = "Gravando…";
+    regularizarAvaliacoes(nomes, dataISO, function(r){
+      var partes = [r.gravados+" candidato(s) regularizado(s) como avaliado(s) em "+fmtDataBR(dataISO)+"."];
+      if(r.jaAvaliados.length) partes.push("Já constavam como avaliados: "+r.jaAvaliados.join("; ")+".");
+      if(r.naoAchados.length) partes.push("Não encontrados na base: "+r.naoAchados.join("; ")+".");
+      saida.textContent = partes.join(" ");
+    });
   });
   document.getElementById("inputConferirLista").addEventListener("change", function(ev){
     var file = ev.target.files && ev.target.files[0];
@@ -9107,7 +9174,7 @@
         if(campo==="convocacao") return convocacaoDoRegistro(h);
         if(campo==="mun") return h.candidato&&h.candidato.mun;
         if(campo==="nte") return h.candidato&&h.candidato.nte;
-        if(campo==="perfil") return DIAGNOSTICOS[h.chave]&&DIAGNOSTICOS[h.chave].perfil;
+        if(campo==="perfil") return (DIAGNOSTICOS[h.chave]&&DIAGNOSTICOS[h.chave].perfil) || "";
       },
       temSelecao: true,
       montarLinha: function(h){
@@ -9118,7 +9185,7 @@
           '<td>'+selectConvocacaoRegistro(h)+'</td>'+
           '<td>'+escapeHtml((h.candidato&&h.candidato.mun)||"—")+'</td>'+
           '<td>'+escapeHtml((h.candidato&&h.candidato.nte)||"—")+'</td>'+
-          '<td><span class="badge '+h.chave+'">'+diag.perfil+'</span></td>';
+          '<td>'+(diag ? '<span class="badge '+h.chave+'">'+diag.perfil+'</span>' : '<span class="badge pend" title="Avaliação registrada sem o questionário de perfil (regularização).">sem questionário</span>')+'</td>';
       },
       buscaTexto: function(h){ return (h.candidato&&h.candidato.nome||"")+" "+(h.candidato&&h.candidato.mun||"")+" "+(h.candidato&&h.candidato.nte||"")+" "+textoBuscaConvocacao(convocacaoDoRegistro(h)); },
       imprimirLote: imprimirRelatorios
@@ -10768,6 +10835,81 @@
     var achada = "";
     Object.keys(mapa).forEach(function(k){ if(!achada && mapa[k] === info) achada = k; });
     return achada;
+  }
+  /* ---- Regularização em lote: Não Compareceu -> Avaliado ---- */
+  function registroRegularizacao(c, dataISO){
+    return {
+      data: dataISO,
+      candidato: {
+        nome: c.nome || "", cpf: c.cpf || "", insc: c.insc || "",
+        mun: c.mun || "", nte: nteNumero(c.nte) || "", convocacao: convocacaoDe(c) || "",
+        modalidade: c.modalidade || "", classificacao: c.classificacao || "", formacao: c.formacao || ""
+      },
+      bairro: "",
+      respostas: {},
+      E: 0, G: 0, diff: 0, chave: "",
+      deficiencia: null,
+      regularizado: true,
+      criadoPor: quemSouEu()
+    };
+  }
+  function regularizarAvaliacoes(nomes, dataISO, aoTerminar){
+    var base = todosCandidatos();
+    var achados = [], naoAchados = [], jaAvaliados = [];
+    nomes.forEach(function(n){
+      var alvo = normaliza(n);
+      if(!alvo) return;
+      var iguais = base.filter(function(c){ return normaliza(c.nome||"") === alvo; });
+      if(!iguais.length){ naoAchados.push(n); return; }
+      iguais.forEach(function(c){
+        if(avaliadoInfo(c).avaliado && !candidatoNaoCompareceuAvaliacao(c)){ jaAvaliados.push(c.nome); return; }
+        if(achados.some(function(x){ return mesmaPessoa(x, c); })) return;
+        achados.push(c);
+      });
+    });
+    if(!achados.length){
+      if(aoTerminar) aoTerminar({ gravados:0, naoAchados:naoAchados, jaAvaliados:jaAvaliados });
+      return;
+    }
+    function finalizar(){
+      invalidarCachesDeDados();
+      renderCandidatos();
+      atualizarRelatoriosSeAtiva();
+      renderDashboard();
+      if(aoTerminar) aoTerminar({ gravados:achados.length, naoAchados:naoAchados, jaAvaliados:jaAvaliados });
+    }
+    if(firebaseAtivo && db){
+      var lote = db.batch();
+      achados.forEach(function(c){
+        var reg = registroRegularizacao(c, dataISO);
+        reg.criadoEm = firebase.firestore.FieldValue.serverTimestamp();
+        lote.set(db.collection("avaliacoes").doc(), reg);
+        var chave = chaveNaoCompareceuGravada(c);
+        if(chave) lote.delete(db.collection("avaliacaoNaoCompareceu").doc(chave));
+      });
+      lote.commit().then(function(){
+        achados.forEach(function(c){
+          var chave = chaveNaoCompareceuGravada(c);
+          if(chave) delete state.naoCompareceuAvaliacao[chave];
+        });
+        finalizar();
+      }).catch(function(err){
+        console.error("Firestore (regularizar avaliacoes):", err);
+        alert("Não foi possível gravar a regularização: " + (err && err.message ? err.message : err));
+      });
+    }else{
+      achados.forEach(function(c){
+        var reg = registroRegularizacao(c, dataISO);
+        reg.id = uid();
+        reg.criadoEm = new Date().toISOString();
+        state.historico.unshift(reg);
+        var chave = chaveNaoCompareceuGravada(c);
+        if(chave) delete state.naoCompareceuAvaliacao[chave];
+      });
+      storageSet("gpv_historico", state.historico);
+      storageSet("gpv_nao_compareceu_avaliacao", state.naoCompareceuAvaliacao);
+      finalizar();
+    }
   }
   function marcarNaoCompareceuAvaliacao(c){
     var chave = chaveCandidato(c);
