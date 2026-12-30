@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Secretaria da Educação do Estado da Bahia</title>
-<meta name="gpv-build" content="2026-12-30-a">
+<meta name="gpv-build" content="2026-12-30-b">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="description" content="Formulários do candidato — Coordenação de Provimento e Movimentação.">
 <meta property="og:title" content="Secretaria da Educação do Estado da Bahia">
@@ -4860,6 +4860,15 @@ PEDRO JONATHA DE JESUS DOS ANJOS SOUZA</textarea>
     if(r.length===0) return {avaliado:false};
     return {avaliado:true, data:r[0].data, total:r.length, por:r[0].criadoPor};
   }
+  /* Quem tem avaliação salva ou questionário respondido compareceu, qualquer que seja a
+     marcação antiga. Sem isso a mesma pessoa somaria em "Avaliados" e em "Não compareceu",
+     e as colunas do painel passariam do total de convocados. */
+  function temRegistroAvaliacao(c){
+    return avaliacoesEFichas().some(function(h){ return mesmaPessoa(c, h.candidato); });
+  }
+  function naoCompareceuEfetivo(c){
+    return !!candidatoNaoCompareceuAvaliacao(c) && !temRegistroAvaliacao(c);
+  }
   function registrosEncaminhamentoDoCandidato(c){
     var achados = (state.encaminhamentos||[]).filter(function(h){ return mesmaPessoa(c, h.candidato); });
     achados.sort(function(a,b){ return (b.data||"").localeCompare(a.data||""); });
@@ -4933,7 +4942,7 @@ PEDRO JONATHA DE JESUS DOS ANJOS SOUZA</textarea>
       if(fFormacao && c.formacao!==fFormacao) return false;
       if(fAvaliacao){
         var av = avaliadoInfo(c).avaliado;
-        var marcado = !!candidatoNaoCompareceuAvaliacao(c);
+        var marcado = naoCompareceuEfetivo(c);
         if(fAvaliacao==="avaliado" && !av) return false;
         if(fAvaliacao==="pendente" && (av || marcado)) return false;
         if(fAvaliacao==="naoCompareceu" && !marcado) return false;
@@ -4994,7 +5003,7 @@ PEDRO JONATHA DE JESUS DOS ANJOS SOUZA</textarea>
 
     tbody.innerHTML = listaPagina.map(function(c, i){
       var av = avaliadoInfo(c);
-      var naoCompareceu = candidatoNaoCompareceuAvaliacao(c);
+      var naoCompareceu = naoCompareceuEfetivo(c) ? candidatoNaoCompareceuAvaliacao(c) : null;
       var statusHtml = naoCompareceu
         ? '<span class="status-pill risco" title="Marcado por '+escapeHtml(naoCompareceu.marcadoPor?naoCompareceu.marcadoPor.nome:"—")+'">✕ Não Compareceu</span>'
         : av.avaliado
@@ -9192,7 +9201,7 @@ PEDRO JONATHA DE JESUS DOS ANJOS SOUZA</textarea>
     },
     naoavaliados: {
       titulo: "Relatório — Não Avaliados",
-      getDados: function(){ return todosCandidatos().filter(function(c){ return !avaliadoInfo(c).avaliado && !candidatoNaoCompareceuAvaliacao(c); }); },
+      getDados: function(){ return todosCandidatos().filter(function(c){ return !avaliadoInfo(c).avaliado && !naoCompareceuEfetivo(c); }); },
       colunas: [{l:"Nome",c:"nome"},{l:"CPF",c:"cpf"},{l:"Inscrição",c:"insc"},{l:"Convocação",c:"convocacao"},{l:"NTE",c:"nte"},{l:"Município",c:"mun"},{l:"Formação",c:"formacao"},{l:"",c:null}],
       getValor: function(c, campo){
         if(campo==="convocacao") return convocacaoDe(c);
@@ -9223,7 +9232,7 @@ PEDRO JONATHA DE JESUS DOS ANJOS SOUZA</textarea>
     },
     naocompareceuavaliacao: {
       titulo: "Relatório — Não Compareceu (Avaliação)",
-      getDados: function(){ return todosCandidatos().filter(function(c){ return !!candidatoNaoCompareceuAvaliacao(c); }); },
+      getDados: function(){ return todosCandidatos().filter(naoCompareceuEfetivo); },
       colunas: [{l:"Nome",c:"nome"},{l:"CPF",c:"cpf"},{l:"Inscrição",c:"insc"},{l:"Convocação",c:"convocacao"},{l:"NTE",c:"nte"},{l:"Município",c:"mun"},{l:"Formação",c:"formacao"}],
       getValor: function(c, campo){
         if(campo==="convocacao") return convocacaoDe(c);
@@ -12653,7 +12662,7 @@ PEDRO JONATHA DE JESUS DOS ANJOS SOUZA</textarea>
         r.avaliados++; linhaNte.avaliados++;
         if(r.perfis[avaliacao.chave] !== undefined) r.perfis[avaliacao.chave]++;
         if(avaliacao.deficiencia && avaliacao.deficiencia.possui) r.pcd++;
-      }else if(candidatoNaoCompareceuAvaliacao(c)){
+      }else if(naoCompareceuEfetivo(c)){
         r.naoCompareceuAvaliacao++;
       }else{
         r.naoAvaliados++; linhaNte.naoAvaliados++;
@@ -12879,7 +12888,7 @@ PEDRO JONATHA DE JESUS DOS ANJOS SOUZA</textarea>
     var avaliados = contarCandidatosDistintos(avaliacoesEFichas().filter(function(h){
       return convocacaoDoRegistro(h) === n;
     }));
-    var naoCompareceu = cands.filter(function(c){ return !!candidatoNaoCompareceuAvaliacao(c); }).length;
+    var naoCompareceu = cands.filter(naoCompareceuEfetivo).length;
     var encs = (state.encaminhamentos || []).filter(function(h){ return convocacaoDoRegistro(h) === n; });
     var confirmados = encs.filter(function(h){ return situacaoEncaminhamento(h) === "confirmado"; }).length;
     return {
@@ -12950,7 +12959,7 @@ PEDRO JONATHA DE JESUS DOS ANJOS SOUZA</textarea>
         if(mesmaPessoa(c, regs[i].candidato)){ usados[i] = true; achou = true; break; }
       }
       if(achou) e.avaliados++;
-      if(candidatoNaoCompareceuAvaliacao(c)) e.naoCompareceu++;
+      if(!achou && naoCompareceuEfetivo(c)) e.naoCompareceu++;
     });
     /* Registros cujo candidato nao esta na base ativa entram pelo municipio do proprio registro. */
     regs.forEach(function(h, i){
@@ -13050,7 +13059,7 @@ PEDRO JONATHA DE JESUS DOS ANJOS SOUZA</textarea>
 
     var unidadesComVaga = todasUnidades().filter(function(u){ return vagasDisponiveis(u.cod) > 0; }).length;
     var totalVagas = todasUnidades().reduce(function(soma, u){ return soma + vagasDisponiveis(u.cod); }, 0);
-    var naoCompareceuTotal = todosCandidatos().filter(function(c){ return !!candidatoNaoCompareceuAvaliacao(c); }).length;
+    var naoCompareceuTotal = todosCandidatos().filter(naoCompareceuEfetivo).length;
 
     el.innerHTML =
       htmlDashboardPorConvocacao()+
